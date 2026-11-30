@@ -38,7 +38,7 @@
 .administrar-header p { margin: 0.35rem 0 0; opacity: 0.86; }
 .header-actions { display: flex; gap: 0.5rem; }
 
-.btn-nuevo, .btn-volver, .btn-eliminar, .btn-cancelar, .btn-paginacion {
+.btn-nuevo, .btn-volver, .btn-eliminar, .btn-cancelar, .btn-paginacion, .btn-cambio {
   border: 1px solid transparent;
   border-radius: 4px;
   padding: 0.55rem 0.8rem;
@@ -49,10 +49,11 @@
 }
 
 .btn-nuevo, .btn-paginacion { background: #2563a6; }
+.btn-cambio { background: #2563a6; }
 .btn-volver, .btn-cancelar { background: #52677d; }
 .btn-eliminar { background: #c0392b; }
 .btn-nuevo:hover, .btn-volver:hover, .btn-eliminar:hover, .btn-cancelar:hover,
-.btn-paginacion:not(:disabled):hover { filter: brightness(0.92); }
+.btn-paginacion:not(:disabled):hover, .btn-cambio:hover { filter: brightness(0.92); }
 
 .filtros-section {
   display: flex;

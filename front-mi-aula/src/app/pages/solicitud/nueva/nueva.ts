@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   AbstractControl,
@@ -9,7 +9,7 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Solicitud as SolicitudService } from '../../../services/solicitud';
 import { UsuarioService } from '../../../services/usuario-service/usuario-service';
 import { EspacioService } from '../../../services/espacio-service/espacio-service';
@@ -32,6 +32,8 @@ interface RecursoSeleccionable extends RecursoDisponible {
 })
 export class Nueva implements OnInit {
   private fb = inject(FormBuilder);
+  private cdr = inject(ChangeDetectorRef);
+  private route = inject(ActivatedRoute);
   private router = inject(Router);
   private solicitudService = inject(SolicitudService);
   private usuarioService = inject(UsuarioService);
@@ -57,6 +59,7 @@ export class Nueva implements OnInit {
   loading = false;
   mensaje: string | null = null;
   error: string | null = null;
+  reservaInicialNoDisponible = false;
 
   ngOnInit() {
     const hoy = new Date();
@@ -236,12 +239,14 @@ export class Nueva implements OnInit {
             };
           });
         this.cargandoRecursos = false;
+        this.cdr.markForCheck();
       },
       error: (err) => {
         if (consultaId !== this.consultaDisponibilidadId) return;
         this.recursosDisponibles = [];
         this.errorRecursos = this.mensajeError(err);
         this.cargandoRecursos = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -285,10 +290,23 @@ export class Nueva implements OnInit {
       next: (reservas) => {
         this.reservasModificables = reservas;
         this.cargandoReservas = false;
+        const reservaId = this.route.snapshot.queryParamMap.get('reservaId');
+        if (reservaId !== null) {
+          const reserva = reservas.find((item) => String(item.id) === reservaId);
+          if (!reserva) {
+            this.reservaInicialNoDisponible = true;
+            this.error = 'La reserva seleccionada ya no está disponible para modificar.';
+          } else {
+            this.form.patchValue({ reserva_original_id: reserva.id });
+            this.onReservaOriginalChange();
+          }
+        }
+        this.cdr.markForCheck();
       },
       error: () => {
         this.error = 'No se pudieron cargar tus reservas actuales o futuras.';
         this.cargandoReservas = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -296,6 +314,11 @@ export class Nueva implements OnInit {
   onSubmit() {
     this.mensaje = null;
     this.error = null;
+
+    if (this.reservaInicialNoDisponible) {
+      this.error = 'La reserva seleccionada ya no está disponible para modificar.';
+      return;
+    }
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();

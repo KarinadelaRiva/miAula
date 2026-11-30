@@ -77,7 +77,7 @@
               <th>Fecha</th>
               <th>Horario</th>
               <th>Aula</th>
-              <th>Profesor</th>
+              <th>{{ esProfesor && !mostrarDesactivadas() ? 'Acciones' : 'Profesor' }}</th>
               @if (!esProfesor || mostrarDesactivadas()) {
                 <th>{{ mostrarDesactivadas() ? 'Estado' : 'Acciones' }}</th>
               }
@@ -95,7 +95,21 @@
                 </td>
                 <td>{{ formatHora(reserva.hora_inicio) }} – {{ formatHora(reserva.hora_fin) }}</td>
                 <td>{{ reserva.espacio }}</td>
-                <td>{{ reserva.profesor }}</td>
+                <td>
+                  @if (esProfesor && !mostrarDesactivadas()) {
+                    <button
+                      type="button"
+                      class="btn-cambio"
+                      [routerLink]="['/solicitud/nueva']"
+                      [queryParams]="{ reservaId: reserva.id }"
+                      [attr.aria-label]="'Pedir un cambio para ' + reserva.asignatura"
+                    >
+                      Pedir un cambio
+                    </button>
+                  } @else {
+                    {{ reserva.profesor }}
+                  }
+                </td>
                 @if (!esProfesor || mostrarDesactivadas()) {
                   <td class="acciones">
                     @if (mostrarDesactivadas()) {

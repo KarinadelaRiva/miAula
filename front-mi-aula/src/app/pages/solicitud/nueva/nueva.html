@@ -3,7 +3,7 @@
 		<section class="gestion-header">
 			<div>
 				<span class="eyebrow">Gestión de reservas</span>
-				<h1>Nueva solicitud</h1>
+				<h1>{{ form.get('reserva_original_id')?.value ? 'Solicitud de modificación' : 'Nueva solicitud' }}</h1>
 				<p>Completá los datos para solicitar un espacio en Mi Aula.</p>
 			</div>
 			<button type="button" class="btn-volver" (click)="cancelar()">← Volver</button>
@@ -152,7 +152,7 @@
 			</div>
 
 			<div class="acciones">
-				<button type="submit" class="btn-primary" [disabled]="loading || cargandoRecursos">Enviar solicitud</button>
+				<button type="submit" class="btn-primary" [disabled]="loading || cargandoRecursos || reservaInicialNoDisponible">Enviar solicitud</button>
 				<button type="button" class="btn-secondary" (click)="cancelar()">Cancelar</button>
 			</div>
 		</form>
