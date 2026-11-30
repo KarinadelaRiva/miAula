@@ -55,4 +55,9 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     List<Reserva> findByDiaDeLaSemanaAndActivoTrueAndDiaDeInicioLessThanEqualAndDiaDeFinGreaterThanEqual(
             DiaSemana dia, LocalDate fechaFin, LocalDate fechaInicio);
+
+    List<Reserva> findByActivoTrueAndDiaDeFinBetweenOrderByDiaDeFinAsc(
+            LocalDate fechaDesde,
+            LocalDate fechaHasta
+    );
 }
