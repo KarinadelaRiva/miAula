@@ -7,8 +7,10 @@ export interface Comision {
   codigo: string;
   nombre: string;
   materiaNombre: string;
+  materiaId: number;
   materiaActiva: boolean;
   carreraNombre: string;
+  carreraId: number;
   carreraActiva: boolean;
   profesorNombre: string;
   profesorId: number;
@@ -28,7 +30,7 @@ export interface ComisionAdministracion {
 export interface ComisionCreate {
   codigo: string;
   nombre: string;
-  asignaturaId: number;
+  materiaId: number;
   carreraId: number;
   profesorId: number;
   cantidadEstudiantes: number;
@@ -67,8 +69,13 @@ export interface Profesor {
   activo: boolean;
 }
 
-export interface ComisionUpdate extends ComisionCreate {
+export interface ComisionUpdate {
   id: number;
+  codigo: string;
+  nombre: string;
+  carreraId: number;
+  profesorId: number;
+  cantidadEstudiantes: number;
 }
 
 export interface CronogramaComision {
@@ -88,6 +95,14 @@ export class ComisionService {
 
   getAll(): Observable<Comision[]> {
     return this.http.get<Comision[]>(this.baseDatosUrl);
+  }
+
+  getActivas(): Observable<Comision[]> {
+    return this.http.get<Comision[]>(`${this.baseDatosUrl}/activas`);
+  }
+
+  getMisComisiones(): Observable<Comision[]> {
+    return this.http.get<Comision[]>(`${this.baseDatosUrl}/mis-comisiones`);
   }
 
   getTodasParaAdministrar(): Observable<ComisionAdministracion[]> {
@@ -132,7 +147,7 @@ export class ComisionService {
   }
 
   desactivar(id: number): Observable<void> {
-    return this.http.put<void>(`${this.baseDatosUrl}/${id}`, null);
+    return this.http.delete<void>(`${this.baseDatosUrl}/${id}`);
   }
 
   activar(id: number): Observable<void> {

@@ -9,6 +9,7 @@ import com.miAula.miAula.service.MateriaService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -34,6 +35,7 @@ public class MateriaController {
     }
 
     @GetMapping("/administracion")
+    @PreAuthorize("hasAuthority('MATERIA_BDD')")
     public ResponseEntity<List<MateriaResponseDTO>> obtenerMateriasParaAdministracion() {
         return ResponseEntity.ok(materiaService.obtenerTodasParaAdministracion());
     }
@@ -48,6 +50,7 @@ public class MateriaController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('MATERIA_CREAR')")
     public ResponseEntity<MateriaResponseDTO> crearMateria(
             @Valid @RequestBody MateriaCreateDTO dto) {
 
@@ -60,6 +63,7 @@ public class MateriaController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('MATERIA_EDITAR')")
     public ResponseEntity<MateriaResponseDTO> actualizarMateria(
             @PathVariable Long id,
             @Valid @RequestBody MateriaUpdateDTO dto) {
@@ -71,6 +75,7 @@ public class MateriaController {
     }
 
     @PatchMapping("/{id}/estado")
+    @PreAuthorize("hasAuthority('MATERIA_ELIMINAR')")
     public ResponseEntity<MateriaResponseDTO> actualizarEstado(
             @PathVariable Long id,
             @Valid @RequestBody MateriaEstadoDTO estado) {
@@ -80,12 +85,4 @@ public class MateriaController {
         );
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarMateria(
-            @PathVariable Long id) {
-
-        materiaService.deshabilitarMateria(id);
-
-        return ResponseEntity.noContent().build();
-    }
 }

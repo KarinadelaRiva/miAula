@@ -7,28 +7,18 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
+import { Carrera, CarreraService } from '../../../services/carrera-service';
+import {
+  Materia,
+  MateriaService
+} from '../../../services/materia-service/materia-service';
 
 import {
   forkJoin,
   Observable
 } from 'rxjs';
-
-
-interface Carrera {
-  id: number;
-  codigo: string;
-  nombre: string;
-  activo: boolean;
-}
-
-
-interface Materia {
-  id: number;
-  codigo: string;
-  nombre: string;
-}
 
 
 @Component({
@@ -43,13 +33,6 @@ interface Materia {
   styleUrl: './administrar-carreras.css'
 })
 export class AdministrarCarreras implements OnInit {
-
-  private apiUrl =
-    'http://localhost:8080/carreras';
-
-  private materiasUrl =
-    'http://localhost:8080/materias';
-
 
   // ============================================================
   // CARRERAS
@@ -124,7 +107,8 @@ export class AdministrarCarreras implements OnInit {
 
 
   constructor(
-    private http: HttpClient,
+    private carreraService: CarreraService,
+    private materiaService: MateriaService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -142,8 +126,8 @@ export class AdministrarCarreras implements OnInit {
 
     this.cargando = true;
 
-    this.http
-      .get<Carrera[]>(`${this.apiUrl}/administracion`)
+    this.carreraService
+      .obtenerTodasParaAdministracion()
       .subscribe({
 
         next: (data) => {
@@ -323,11 +307,8 @@ export class AdministrarCarreras implements OnInit {
     };
 
 
-    this.http
-      .put<Carrera>(
-        `${this.apiUrl}/${this.carreraEditando.id}`,
-        carreraActualizada
-      )
+    this.carreraService
+      .actualizar(this.carreraEditando.id, carreraActualizada)
       .subscribe({
 
         next: () => {
@@ -405,14 +386,10 @@ export class AdministrarCarreras implements OnInit {
     forkJoin({
 
       todas:
-        this.http.get<Materia[]>(
-          this.materiasUrl
-        ),
+        this.materiaService.obtenerTodas(),
 
       asignadas:
-        this.http.get<Materia[]>(
-          `${this.apiUrl}/${carrera.id}/materias`
-        )
+        this.carreraService.obtenerMateriasPorCarrera(carrera.id)
 
     })
     .subscribe({
@@ -568,10 +545,7 @@ export class AdministrarCarreras implements OnInit {
 
         operaciones.push(
 
-          this.http.post(
-            `${this.apiUrl}/${carreraId}/materias/${materiaId}`,
-            {}
-          )
+          this.carreraService.asignarMateria(carreraId, materiaId)
 
         );
       }
@@ -583,9 +557,7 @@ export class AdministrarCarreras implements OnInit {
 
         operaciones.push(
 
-          this.http.delete(
-            `${this.apiUrl}/${carreraId}/materias/${materiaId}`
-          )
+          this.carreraService.quitarMateria(carreraId, materiaId)
 
         );
       }
@@ -686,8 +658,8 @@ export class AdministrarCarreras implements OnInit {
     this.actualizandoEstado = true;
     this.mensaje = '';
 
-    this.http
-      .patch<Carrera>(`${this.apiUrl}/${id}/estado`, { activo: nuevoEstado })
+    this.carreraService
+      .actualizarEstado(id, nuevoEstado)
       .subscribe({
 
         next: () => {

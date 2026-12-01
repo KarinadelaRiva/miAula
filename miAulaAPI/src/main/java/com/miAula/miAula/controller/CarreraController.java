@@ -10,6 +10,7 @@ import com.miAula.miAula.service.CarreraService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -40,6 +41,7 @@ public class CarreraController {
     }
 
     @GetMapping("/administracion")
+    @PreAuthorize("hasAuthority('CARRERA_BDD')")
     public ResponseEntity<List<CarreraResponseDTO>> obtenerCarrerasParaAdministracion() {
         return ResponseEntity.ok(
                 carreraService.obtenerTodasParaAdministracion()
@@ -58,6 +60,7 @@ public class CarreraController {
 
     // Obtener materias asociadas a una carrera
     @GetMapping("/{carreraId}/materias")
+    @PreAuthorize("hasAnyAuthority('CARRERA_BDD', 'CARRERA_EDITAR')")
     public ResponseEntity<List<MateriaResponseDTO>> obtenerMateriasDeCarrera(
             @PathVariable Long carreraId) {
 
@@ -68,6 +71,7 @@ public class CarreraController {
 
     // Crear carrera
     @PostMapping
+    @PreAuthorize("hasAuthority('CARRERA_CREAR')")
     public ResponseEntity<CarreraResponseDTO> crearCarrera(
             @Valid @RequestBody CarreraCreateDTO dto) {
 
@@ -81,6 +85,7 @@ public class CarreraController {
 
     // Asignar una materia a una carrera
     @PostMapping("/{carreraId}/materias/{materiaId}")
+    @PreAuthorize("hasAuthority('CARRERA_EDITAR')")
     public ResponseEntity<MateriaResponseDTO> asignarMateriaACarrera(
             @PathVariable Long carreraId,
             @PathVariable Long materiaId) {
@@ -98,6 +103,7 @@ public class CarreraController {
 
     // Actualizar carrera
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('CARRERA_EDITAR')")
     public ResponseEntity<CarreraResponseDTO> actualizarCarrera(
             @PathVariable Long id,
             @Valid @RequestBody CarreraUpdateDTO dto) {
@@ -109,6 +115,7 @@ public class CarreraController {
     }
 
     @PatchMapping("/{id}/estado")
+    @PreAuthorize("hasAuthority('CARRERA_ELIMINAR')")
     public ResponseEntity<CarreraResponseDTO> actualizarEstado(
             @PathVariable Long id,
             @Valid @RequestBody CarreraEstadoDTO estado) {
@@ -130,6 +137,7 @@ public class CarreraController {
 
     // Eliminar la relación entre una carrera y una materia
     @DeleteMapping("/{carreraId}/materias/{materiaId}")
+    @PreAuthorize("hasAuthority('CARRERA_EDITAR')")
     public ResponseEntity<Void> eliminarMateriaDeCarrera(
             @PathVariable Long carreraId,
             @PathVariable Long materiaId) {

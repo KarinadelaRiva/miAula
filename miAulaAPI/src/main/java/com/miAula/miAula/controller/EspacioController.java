@@ -33,12 +33,21 @@ public class EspacioController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAuthority('ESPACIO_BDD')")
     @Operation(
             summary = "Obtener todos los espacios.",
             description = "Permite a los usuarios obtener un listado con todos los espacios.")
 
     public ResponseEntity<List<EspacioResponseDTO>> obtenerEspacios() {
         return new ResponseEntity<>(espacioService.getAllEspaciosDTO(), HttpStatus.OK);
+    }
+
+    @GetMapping("/activos")
+    @Operation(
+            summary = "Obtener espacios activos.",
+            description = "Permite a los usuarios obtener un listado con los espacios activos.")
+    public ResponseEntity<List<EspacioResponseDTO>> obtenerEspaciosActivos() {
+        return new ResponseEntity<>(espacioService.getEspaciosActivosDTO(), HttpStatus.OK);
     }
 
     @GetMapping("/id/{id}")
@@ -92,6 +101,7 @@ public class EspacioController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('ESPACIO_CREAR')")
     @Operation(
             summary = "Crear espacio.",
             description = "Permite a administradores crear un nuevo espacio.")
@@ -101,6 +111,7 @@ public class EspacioController {
     }
 
     @PutMapping
+    @PreAuthorize("hasAuthority('ESPACIO_EDITAR')")
     @Operation(
             summary = "Actualizar espacio.",
             description = "Permite a administradores actualizar un espacio.")
@@ -112,6 +123,7 @@ public class EspacioController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('ESPACIO_ELIMINAR')")
     @Operation(
             summary = "Deshabilitar espacio.",
             description = "Permite a administradores deshabilitar un espacio.")
@@ -123,6 +135,7 @@ public class EspacioController {
     }
 
     @PatchMapping("/{id}")
+    @PreAuthorize("hasAuthority('ESPACIO_ELIMINAR')")
     @Operation(
             summary = "Actualizar estado de un espacio.",
             description = "Permite habilitar o deshabilitar un espacio.")

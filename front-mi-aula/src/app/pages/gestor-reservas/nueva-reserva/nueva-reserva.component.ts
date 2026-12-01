@@ -14,7 +14,7 @@ import { Comision, ComisionService } from '../../../services/comision-service/co
 import { Espacio } from '../../../models/espacio';
 import { EspacioService } from '../../../services/espacio-service/espacio-service';
 import { RecursoDisponible, RecursoService } from '../../../services/recurso-service/recurso-service';
-import { Usuario } from '../../../models/usuario';
+import { Profesor } from '../../../models/usuario';
 import { UsuarioService } from '../../../services/usuario-service/usuario-service';
 import { ReservaDirectaCreateRequest, ReservaService } from '../../../services/reserva.service';
 
@@ -41,7 +41,7 @@ export class NuevaReservaComponent implements OnInit {
   private readonly reservaService = inject(ReservaService);
 
   form!: FormGroup;
-  profesores: Usuario[] = [];
+  profesores: Profesor[] = [];
   comisiones: Comision[] = [];
   espacios: Espacio[] = [];
   recursosDisponibles: RecursoSeleccionable[] = [];
@@ -163,11 +163,9 @@ export class NuevaReservaComponent implements OnInit {
   }
 
   private cargarProfesores(): void {
-    this.usuarioService.getAll().subscribe({
-      next: usuarios => {
-        this.profesores = usuarios.filter(usuario =>
-          usuario.activo && usuario.roles.includes('profesor')
-        );
+    this.usuarioService.getProfesores().subscribe({
+      next: profesores => {
+        this.profesores = profesores;
         this.cdr.markForCheck();
       },
       error: () => {
@@ -178,7 +176,7 @@ export class NuevaReservaComponent implements OnInit {
   }
 
   private cargarComisiones(): void {
-    this.comisionService.getAll().subscribe({
+    this.comisionService.getActivas().subscribe({
       next: comisiones => {
         this.comisiones = comisiones;
         if (this.form.get('profesor_id')?.value) {
@@ -194,9 +192,9 @@ export class NuevaReservaComponent implements OnInit {
   }
 
   private cargarEspacios(): void {
-    this.espacioService.getAll().subscribe({
+    this.espacioService.getActivos().subscribe({
       next: espacios => {
-        this.espacios = espacios.filter(espacio => espacio.activo);
+        this.espacios = espacios;
         this.cdr.markForCheck();
       },
       error: () => {

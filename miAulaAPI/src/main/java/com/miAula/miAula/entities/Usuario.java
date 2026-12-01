@@ -65,10 +65,24 @@ public class Usuario implements UserDetails{
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return usuarioRoles.stream()
-                .map(usuarioRol -> usuarioRol.getRol().getNombre())
-                .map(nombre -> new SimpleGrantedAuthority("ROLE_" + nombre.toUpperCase(Locale.ROOT)))
-                .toList();
+        Collection<GrantedAuthority> authorities = new ArrayList<>();
+
+        for (var usuarioRol : usuarioRoles) {
+            var rol = usuarioRol.getRol();
+            if (!Boolean.TRUE.equals(rol.getActivo())) {
+                continue;
+            }
+
+            authorities.add(new SimpleGrantedAuthority(
+                    "ROLE_" + rol.getNombre().toUpperCase(Locale.ROOT)));
+
+            for (var rolPermiso : rol.getPermisos()) {
+                authorities.add(new SimpleGrantedAuthority(
+                        rolPermiso.getId().getPermiso().name()));
+            }
+        }
+
+        return authorities.stream().distinct().toList();
     }
 
     @Override

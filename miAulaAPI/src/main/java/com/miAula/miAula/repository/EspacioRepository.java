@@ -10,6 +10,7 @@ import com.miAula.miAula.entities.Espacio;
 
 @Repository 
 public interface EspacioRepository extends JpaRepository<Espacio, Long> {
+    List<Espacio> findByActivoTrue();
     Optional<Espacio> findByNombre(String nombre);
     Optional<Espacio> findByCodigo(String codigo);
     boolean existsByNombre(String nombre);

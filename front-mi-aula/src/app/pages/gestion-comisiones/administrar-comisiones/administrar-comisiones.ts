@@ -2,8 +2,9 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
+import { ComisionService } from '../../../services/comision-service/comision-service';
 import { UsuarioService } from '../../../services/usuario-service/usuario-service';
 
 interface Comision {
@@ -38,8 +39,6 @@ interface Usuario {
 })
 export class AdministrarComisiones implements OnInit {
 
-  private apiUrl = 'http://localhost:8080';
-
   comisiones: Comision[] = [];
   comisionesFiltradas: Comision[] = [];
   comisionesPaginadas: Comision[] = [];
@@ -62,9 +61,9 @@ export class AdministrarComisiones implements OnInit {
   actualizandoEstado = false;
 
   constructor(
-    private http: HttpClient,
     private cdr: ChangeDetectorRef,
-    private usuarioService: UsuarioService
+    private usuarioService: UsuarioService,
+    private comisionService: ComisionService
   ) {}
 
   ngOnInit(): void {
@@ -98,7 +97,7 @@ export class AdministrarComisiones implements OnInit {
   }
 
   private cargarProfesores(): void {
-    this.http.get<Usuario[]>('http://localhost:8080/usuarios').subscribe({
+    this.usuarioService.getAll().subscribe({
       next: (data) => {
         this.profesores = data.filter(usuario =>
           usuario.roles?.includes('profesor') &&
@@ -112,10 +111,7 @@ export class AdministrarComisiones implements OnInit {
   }
 
   cargarComisiones(): void {
-
-    this.http.get<Comision[]>(
-      `${this.apiUrl}/comisiones`
-    ).subscribe({
+    this.comisionService.getAll().subscribe({
       next: (data) => {
         this.comisiones = data;
         this.buscar();
@@ -281,10 +277,7 @@ export class AdministrarComisiones implements OnInit {
       cantidadEstudiantes: this.comisionEditando.cantidadEstudiantes
     };
 
-    this.http.put(
-      `${this.apiUrl}/comisiones`,
-      comisionActualizada
-    ).subscribe({
+    this.comisionService.actualizar(comisionActualizada).subscribe({
       next: () => {
 
         this.mostrarMensaje('Comisión actualizada correctamente.');
@@ -371,8 +364,8 @@ export class AdministrarComisiones implements OnInit {
     this.mensaje = '';
 
     const solicitud = activo
-      ? this.http.delete(`${this.apiUrl}/comisiones/${id}`)
-      : this.http.put(`${this.apiUrl}/comisiones/activar/${id}`, null);
+      ? this.comisionService.desactivar(id)
+      : this.comisionService.activar(id);
 
     solicitud.subscribe({
       next: () => {

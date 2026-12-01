@@ -379,16 +379,12 @@ export class AdministrarEventos implements OnInit {
 
 
     this.usuarioService
-      .getAll()
+      .getActivos()
       .subscribe({
 
         next: (usuarios) => {
 
-          this.usuarios =
-            usuarios.filter(
-              usuario =>
-                usuario.activo
-            );
+          this.usuarios = usuarios;
 
           this.cdr.detectChanges();
         },

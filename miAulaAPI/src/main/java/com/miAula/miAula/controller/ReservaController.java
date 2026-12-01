@@ -3,7 +3,6 @@ package com.miAula.miAula.controller;
 import com.miAula.miAula.dtos.reserva.ReservaModificableDTO;
 import com.miAula.miAula.dtos.reserva.ReservaCalendarioDTO;
 import com.miAula.miAula.dtos.reserva.ReservaCreateDTO;
-import com.miAula.miAula.entities.Reserva;
 import com.miAula.miAula.service.ReservaService;
 import com.miAula.miAula.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -43,60 +42,60 @@ public class ReservaController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('RESERVA_CREAR')")
     public ResponseEntity<ReservaCalendarioDTO> crearReserva(
             @Valid @RequestBody ReservaCreateDTO reserva) {
         return ResponseEntity.status(HttpStatus.CREATED).body(reservaService.crearDirectamente(reserva));
     }
 
     @GetMapping("/mis-reservas")
-    @PreAuthorize("hasRole('PROFESOR')")
+    @PreAuthorize("hasAuthority('RESERVA_ME')")
     @Operation(summary = "Obtener las reservas del profesor autenticado.")
     public ResponseEntity<List<ReservaCalendarioDTO>> obtenerMisReservas(Authentication authentication) {
         return ResponseEntity.ok(reservaService.obtenerReservasDeUsuario(authentication.getName()));
     }
 
     @GetMapping("/mis-reservas/activas")
-    @PreAuthorize("hasRole('PROFESOR')")
+    @PreAuthorize("hasAuthority('RESERVA_ME')")
     public ResponseEntity<List<ReservaCalendarioDTO>> obtenerMisReservasActivas(
             Authentication authentication) {
         return ResponseEntity.ok(reservaService.obtenerReservasActivasDeUsuario(authentication.getName()));
     }
 
     @GetMapping("/mis-reservas/inactivas")
-    @PreAuthorize("hasRole('PROFESOR')")
+    @PreAuthorize("hasAuthority('RESERVA_ME')")
     public ResponseEntity<List<ReservaCalendarioDTO>> obtenerMisReservasInactivas(
             Authentication authentication) {
         return ResponseEntity.ok(reservaService.obtenerReservasInactivasDeUsuario(authentication.getName()));
     }
 
     @GetMapping("/mis-reservas/terminadas")
-    @PreAuthorize("hasRole('PROFESOR')")
+    @PreAuthorize("hasAuthority('RESERVA_ME')")
     public ResponseEntity<List<ReservaCalendarioDTO>> obtenerMisReservasTerminadas(
             Authentication authentication) {
         return ResponseEntity.ok(reservaService.obtenerReservasTerminadasDeUsuario(authentication.getName()));
     }
 
     @GetMapping("/activas")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('RESERVA_BDD')")
     public ResponseEntity<List<ReservaCalendarioDTO>> obtenerReservasActivas() {
         return new ResponseEntity<>(reservaService.obtenerReservasActivas(), HttpStatus.OK);
     }
 
     @GetMapping("/inactivas")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('RESERVA_BDD')")
     public ResponseEntity<List<ReservaCalendarioDTO>> obtenerReservasInactivas() {
         return ResponseEntity.ok(reservaService.obtenerReservasInactivas());
     }
 
     @GetMapping("/terminadas")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('RESERVA_BDD')")
     public ResponseEntity<List<ReservaCalendarioDTO>> obtenerReservasTerminadas() {
         return new ResponseEntity<>(reservaService.obtenerReservasTerminadas(), HttpStatus.OK);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMINISTRADOR') or hasRole('PROFESOR')")
+    @PreAuthorize("hasAuthority('RESERVA_ELIMINAR')")
     public ResponseEntity<Void> desactivarReserva(
             @PathVariable Long id,
             Authentication authentication) {
@@ -107,7 +106,7 @@ public class ReservaController {
     }
 
     @GetMapping("/mias/modificables")
-    @PreAuthorize("hasRole('PROFESOR')")
+    @PreAuthorize("hasAnyAuthority('RESERVA_CREAR', 'RESERVA_EDITAR')")
     @Operation(summary = "Obtener reservas actuales y futuras del profesor para solicitar una modificación.")
     public ResponseEntity<List<ReservaModificableDTO>> obtenerMisReservasModificables(
             Authentication authentication) {

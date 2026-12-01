@@ -13,6 +13,7 @@ public interface ComisionRepository extends JpaRepository<Comision, Long> {
     List<Comision> findByMateriaId(Long materiaId);
     List<Comision> findByProfesorId(Long profesorId);
     List<Comision> findByProfesorIdAndActivoTrue(Long profesorId);
+    List<Comision> findByActivoTrue();
     boolean existsByCodigoIgnoreCase(String codigo);
     boolean existsByCodigoIgnoreCaseAndIdNot(String codigo, Long id);
     boolean existsByNombreIgnoreCaseAndMateriaId(String nombre, Long materiaId);

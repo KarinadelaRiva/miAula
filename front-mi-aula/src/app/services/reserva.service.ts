@@ -121,7 +121,7 @@ export class ReservaService {
   }
 
   getEspacios(): Observable<Espacio[]> {
-    return this.espacioService.getAll();
+    return this.espacioService.getActivos();
   }
 
   getCarreras(): Observable<Carrera[]> {

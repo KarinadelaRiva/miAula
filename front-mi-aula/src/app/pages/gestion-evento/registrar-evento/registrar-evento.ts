@@ -101,15 +101,12 @@ export class RegistrarEvento implements OnInit {
 
 
     this.usuarioService
-      .getAll()
+      .getActivos()
       .subscribe({
 
         next: (usuarios) => {
 
-          // Solo usuarios activos pueden ser organizadores
-          this.usuarios = usuarios.filter(
-            usuario => usuario.activo
-          );
+          this.usuarios = usuarios;
 
           this.cargandoUsuarios = false;
 

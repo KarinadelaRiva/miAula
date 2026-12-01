@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.miAula.miAula.dtos.usuario.UsuarioAdminUpdateDTO;
 import com.miAula.miAula.dtos.usuario.UsuarioCreateDTO;
+import com.miAula.miAula.dtos.usuario.ProfesorDTO;
 import com.miAula.miAula.dtos.usuario.UsuarioResponseDTO;
 import com.miAula.miAula.dtos.usuario.UsuarioUpdateDTO;
 import com.miAula.miAula.entities.Rol;
@@ -63,6 +64,24 @@ public class UsuarioService implements UserDetailsService {
         List<Usuario> usuarios = usuarioRepository.findAll();
         return usuarios.stream()
                 .map(this::usuarioToUsuarioResponseDTO)
+                .toList();
+    }
+
+    public List<UsuarioResponseDTO> obtenerUsuariosActivosDTO() {
+        return usuarioRepository.findByActivoTrueOrderByApellidoAscNombreAsc()
+                .stream()
+                .map(this::usuarioToUsuarioResponseDTO)
+                .toList();
+    }
+
+    public List<ProfesorDTO> obtenerProfesoresActivos() {
+        return usuarioRepository.findActiveUsersByRoleName("profesor")
+                .stream()
+                .map(usuario -> ProfesorDTO.builder()
+                        .id(usuario.getId())
+                        .nombre(usuario.getNombre())
+                        .apellido(usuario.getApellido())
+                        .build())
                 .toList();
     }
 
@@ -263,9 +282,14 @@ public class UsuarioService implements UserDetailsService {
     }
     
     @Override
-    public Usuario loadUserByUsername(String email) throws UsernameNotFoundException {
+    @Transactional
+    public Usuario loadUserByUsername(String email) {
+        Usuario usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
 
-        return usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con username: " + email));
+        usuario.getUsuarioRoles().forEach(usuarioRol ->
+                usuarioRol.getRol().getPermisos().size());
+
+        return usuario;
     }
 }

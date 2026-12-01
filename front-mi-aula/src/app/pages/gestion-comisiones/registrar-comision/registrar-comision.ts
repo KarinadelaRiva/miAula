@@ -6,9 +6,12 @@ import {
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
+import { ComisionService } from '../../../services/comision-service/comision-service';
+import { MateriaService } from '../../../services/materia-service/materia-service';
+import { UsuarioService } from '../../../services/usuario-service/usuario-service';
 
 
 interface Materia {
@@ -18,7 +21,7 @@ interface Materia {
 }
 
 interface Carrera {
-  id: number;
+  id: string | number;
   nombre: string;
 }
 
@@ -65,9 +68,11 @@ export class RegistrarComision implements OnInit {
   errorCargaCarreras = '';
 
   constructor(
-    private http: HttpClient,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private comisionService: ComisionService,
+    private materiaService: MateriaService,
+    private usuarioService: UsuarioService
   ) {}
 
   ngOnInit(): void {
@@ -75,12 +80,7 @@ export class RegistrarComision implements OnInit {
   }
 
   cargarDatos(): void {
-
-    this.http
-      .get<Materia[]>(
-        'http://localhost:8080/materias'
-      )
-      .subscribe({
+    this.materiaService.obtenerTodas().subscribe({
         next: (data) => {
           this.asignaturas = [...data].sort((a, b) =>
             a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' })
@@ -99,12 +99,7 @@ export class RegistrarComision implements OnInit {
         }
       });
 
-
-    this.http
-      .get<Carrera[]>(
-        'http://localhost:8080/carreras'
-      )
-      .subscribe({
+    this.comisionService.getCarreras().subscribe({
         next: (data) => {
           this.carreras = data;
           this.errorCargaCarreras = '';
@@ -121,12 +116,8 @@ export class RegistrarComision implements OnInit {
         }
       });
 
-
-    this.http
-      .get<Usuario[]>('http://localhost:8080/usuarios')
-      .subscribe({
+    this.usuarioService.getAll().subscribe({
         next: (data) => {
-
           this.profesores = data.filter(usuario =>
             usuario.roles?.includes('profesor') &&
             usuario.activo
@@ -217,18 +208,14 @@ export class RegistrarComision implements OnInit {
         this.comision.nombre.trim(),
       cantidadEstudiantes:
         Number(this.comision.cantidad_alumnos),
-      materiaId:
-        Number(this.comision.asignatura_id),
+      materiaId: Number(this.comision.asignatura_id),
       carreraId:
         Number(this.comision.carrera_id),
       profesorId:
         Number(this.comision.usuario_profesor_id)
     };
 
-    this.http.post(
-      'http://localhost:8080/comisiones',
-      nuevaComision
-    ).subscribe({
+    this.comisionService.crear(nuevaComision).subscribe({
 
       next: (respuesta) => {
 

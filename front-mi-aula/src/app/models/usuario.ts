@@ -9,3 +9,9 @@ export interface Usuario {
     activo: boolean;
     password?: string;
 }
+
+export interface Profesor {
+    id: number;
+    nombre: string;
+    apellido: string;
+}

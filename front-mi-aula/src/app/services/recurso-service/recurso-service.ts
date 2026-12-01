@@ -113,12 +113,12 @@ export class RecursoService {
   }
 
   eliminarById(id: number): Observable<void> {
-    return this.http.put<void>(`${this.baseDatosUrl}/${id}`, null);
+    return this.http.patch<void>(`${this.baseDatosUrl}/${id}`, null);
   }
 
   reactivarById(id: number): Observable<Recurso> {
     return this.http
-      .patch<RecursoApiResponse>(`${this.baseDatosUrl}/${id}`, { activo: true })
+      .patch<RecursoApiResponse>(`${this.baseDatosUrl}/${id}/estado`, { activo: true })
       .pipe(map((recurso) => this.mapearRecurso(recurso)));
   }
 

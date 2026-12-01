@@ -10,13 +10,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.miAula.miAula.dtos.usuario.ActualizarPasswordRequest;
+import com.miAula.miAula.dtos.usuario.ProfesorDTO;
 import com.miAula.miAula.dtos.usuario.UsuarioCreateDTO;
 import com.miAula.miAula.dtos.usuario.UsuarioAdminUpdateDTO;
 import com.miAula.miAula.dtos.usuario.UsuarioResponseDTO;
@@ -39,10 +39,22 @@ public class UsuarioController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('USUARIO_BDD')")
     public ResponseEntity<List<UsuarioResponseDTO>> listarUsuarios() {
         List<UsuarioResponseDTO> usuarios = usuarioService.getAllUsuariosDTO();
         return new ResponseEntity<>(usuarios, HttpStatus.OK);
+    }
+
+    @GetMapping("/activos")
+    @PreAuthorize("hasAnyAuthority('EVENTO_EDITAR', 'EVENTO_CREAR')")
+    public ResponseEntity<List<UsuarioResponseDTO>> listarUsuariosActivos() {
+        return ResponseEntity.ok(usuarioService.obtenerUsuariosActivosDTO());
+    }
+
+    @GetMapping("/profesores")
+    @PreAuthorize("hasAuthority('RESERVA_CREAR')")
+    public ResponseEntity<List<ProfesorDTO>> listarProfesoresActivos() {
+        return ResponseEntity.ok(usuarioService.obtenerProfesoresActivos());
     }
 
     @GetMapping ("/me")
@@ -91,7 +103,7 @@ public class UsuarioController {
     }
 
     @PatchMapping("/{id}")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('USUARIO_EDITAR')")
     public ResponseEntity<UsuarioResponseDTO> actualizarUsuarioAdmin(
             Authentication authentication,
             @PathVariable Long id,
@@ -101,7 +113,7 @@ public class UsuarioController {
     }
 
     @PatchMapping("/{id}/desactivar")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('USUARIO_ELIMINAR')")
     public ResponseEntity<Void> desactivarUsuario(Authentication authentication, @PathVariable Long id) {
         Usuario administrador = (Usuario) authentication.getPrincipal();
         usuarioService.desactivarUsuario(id, administrador.getId());
@@ -109,20 +121,20 @@ public class UsuarioController {
     }
 
     @PatchMapping("/{id}/reactivar")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('USUARIO_ELIMINAR')")
     public ResponseEntity<Void> reactivarUsuario(@PathVariable Long id) {
         usuarioService.reactivarUsuario(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/buscar-email")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('USUARIO_CREAR')")
     public ResponseEntity<Boolean> existeUsuarioPorEmail(@RequestParam String email) {
         return ResponseEntity.ok(usuarioService.existePorEmail(email));
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('USUARIO_CREAR')")
     public ResponseEntity<UsuarioResponseDTO> crearUsuario(
             @Valid @RequestBody UsuarioCreateDTO usuario) {
         return new ResponseEntity<>(usuarioService.crearUsuario(usuario), HttpStatus.CREATED);

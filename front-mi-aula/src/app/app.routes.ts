@@ -20,6 +20,8 @@ import { AdministrarEspacios } from './pages/gestor-espacios/administrar-espacio
 
 import { RegistrarRecurso } from './pages/gestor-recursos/registrar-recurso/registrar-recurso';
 import { AdministrarRecursos } from './pages/gestor-recursos/administrar-recursos/administrar-recursos';
+import { RegistrarRol } from './pages/gestion-roles/registrar-rol/registrar-rol';
+import { AdministrarRoles } from './pages/gestion-roles/administrar-roles/administrar-roles';
 
 
 
@@ -162,6 +164,18 @@ export const routes: Routes = [
   {
     path: 'gestionUsuarios/administracionUsuarios',
     component: AdministrarUsuario,
+    canActivate: [adminGuard]
+  },
+
+  {
+    path: 'gestion-roles/registrar-rol',
+    component: RegistrarRol,
+    canActivate: [adminGuard]
+  },
+
+  {
+    path: 'gestion-roles/administrar-roles',
+    component: AdministrarRoles,
     canActivate: [adminGuard]
   },
 
