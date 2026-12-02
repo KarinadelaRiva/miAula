@@ -125,8 +125,8 @@ Por defecto utiliza:
 spring.application.name=miAula
 
 spring.datasource.url=jdbc:mysql://localhost:3306/mi_aula
-spring.datasource.username=${MIAULA_DB_USERNAME:tu_usuario}
-spring.datasource.password=${MIAULA_DB_PASSWORD:tu_contraseña}
+spring.datasource.username=${MIAULA_DB_USERNAME}
+spring.datasource.password=${MIAULA_DB_PASSWORD}
 
 spring.jpa.generate-ddl=true
 spring.jpa.hibernate.ddl-auto=update
@@ -135,22 +135,28 @@ spring.jpa.show-sql=true
 jwt.secret=${MIAULA_JWT_SECRET}
 ```
 
-En PowerShell podés definir las credenciales de MySQL y la clave JWT antes de iniciar el backend:
+En PowerShell podés configurar las credenciales antes de iniciar el backend:
 
 ```powershell
-$env:MIAULA_DB_USERNAME="tu_usuario"
-$env:MIAULA_DB_PASSWORD="tu_contraseña"
-$env:MIAULA_JWT_SECRET="una_clave_JWT_segura"
+$env:MIAULA_DB_USERNAME="<usuario_de_MySQL>"
+$env:MIAULA_DB_PASSWORD="<contraseña_de_MySQL>"
+$env:MIAULA_ADMIN_EMAIL="admin@ejemplo.com"
+$env:MIAULA_ADMIN_PASSWORD="una_contraseña_segura"
 ```
+
+`MIAULA_JWT_SECRET` no tiene un valor predeterminado y es obligatoria. Podés generar una clave aleatoria de 32 bytes en PowerShell:
+
+```powershell
+$bytes = New-Object byte[] 32
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+$env:MIAULA_JWT_SECRET=[Convert]::ToBase64String($bytes)
+```
+
+Las variables configuradas de esta manera quedan disponibles únicamente en la terminal actual. Para el entorno de producción, almacená los secretos mediante el gestor de variables o secretos del sistema de despliegue.
 
 Hibernate está configurado con `spring.jpa.hibernate.ddl-auto=update`, por lo que puede crear o actualizar las tablas a partir de las entidades al iniciar la aplicación.
 
-Al iniciar por primera vez, `StartupSeeder` crea los roles predeterminados administrador y profesor. También crea el usuario administrador si todavía no existe:
-
-- **Email:** `admin@gmail.com`
-- **Contraseña:** `admin`
-
-> Cambiar estas credenciales antes de utilizar el sistema en producción.
+Al iniciar por primera vez, `StartupSeeder` crea los roles predeterminados administrador y profesor. Si todavía no existe un usuario administrador, crea uno usando `MIAULA_ADMIN_EMAIL` y `MIAULA_ADMIN_PASSWORD`. Si falta alguna de estas variables y es necesario crear el administrador, el arranque falla con el mensaje "No se puede crear el administrador, falta definir las variables de entorno". Configurá ambas antes de iniciar la aplicación.
 
 ### 3. Instalar las dependencias del frontend
 
@@ -262,7 +268,7 @@ Los archivos compilados se generan en `front-mi-aula/dist/front-mi-aula/browser/
 Antes de desplegar el proyecto:
 
 - Definir el usuario y la contraseña de MySQL mediante variables de entorno, sin escribirlos directamente en el código.
-- Configurar una clave JWT propia y segura. Puede utilizarse la variable `MIAULA_JWT_SECRET` o reemplazar directamente el valor de `jwt.secret`.
+- Configurar una clave JWT propia y segura mediante `MIAULA_JWT_SECRET`. Nunca utilizar una clave compartida ni confirmar secretos en el repositorio.
 - Cambiar las credenciales predeterminadas del administrador.
 - Restringir los orígenes CORS a los dominios reales del frontend.
 - Configurar HTTPS y un entorno de MySQL seguro.

@@ -7,6 +7,7 @@ import com.miAula.miAula.entities.tablas_intermedias.UsuarioRolId;
 import com.miAula.miAula.repository.UsuarioRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,19 +17,24 @@ import org.springframework.stereotype.Component;
 public class StartupSeeder implements ApplicationRunner {
 
     private static final String ADMIN_ROLE_CODE = "ADMIN";
-    private static final String ADMIN_EMAIL = "admin@gmail.com";
 
     private final EntityManager entityManager;
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final String adminEmail;
+    private final String adminPassword;
 
     public StartupSeeder(
             EntityManager entityManager,
             UsuarioRepository usuarioRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            @Value("${MIAULA_ADMIN_EMAIL:}") String adminEmail,
+            @Value("${MIAULA_ADMIN_PASSWORD:}") String adminPassword) {
         this.entityManager = entityManager;
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
+        this.adminEmail = adminEmail;
+        this.adminPassword = adminPassword;
     }
 
     @Override
@@ -75,17 +81,24 @@ public class StartupSeeder implements ApplicationRunner {
             return;
         }
 
-        if (usuarioRepository.findByEmail(ADMIN_EMAIL).isPresent()) {
+        if (adminEmail.isBlank() || adminPassword.isBlank()) {
             throw new IllegalStateException(
-                    "No se puede crear el administrador: ya existe un usuario con el email " + ADMIN_EMAIL
+                    "No se puede crear el administrador: definí las variables de entorno "
+                            + "MIAULA_ADMIN_EMAIL y MIAULA_ADMIN_PASSWORD.");
+        }
+
+        String normalizedAdminEmail = adminEmail.trim();
+        if (usuarioRepository.findByEmail(normalizedAdminEmail).isPresent()) {
+            throw new IllegalStateException(
+                    "No se puede crear el administrador: ya existe un usuario con el email " + normalizedAdminEmail
                             + " pero no tiene asignado el rol administrador.");
         }
 
         Usuario admin = usuarioRepository.save(Usuario.builder()
-                .email(ADMIN_EMAIL)
+                .email(normalizedAdminEmail)
                 .nombre("admin")
                 .apellido("admin")
-                .password(passwordEncoder.encode("admin"))
+                .password(passwordEncoder.encode(adminPassword))
                 .build());
 
         UsuarioRol usuarioRol = UsuarioRol.builder()
