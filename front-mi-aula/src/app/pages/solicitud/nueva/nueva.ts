@@ -402,4 +402,12 @@ export class Nueva implements OnInit {
   cancelar() {
     this.router.navigate(['/dashboard']);
   }
+
+  abrirAgendaPublica(): void {
+    window.open(
+      `${window.location.origin}/agenda`,
+      '_blank',
+      'noopener,noreferrer'
+    );
+  }
 }

@@ -6,7 +6,12 @@
 				<h1>{{ form.get('reserva_original_id')?.value ? 'Solicitud de modificación' : 'Nueva solicitud' }}</h1>
 				<p>Completá los datos para solicitar un espacio en Mi Aula.</p>
 			</div>
-			<button type="button" class="btn-volver" (click)="cancelar()">← Volver</button>
+			<div class="gestion-header-actions">
+				<button type="button" class="btn-agenda" (click)="abrirAgendaPublica()">
+					Ver agenda
+				</button>
+				<button type="button" class="btn-volver" (click)="cancelar()">← Volver</button>
+			</div>
 		</section>
 
 		<section class="nueva-card">
