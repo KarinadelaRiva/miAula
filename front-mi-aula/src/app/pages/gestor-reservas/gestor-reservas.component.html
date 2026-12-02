@@ -97,15 +97,25 @@
                 <td>{{ reserva.espacio }}</td>
                 <td>
                   @if (esProfesor && !mostrarDesactivadas()) {
-                    <button
-                      type="button"
-                      class="btn-cambio"
-                      [routerLink]="['/solicitud/nueva']"
-                      [queryParams]="{ reservaId: reserva.id }"
-                      [attr.aria-label]="'Pedir un cambio para ' + reserva.asignatura"
-                    >
-                      Pedir un cambio
-                    </button>
+                    <div class="acciones-profesor">
+                      <button
+                        type="button"
+                        class="btn-cambio"
+                        [routerLink]="['/solicitud/nueva']"
+                        [queryParams]="{ reservaId: reserva.id }"
+                        [attr.aria-label]="'Pedir un cambio para ' + reserva.asignatura"
+                      >
+                        Pedir un cambio
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-eliminar"
+                        (click)="abrirConfirmacion(reserva)"
+                        [attr.aria-label]="'Finalizar reserva de ' + reserva.asignatura"
+                      >
+                        Finalizar
+                      </button>
+                    </div>
                   } @else {
                     {{ reserva.profesor }}
                   }
@@ -186,7 +196,7 @@
           </button>
         </header>
         <div class="modal-body">
-          <p>¿Querés finalizar esta reserva?</p>
+          <p>¿Querés finalizar esta reserva? No se podrá revertir esta acción.</p>
           <dl class="detalle-reserva">
             <div><dt>Asignatura</dt><dd>{{ reserva.asignatura }}</dd></div>
             <div><dt>Comisión</dt><dd>{{ reserva.comision }}</dd></div>

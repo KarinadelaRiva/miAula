@@ -54,6 +54,7 @@
 .btn-eliminar { background: #c0392b; }
 .btn-nuevo:hover, .btn-volver:hover, .btn-eliminar:hover, .btn-cancelar:hover,
 .btn-paginacion:not(:disabled):hover, .btn-cambio:hover { filter: brightness(0.92); }
+.acciones-profesor { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
 .filtros-section {
   display: flex;
