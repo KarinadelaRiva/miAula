@@ -2,43 +2,22 @@
   <div class="administrar-card">
     <header class="administrar-header">
       <div>
-        <span class="eyebrow">{{ esProfesor ? 'Mis reservas' : 'Panel administrativo' }}</span>
-        <h1>
-          {{ mostrarDesactivadas()
-            ? esProfesor ? 'Reservas Canceladas' : 'Gestión de Reservas'
-            : esProfesor ? 'Reservas Programadas' : 'Gestión de Reservas' }}
-        </h1>
-        <p>
-          {{ esProfesor
-              ? 'Consultá el estado de tus reservas.'
-              : 'Consultá el estado y los detalles de las reservas de Mi Aula.' }}
-        </p>
+        <span class="eyebrow">Panel administrativo</span>
+        <h1>Gestión de Reservas</h1>
+        <p>Consultá el estado y los detalles de las reservas de Mi Aula.</p>
       </div>
       <div class="header-actions">
-        @if (!esProfesor) {
-          <button type="button" routerLink="/reservas-todas/nueva" class="btn-nuevo">
-            Crear reserva
-          </button>
-        }
-        @if (!esProfesor) {
-          <button
-            type="button"
-            class="btn-nuevo"
-            [attr.aria-pressed]="mostrarDesactivadas()"
-            (click)="cambiarVistaDesactivadas()"
-          >
-            {{ mostrarDesactivadas() ? 'Ver reservas activas' : 'Ver reservas finalizadas' }}
-          </button>
-        }
-        @if (esProfesor) {
-          <button
-            type="button"
-            routerLink="/mis-reservas/terminadas"
-            class="btn-nuevo"
-          >
-            Ver reservas finalizadas
-          </button>
-        }
+        <button type="button" routerLink="/reservas-todas/nueva" class="btn-nuevo">
+          Crear reserva
+        </button>
+        <button
+          type="button"
+          class="btn-nuevo"
+          [attr.aria-pressed]="mostrarDesactivadas()"
+          (click)="cambiarVistaDesactivadas()"
+        >
+          {{ mostrarDesactivadas() ? 'Ver reservas activas' : 'Ver reservas finalizadas' }}
+        </button>
         <button type="button" routerLink="/dashboard" class="btn-volver">← Volver</button>
       </div>
     </header>
@@ -78,9 +57,7 @@
               <th>Horario</th>
               <th>Aula</th>
               <th>Profesor</th>
-              @if (!esProfesor || mostrarDesactivadas()) {
-                <th>{{ mostrarDesactivadas() ? 'Estado' : 'Acciones' }}</th>
-              }
+              <th>{{ mostrarDesactivadas() ? 'Estado' : 'Acciones' }}</th>
             </tr>
           </thead>
           <tbody>
@@ -96,22 +73,20 @@
                 <td>{{ formatHora(reserva.hora_inicio) }} – {{ formatHora(reserva.hora_fin) }}</td>
                 <td>{{ reserva.espacio }}</td>
                 <td>{{ reserva.profesor }}</td>
-                @if (!esProfesor || mostrarDesactivadas()) {
-                  <td class="acciones">
-                    @if (mostrarDesactivadas()) {
-                      <span>Finalizada</span>
-                    } @else if (!esProfesor) {
-                      <button
-                        type="button"
-                        class="btn-eliminar"
-                        (click)="abrirConfirmacion(reserva)"
-                        [attr.aria-label]="'Finalizar reserva de ' + reserva.asignatura"
-                      >
-                        Finalizar
-                      </button>
-                    }
-                  </td>
-                }
+                <td class="acciones">
+                  @if (mostrarDesactivadas()) {
+                    <span>Finalizada</span>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn-eliminar"
+                      (click)="abrirConfirmacion(reserva)"
+                      [attr.aria-label]="'Finalizar reserva de ' + reserva.asignatura"
+                    >
+                      Finalizar
+                    </button>
+                  }
+                </td>
               </tr>
             }
           </tbody>

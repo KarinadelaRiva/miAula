@@ -1,0 +1,73 @@
+<div class="gestion-container">
+  <div class="gestion-card">
+    <header class="gestion-header">
+      <div class="header-texto">
+        <span class="eyebrow">Profesor</span>
+        <h1>Mis Eventos</h1>
+        <p>Consultá los eventos en los que figurás como organizador.</p>
+      </div>
+      <div class="header-acciones">
+        <a routerLink="/dashboard" class="btn-volver">← Volver</a>
+      </div>
+    </header>
+
+    <div *ngIf="mensajeError" class="mensaje-error" role="alert">
+      {{ mensajeError }}
+    </div>
+
+    <div class="panel-filtros">
+      <div class="campo-filtro">
+        <label for="buscarEvento">Buscar</label>
+        <input
+          id="buscarEvento"
+          type="text"
+          [(ngModel)]="textoBusqueda"
+          (input)="aplicarFiltros()"
+          placeholder="Código, evento u organizador...">
+      </div>
+    </div>
+
+    <div *ngIf="cargando" class="estado-mensaje" role="status">
+      Cargando eventos...
+    </div>
+
+    <div
+      *ngIf="!cargando && eventosFiltrados.length === 0 && !mensajeError"
+      class="estado-mensaje">
+      {{ textoBusqueda ? 'No se encontraron eventos.' : 'No tenés eventos asignados actualmente.' }}
+    </div>
+
+    <div *ngIf="!cargando && eventosFiltrados.length > 0" class="tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Evento</th>
+            <th>Participantes</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let evento of eventosFiltrados">
+            <td data-label="Código">{{ evento.codigo }}</td>
+            <td data-label="Evento">
+              <strong>{{ evento.nombre }}</strong>
+              <div *ngIf="evento.descripcion" class="descripcion-evento">
+                {{ evento.descripcion }}
+              </div>
+            </td>
+            <td data-label="Participantes">{{ evento.participantesMaximos }}</td>
+            <td data-label="Estado">
+              <span
+                class="badge"
+                [class.activo]="evento.activo"
+                [class.inactivo]="!evento.activo">
+                {{ evento.activo ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -38,16 +38,6 @@ import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
 export class AdministrarEventos implements OnInit {
 
   // ============================================================
-  // ROLES
-  // ============================================================
-
-  esAdmin: boolean = false;
-  esProfesor: boolean = false;
-
-  cargandoRol: boolean = true;
-
-
-  // ============================================================
   // EVENTOS
   // ============================================================
 
@@ -132,107 +122,8 @@ export class AdministrarEventos implements OnInit {
   // ============================================================
 
   ngOnInit(): void {
-
-    this.cargarUsuarioActual();
-  }
-
-
-  // ============================================================
-  // USUARIO ACTUAL
-  // ============================================================
-
-  cargarUsuarioActual(): void {
-
-    this.cargandoRol = true;
-    this.cargando = true;
-    this.mensajeError = '';
-
-
-    this.usuarioService
-      .me()
-      .subscribe({
-
-        next: (usuario) => {
-
-          const roles =
-            usuario.roles ?? [];
-
-
-          this.esAdmin =
-            roles.includes(
-              'administrador'
-            );
-
-
-          this.esProfesor =
-            roles.includes(
-              'profesor'
-            );
-
-
-          this.cargandoRol =
-            false;
-
-
-          // ADMIN
-
-          if (this.esAdmin) {
-
-            this.cargarEventos();
-            this.cargarUsuarios();
-
-            return;
-          }
-
-
-          // PROFESOR
-
-          if (this.esProfesor) {
-
-            this.cargarMisEventos();
-
-            return;
-          }
-
-
-          this.cargando =
-            false;
-
-          this.mensajeError =
-            'No tenés permisos para consultar los eventos.';
-
-          this.cdr.detectChanges();
-        },
-
-
-        error: (
-          error: HttpErrorResponse
-        ) => {
-
-          console.error(
-            'Error obteniendo usuario actual:',
-            error
-          );
-
-          this.esAdmin =
-            false;
-
-          this.esProfesor =
-            false;
-
-          this.cargandoRol =
-            false;
-
-          this.cargando =
-            false;
-
-          this.mensajeError =
-            'No se pudo obtener la información del usuario.';
-
-          this.cdr.detectChanges();
-        }
-
-      });
+    this.cargarEventos();
+    this.cargarUsuarios();
   }
 
 
@@ -242,11 +133,6 @@ export class AdministrarEventos implements OnInit {
   // ============================================================
 
   cargarEventos(): void {
-
-    if (!this.esAdmin) {
-      return;
-    }
-
 
     this.cargando =
       true;
@@ -302,81 +188,11 @@ export class AdministrarEventos implements OnInit {
 
 
   // ============================================================
-  // MIS EVENTOS
-  // PROFESOR
-  // ============================================================
-
-  cargarMisEventos(): void {
-
-    if (!this.esProfesor) {
-      return;
-    }
-
-
-    this.cargando =
-      true;
-
-    this.mensajeError =
-      '';
-
-
-    this.eventoService
-      .obtenerMisEventos()
-      .subscribe({
-
-        next: (eventos) => {
-
-          this.eventos =
-            eventos;
-
-          this.aplicarFiltros();
-
-          this.cargando =
-            false;
-
-          this.cdr.detectChanges();
-        },
-
-
-        error: (
-          error: HttpErrorResponse
-        ) => {
-
-          console.error(
-            'Error cargando mis eventos:',
-            error
-          );
-
-          this.eventos =
-            [];
-
-          this.eventosFiltrados =
-            [];
-
-          this.cargando =
-            false;
-
-          this.mensajeError =
-            'No se pudieron cargar tus eventos.';
-
-          this.cdr.detectChanges();
-        }
-
-      });
-  }
-
-
-  // ============================================================
   // USUARIOS ACTIVOS
   // ADMIN
   // ============================================================
 
   cargarUsuarios(): void {
-
-    if (!this.esAdmin) {
-      return;
-    }
-
 
     this.usuarioService
       .getActivos()
@@ -455,8 +271,6 @@ export class AdministrarEventos implements OnInit {
 
 
           const coincideEstado =
-            this.esProfesor ||
-
             this.filtroEstado ===
               'todos' ||
 
@@ -490,11 +304,6 @@ export class AdministrarEventos implements OnInit {
   editarEvento(
     evento: Evento
   ): void {
-
-    if (!this.esAdmin) {
-      return;
-    }
-
 
     this.mensajeExito =
       '';
@@ -605,11 +414,6 @@ export class AdministrarEventos implements OnInit {
 
   buscarOrganizadores(): void {
 
-    if (!this.esAdmin) {
-      return;
-    }
-
-
     const texto =
       this.textoOrganizador
         .trim()
@@ -696,11 +500,6 @@ export class AdministrarEventos implements OnInit {
     usuario: Usuario
   ): void {
 
-    if (!this.esAdmin) {
-      return;
-    }
-
-
     this.organizadorSeleccionado =
       usuario;
 
@@ -740,11 +539,6 @@ export class AdministrarEventos implements OnInit {
   // ============================================================
 
   guardarCambios(): void {
-
-    if (!this.esAdmin) {
-      return;
-    }
-
 
     this.mensajeExito =
       '';
@@ -924,11 +718,6 @@ export class AdministrarEventos implements OnInit {
     evento: Evento
   ): void {
 
-    if (!this.esAdmin) {
-      return;
-    }
-
-
     this.eventoSeleccionado =
       evento;
 
@@ -950,11 +739,6 @@ export class AdministrarEventos implements OnInit {
   abrirModalActivar(
     evento: Evento
   ): void {
-
-    if (!this.esAdmin) {
-      return;
-    }
-
 
     this.eventoSeleccionado =
       evento;
@@ -999,11 +783,6 @@ export class AdministrarEventos implements OnInit {
   // ============================================================
 
   confirmarCambioEstado(): void {
-
-    if (!this.esAdmin) {
-      return;
-    }
-
 
     if (
       !this.eventoSeleccionado ||

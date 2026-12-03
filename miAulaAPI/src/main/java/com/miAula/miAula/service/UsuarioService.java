@@ -287,9 +287,25 @@ public class UsuarioService implements UserDetailsService {
         Usuario usuario = usuarioRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
 
-        usuario.getUsuarioRoles().forEach(usuarioRol ->
-                usuarioRol.getRol().getPermisos().size());
+        cargarPermisosDeRoles(usuario);
 
         return usuario;
+    }
+
+    @Transactional
+    public Usuario loadUserById(Long id) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
+
+        cargarPermisosDeRoles(usuario);
+
+        return usuario;
+    }
+
+
+    //fuerza la carga de los permisos del usuario para evitar errores de carga diferida
+    private void cargarPermisosDeRoles(Usuario usuario) {
+        usuario.getUsuarioRoles().forEach(usuarioRol ->
+                usuarioRol.getRol().getPermisos().size());
     }
 }

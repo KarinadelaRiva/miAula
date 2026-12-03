@@ -185,7 +185,7 @@ public class SolicitudController {
             summary = "Solicitar modificación de reserva",
             description = "Permite solicitar la modificación de una reserva existente proporcionando el ID de la reserva y los nuevos datos.")
     @PostMapping("/modificar")
-    @PreAuthorize("hasAnyAuthority('SOLICITUD_CREAR', 'SOLICITUD_EDITAR')")
+    @PreAuthorize("hasAuthority('SOLICITUD_CREAR')")
     public ResponseEntity<SolicitudResponseDTO> solicitarModificacionReservaPorId(
             @Parameter(description = "Datos de la nueva solicitud de modificación", required = true)
             @Valid @RequestBody SolicitudCreateDTO datosNuevos,
@@ -223,6 +223,7 @@ public class SolicitudController {
             summary = "Historial de solicitudes de un usuario paginado",
             description = "Devuelve el historial paginado de solicitudes de un usuario específico.")
     @GetMapping("/usuario/historial")
+    @PreAuthorize("hasAuthority('SOLICITUD_ME')")
     public ResponseEntity<Page<SolicitudResponseDTO>> historialSolicitudesUsuarioPaginado(
             Authentication authentication,
             @Parameter(description = "Número de página a obtener", example = "0")
@@ -242,7 +243,7 @@ public class SolicitudController {
             summary = "Historial total de solicitudes paginado",
             description = "Devuelve el historial total paginado de todas las solicitudes registradas.")
     @GetMapping("/historial")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('SOLICITUD_BDD')")
     public ResponseEntity<Page<SolicitudResponseDTO>> historialTotal(
             @Parameter(description = "Número de página a obtener", example = "0")
             @RequestParam(defaultValue = "0") int page,

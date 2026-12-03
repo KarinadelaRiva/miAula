@@ -103,7 +103,7 @@ export const routes: Routes = [
   {
     path: 'reservas-todas/nueva',
     loadComponent: () =>
-      import('./pages/gestor-reservas/nueva-reserva/nueva-reserva.component')
+      import('./pages/reservas/nueva-reserva/nueva-reserva.component')
         .then(m => m.NuevaReservaComponent),
     canActivate: [adminGuard]
   },
@@ -111,35 +111,27 @@ export const routes: Routes = [
   {
     path: 'reservas-todas',
     loadComponent: () =>
-      import('./pages/gestor-reservas/gestor-reservas.component')
+      import('./pages/reservas/gestor-reservas.component')
         .then(m => m.GestorReservasComponent),
-    canActivate: [adminGuard]
-  },
-
-  {
-    path: 'reservas-anteriores',
-    loadComponent: () =>
-      import('./pages/gestor-reservas/reservas-anteriores/reservas-anteriores.component')
-        .then(m => m.ReservasAnterioresComponent),
     canActivate: [adminGuard]
   },
 
   {
     path: 'mis-reservas',
     loadComponent: () =>
-      import('./pages/gestor-reservas/gestor-reservas.component')
-        .then(m => m.GestorReservasComponent),
+      import('./pages/reservas/mis-reservas/mis-reservas.component')
+        .then(m => m.MisReservasComponent),
     canActivate: [roleGuard],
-    data: { roles: ['profesor'], esProfesor: true }
+    data: { roles: ['profesor'] }
   },
 
   {
     path: 'mis-reservas/terminadas',
     loadComponent: () =>
-      import('./pages/gestor-reservas/reservas-anteriores/reservas-anteriores.component')
-        .then(m => m.ReservasAnterioresComponent),
+      import('./pages/reservas/mis-reservas/reservas-terminadas.component')
+        .then(m => m.ReservasTerminadasComponent),
     canActivate: [roleGuard],
-    data: { roles: ['profesor'], esProfesor: true }
+    data: { roles: ['profesor'] }
   },
 
 
@@ -214,15 +206,24 @@ export const routes: Routes = [
   {
     path: 'gestion-comisiones/administrar-comisiones',
     loadComponent: () =>
-      import('./pages/gestion-comisiones/administrar-comisiones/administrar-comisiones')
+      import('./pages/comisiones/administrar-comisiones/administrar-comisiones')
         .then(m => m.AdministrarComisiones),
-    canActivate: [authGuard]
+    canActivate: [adminGuard]
+  },
+
+  {
+    path: 'gestion-comisiones/mis-comisiones',
+    loadComponent: () =>
+      import('./pages/comisiones/mis-comisiones/mis-comisiones')
+        .then(m => m.MisComisiones),
+    canActivate: [roleGuard],
+    data: { roles: ['profesor'] }
   },
 
   {
     path: 'gestion-comisiones/registrar-comision',
     loadComponent: () =>
-      import('./pages/gestion-comisiones/registrar-comision/registrar-comision')
+      import('./pages/comisiones/registrar-comision/registrar-comision')
         .then(m => m.RegistrarComision),
     canActivate: [adminGuard]
   },
@@ -241,15 +242,24 @@ export const routes: Routes = [
   {
     path: 'gestion-evento/administrar-eventos',
     loadComponent: () =>
-      import('./pages/gestion-evento/administrar-eventos/administrar-eventos')
+      import('./pages/eventos/administrar-eventos/administrar-eventos')
         .then(m => m.AdministrarEventos),
-    canActivate: [authGuard]
+    canActivate: [adminGuard]
+  },
+
+  {
+    path: 'mis-eventos',
+    loadComponent: () =>
+      import('./pages/eventos/mis-eventos/mis-eventos')
+        .then(m => m.MisEventos),
+    canActivate: [roleGuard],
+    data: { roles: ['profesor'] }
   },
 
   {
     path: 'gestion-evento/registrar-evento',
     loadComponent: () =>
-      import('./pages/gestion-evento/registrar-evento/registrar-evento')
+      import('./pages/eventos/registrar-evento/registrar-evento')
         .then(m => m.RegistrarEvento),
     canActivate: [adminGuard]
   },

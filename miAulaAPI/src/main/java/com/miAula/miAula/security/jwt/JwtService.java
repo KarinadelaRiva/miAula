@@ -5,8 +5,9 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+
+import com.miAula.miAula.entities.Usuario;
 
 import java.util.Date;
 
@@ -20,10 +21,9 @@ public class JwtService {
     private String secretKey;
 
     // Genera un token para un usuario autenticado
-    public String generateToken(UserDetails userDetails) {
+    public String generateToken(Usuario usuario) {
         return Jwts.builder()
-                .subject(userDetails.getUsername()) // El "dueño" del token (ej: nombre de usuario)
-                .claim("roles", userDetails.getAuthorities()) // Información adicional: los roles del usuario
+                .subject(usuario.getId().toString())
                 .issuedAt(new Date(System.currentTimeMillis())) // Cuándo fue generado
                 .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60)) // Expira en 1 hora
                 .signWith(getKey()) // Firma el token con HS256 y la clave secreta
@@ -31,16 +31,15 @@ public class JwtService {
     }
 
     //  Verifica si un token es válido para un usuario dado
-    public boolean isTokenValid(String token, UserDetails userDetails) {
-        final String username = extractUsername(token); // extrae el usuario desde el token
-        return username.equals(userDetails.getUsername())
-                && userDetails.isEnabled()
+    public boolean isTokenValid(String token, Usuario usuario) {
+        final Long userId = extractUserId(token);
+        return userId.equals(usuario.getId())
+                && usuario.isEnabled()
                 && !isTokenExpired(token);
     }
 
-    // Extrae el nombre de usuario desde el token (campo "sub")
-    public String extractUsername(String token) {
-        return extractAllClaims(token).getSubject();
+    public Long extractUserId(String token) {
+        return Long.valueOf(extractAllClaims(token).getSubject());
     }
 
     // Verifica si el token está vencido (exp < fecha actual)

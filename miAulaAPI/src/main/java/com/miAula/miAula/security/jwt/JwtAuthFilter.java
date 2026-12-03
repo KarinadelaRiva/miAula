@@ -1,6 +1,7 @@
 package com.miAula.miAula.security.jwt;
 
 import com.miAula.miAula.service.UsuarioService;
+import com.miAula.miAula.entities.Usuario;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -9,7 +10,7 @@ import lombok.AllArgsConstructor;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -43,24 +44,22 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             // Extraemos el token sin el prefijo "Bearer "
             String token = authHeader.substring(7);
 
-            // Obtenemos el nombre de usuario desde el token
-            String username = jwtService.extractUsername(token);
+            Long userId = jwtService.extractUserId(token);
 
-            // Si obtenemos un username y no hay autenticación en contexto, validamos el token
-            if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            if (SecurityContextHolder.getContext().getAuthentication() == null) {
 
                 // Cargamos los datos del usuario desde base de datos
-                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                Usuario usuario = userDetailsService.loadUserById(userId);
 
                 // Verificamos si el token es válido
-                if (jwtService.isTokenValid(token, userDetails)) {
+                if (jwtService.isTokenValid(token, usuario)) {
 
                     // Creamos el token de autenticación de Spring
                     UsernamePasswordAuthenticationToken authToken =
                             new UsernamePasswordAuthenticationToken(
-                                    userDetails,
+                                    usuario,
                                     null,
-                                    userDetails.getAuthorities()
+                                    usuario.getAuthorities()
                             );
 
                     // Cargamos información adicional del request
@@ -76,7 +75,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             // Continuamos la cadena de filtros
             filterChain.doFilter(request, response);
         }
-        catch (io.jsonwebtoken.JwtException e) {
+        catch (io.jsonwebtoken.JwtException | NumberFormatException | UsernameNotFoundException e) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.getWriter().write("Token JWT invalido o expirado.");
         }

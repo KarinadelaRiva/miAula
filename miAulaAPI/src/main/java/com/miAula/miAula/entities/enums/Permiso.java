@@ -9,6 +9,7 @@ public enum Permiso {
     COMISION_ELIMINAR,
     COMISION_EDITAR,
     COMISION_BDD,
+    COMISION_ME,
     ESPACIO_CREAR,
     ESPACIO_ELIMINAR,
     ESPACIO_EDITAR,
@@ -36,8 +37,7 @@ public enum Permiso {
     ROL_EDITAR,
     ROL_BDD,
     SOLICITUD_CREAR,
-    // SOLICITUD_ELIMINAR, // Sin uso en ningún controlador.
-    SOLICITUD_EDITAR,
+    SOLICITUD_ME,
     SOLICITUD_BDD,
     SOLICITUD_PROCESAR,
     USUARIO_CREAR,

@@ -6,6 +6,7 @@ import com.miAula.miAula.dtos.comision.ComisionUpdateDTO;
 import com.miAula.miAula.dtos.cronograma.CronogramaComisionDTO;
 import com.miAula.miAula.dtos.usuario.UsuarioResponseDTO;
 import com.miAula.miAula.entities.Comision;
+import com.miAula.miAula.entities.Usuario;
 import com.miAula.miAula.service.ComisionService;
 import com.miAula.miAula.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -54,7 +55,7 @@ public class ComisionController {
     }
 
     @GetMapping("/mis-comisiones")
-    @PreAuthorize("hasAuthority('SOLICITUD_CREAR')")
+    @PreAuthorize("hasAnyAuthority('SOLICITUD_CREAR', 'COMISION_ME')")
     @Operation(
             summary = "Obtener las comisiones activas del profesor autenticado.",
             description = "Permite al profesor logueado obtener las comisiones activas asignadas a él.")

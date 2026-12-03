@@ -11,19 +11,15 @@
       <div class="header-texto">
 
         <span class="eyebrow">
-          {{ esAdmin ? 'Panel administrativo' : 'Profesor' }}
+          Panel administrativo
         </span>
 
         <h1>
-          {{ esAdmin ? 'Gestión de Eventos' : 'Mis Eventos' }}
+          Gestión de Eventos
         </h1>
 
-        <p *ngIf="esAdmin">
+        <p>
           Consultá, modificá y administrá los eventos del sistema.
-        </p>
-
-        <p *ngIf="esProfesor">
-          Consultá los eventos en los que figurás como organizador.
         </p>
 
       </div>
@@ -32,7 +28,6 @@
       <div class="header-acciones">
 
         <a
-          *ngIf="esAdmin"
           routerLink="/gestion-evento/registrar-evento"
           class="btn-nuevo">
 
@@ -80,9 +75,7 @@
          FILTROS
          ====================================================== -->
 
-    <div
-      *ngIf="!cargandoRol"
-      class="panel-filtros">
+    <div class="panel-filtros">
 
 
       <div class="campo-filtro">
@@ -102,7 +95,6 @@
 
 
       <div
-        *ngIf="esAdmin"
         class="campo-filtro estado">
 
         <label for="filtroEstado">
@@ -138,7 +130,7 @@
          ====================================================== -->
 
     <div
-      *ngIf="cargando || cargandoRol"
+      *ngIf="cargando"
       class="estado-mensaje">
 
       Cargando eventos...
@@ -153,17 +145,12 @@
     <div
       *ngIf="
         !cargando &&
-        !cargandoRol &&
         eventosFiltrados.length === 0 &&
         !mensajeError
       "
       class="estado-mensaje">
 
-      {{
-        esAdmin
-          ? 'No se encontraron eventos.'
-          : 'No tenés eventos asignados actualmente.'
-      }}
+      No se encontraron eventos.
 
     </div>
 
@@ -175,7 +162,6 @@
     <div
       *ngIf="
         !cargando &&
-        !cargandoRol &&
         eventosFiltrados.length > 0
       "
       class="tabla-contenedor">
@@ -194,7 +180,7 @@
               Evento
             </th>
 
-            <th *ngIf="esAdmin">
+            <th>
               Organizador
             </th>
 
@@ -206,7 +192,7 @@
               Estado
             </th>
 
-            <th *ngIf="esAdmin">
+            <th>
               Acciones
             </th>
 
@@ -245,9 +231,7 @@
             </td>
 
 
-            <td
-              *ngIf="esAdmin"
-              data-label="Organizador">
+            <td data-label="Organizador">
 
               <strong>
 
@@ -290,9 +274,7 @@
             </td>
 
 
-            <td
-              *ngIf="esAdmin"
-              data-label="Acciones">
+            <td data-label="Acciones">
 
               <div class="acciones">
 
@@ -345,7 +327,7 @@
          ====================================================== -->
 
     <div
-      *ngIf="esAdmin && eventoEditando"
+      *ngIf="eventoEditando"
       class="panel-edicion">
 
       <div class="edicion-header">
@@ -517,7 +499,7 @@
      ========================================================== -->
 
 <div
-  *ngIf="esAdmin && modalVisible"
+  *ngIf="modalVisible"
   class="modal-overlay">
 
   <div class="modal-card">

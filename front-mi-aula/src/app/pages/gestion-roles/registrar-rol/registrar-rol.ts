@@ -55,8 +55,10 @@ export class RegistrarRol implements OnInit {
   };
 
   private readonly nombresPermiso: Record<string, string> = {
+    COMISION_ME: 'Ver mis comisiones',
     EVENTO_ME: 'Ver mis eventos',
     RESERVA_ME: 'Ver mis reservas',
+    SOLICITUD_ME: 'Ver mis solicitudes',
     SOLICITUD_PROCESAR: 'Procesar',
   };
 

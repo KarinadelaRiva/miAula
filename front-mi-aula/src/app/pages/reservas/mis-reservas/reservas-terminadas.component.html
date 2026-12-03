@@ -2,42 +2,13 @@
   <div class="administrar-card">
     <header class="administrar-header">
       <div>
-        <span class="eyebrow">{{ esProfesor ? 'Mis reservas' : 'Panel administrativo' }}</span>
-        <h1>
-          {{ mostrarDesactivadas()
-            ? 'Reservas Canceladas'
-            : esProfesor
-              ? 'Reservas Finalizadas'
-              : 'Gestión de Reservas' }}
-        </h1>
-        <p>
-          {{ esProfesor
-              ? 'Consultá el estado de tus reservas.'
-              : 'Consultá el estado y los detalles de las reservas de Mi Aula.' }}
-        </p>
+        <span class="eyebrow">Mis reservas</span>
+        <h1>Reservas Finalizadas</h1>
+        <p>Consultá el estado de tus reservas.</p>
       </div>
       <div class="header-actions">
-        @if (!esProfesor) {
-          <button type="button" routerLink="/reservas-todas/nueva" class="btn-nuevo">
-            Crear reserva
-          </button>
-        }
-        @if (!esProfesor) {
-          <button
-            type="button"
-            class="btn-nuevo"
-            [attr.aria-pressed]="mostrarDesactivadas()"
-            (click)="cambiarVistaDesactivadas()"
-          >
-            {{ mostrarDesactivadas() ? 'Ver reservas finalizadas' : 'Ver reservas desactivadas' }}
-          </button>
-        }
-        <button
-          type="button"
-          [routerLink]="esProfesor ? '/mis-reservas' : '/reservas-todas'"
-          class="btn-nuevo"
-        >
-          {{ esProfesor ? '← Mis reservas activas' : '← Reservas activas' }}
+        <button type="button" routerLink="/mis-reservas" class="btn-nuevo">
+          ← Mis reservas activas
         </button>
         <button type="button" routerLink="/dashboard" class="btn-volver">← Volver</button>
       </div>
@@ -91,9 +62,7 @@
                 <td>{{ formatHora(reserva.hora_inicio) }} – {{ formatHora(reserva.hora_fin) }}</td>
                 <td>{{ reserva.espacio }}</td>
                 <td>{{ reserva.profesor }}</td>
-                <td>
-                  <span class="estado">{{ reserva.estado }}</span>
-                </td>
+                <td><span class="estado">{{ reserva.estado }}</span></td>
               </tr>
             }
           </tbody>
@@ -103,9 +72,7 @@
           <div class="sin-resultados">
             {{ filtroBusqueda()
               ? 'No se encontraron reservas con esa búsqueda.'
-              : mostrarDesactivadas()
-                ? 'No hay reservas canceladas.'
-                : 'No hay reservas finalizadas.' }}
+              : 'No hay reservas finalizadas.' }}
           </div>
         }
       }

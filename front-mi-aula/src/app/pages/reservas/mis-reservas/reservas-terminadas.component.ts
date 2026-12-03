@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import type { Reserva } from '../../../models/reserva';
 import { ReservaService } from '../../../services/reserva.service';
 
@@ -20,23 +20,20 @@ interface ReservaHistorial {
 }
 
 @Component({
-  selector: 'app-reservas-anteriores',
+  selector: 'app-reservas-terminadas',
   standalone: true,
   imports: [CommonModule, RouterLink],
-  templateUrl: './reservas-anteriores.component.html',
-  styleUrls: ['./reservas-anteriores.component.css']
+  templateUrl: './reservas-terminadas.component.html',
+  styleUrls: ['./reservas-terminadas.component.css']
 })
-export class ReservasAnterioresComponent implements OnInit {
-  private reservaService = inject(ReservaService);
-  private route = inject(ActivatedRoute);
-  readonly esProfesor = this.route.snapshot.data['esProfesor'] === true;
+export class ReservasTerminadasComponent implements OnInit {
+  private readonly reservaService = inject(ReservaService);
 
   reservas = signal<ReservaHistorial[]>([]);
   filtroBusqueda = signal('');
   paginaActual = signal(1);
-  limite = 8;
+  readonly limite = 8;
   cargando = signal(false);
-  mostrarDesactivadas = signal(false);
   error = signal('');
   totalPaginas = computed(() => Math.ceil(this.reservasFiltradas().length / this.limite));
   reservasFiltradas = computed(() => {
@@ -56,18 +53,11 @@ export class ReservasAnterioresComponent implements OnInit {
     this.cargarReservas();
   }
 
-  cargarReservas(): void {
+  private cargarReservas(): void {
     this.cargando.set(true);
     this.error.set('');
-    const reservas$ = this.esProfesor
-      ? this.mostrarDesactivadas()
-        ? this.reservaService.getMisReservasInactivas()
-        : this.reservaService.getMisReservasTerminadas()
-      : this.mostrarDesactivadas()
-        ? this.reservaService.getReservasInactivas()
-        : this.reservaService.getReservasTerminadas();
 
-    reservas$.subscribe({
+    this.reservaService.getMisReservasTerminadas().subscribe({
       next: reservas => {
         this.reservas.set(
           reservas
@@ -80,18 +70,11 @@ export class ReservasAnterioresComponent implements OnInit {
         this.cargando.set(false);
       },
       error: (error: HttpErrorResponse) => {
-        console.error('Error cargando reservas finalizadas:', error);
-        this.error.set(error.error?.mensaje ?? 'No se pudieron cargar las reservas finalizadas.');
+        console.error('Error cargando las reservas finalizadas del profesor:', error);
+        this.error.set(error.error?.mensaje ?? 'No se pudieron cargar tus reservas finalizadas.');
         this.cargando.set(false);
       }
     });
-  }
-
-  cambiarVistaDesactivadas(): void {
-    if (this.esProfesor) return;
-
-    this.mostrarDesactivadas.update(mostrar => !mostrar);
-    this.cargarReservas();
   }
 
   private aReservaHistorial(reserva: Reserva): ReservaHistorial {
