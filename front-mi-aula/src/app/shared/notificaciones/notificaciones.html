@@ -1,0 +1,280 @@
+
+<div class="notificaciones">
+
+  <!-- BOTÓN PRINCIPAL -->
+
+  <button
+    type="button"
+    class="notificacion-btn"
+    (click)="alternarPanel()"
+    [attr.aria-expanded]="mostrarPanel()"
+    [attr.aria-label]="'Notificaciones: ' + cantidadNoLeidas() + ' sin leer'"
+    aria-controls="panel-notificaciones">
+
+    <img
+      src="/Notificaciones.png"
+      alt=""
+      aria-hidden="true"
+    />
+
+    <span class="texto-boton">
+      Notificaciones
+    </span>
+
+    @if (cantidadNoLeidas() > 0) {
+
+      <span class="contador">
+        {{ cantidadNoLeidas() > 99 ? '99+' : cantidadNoLeidas() }}
+      </span>
+
+    }
+
+  </button>
+
+  <!-- PANEL DESPLEGABLE -->
+
+  @if (mostrarPanel()) {
+
+    <section
+      class="panel-notificaciones"
+      id="panel-notificaciones"
+      aria-label="Listado de notificaciones">
+
+      <!-- ENCABEZADO -->
+
+      <div class="panel-encabezado">
+
+        <div class="encabezado-superior">
+
+          <h3>Notificaciones</h3>
+
+          <button
+            type="button"
+            class="cerrar-btn"
+            (click)="cerrarPanel()"
+            aria-label="Cerrar notificaciones">
+
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+
+          </button>
+
+        </div>
+
+        <div class="encabezado-inferior">
+
+          <span class="pendientes" aria-live="polite">
+
+            {{ cantidadNoLeidas() }} sin leer
+
+          </span>
+
+          <button
+            type="button"
+            class="marcar-todas-btn"
+            (click)="marcarTodasComoLeidas()"
+            [disabled]="cantidadNoLeidas() === 0 || procesando() || cargando()">
+
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12l5 5L19 6M13 16l8-9" />
+            </svg>
+
+            Marcar todas como leídas
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- ERROR DE OPERACIÓN -->
+
+      @if (errorOperacion()) {
+
+        <div class="error-operacion" role="alert">
+          {{ errorOperacion() }}
+        </div>
+
+      }
+
+      <!-- LISTADO -->
+
+      <div class="lista-notificaciones">
+
+        @if (cargando()) {
+
+          <div class="estado-panel">
+
+            <div class="spinner"></div>
+
+            <p>Cargando notificaciones...</p>
+
+          </div>
+
+        } @else if (error()) {
+
+          <div class="estado-panel">
+
+            <p class="mensaje-error">
+              {{ error() }}
+            </p>
+
+            <button
+              type="button"
+              class="reintentar-btn"
+              (click)="cargarNotificaciones()">
+
+              Reintentar
+
+            </button>
+
+          </div>
+
+        } @else {
+
+          @for (
+            notificacion of notificaciones();
+            track notificacion.id
+          ) {
+
+            <article
+              class="notificacion-item"
+              [class.no-leida]="!notificacion.leida">
+
+              <!-- ICONO SEGÚN EL TIPO DE REFERENCIA -->
+
+              <div class="icono-notificacion">
+
+                @if (notificacion.referenciaTipo === 'RESERVA') {
+
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="16" rx="2" />
+                    <path d="M16 3v4M8 3v4M3 10h18" />
+                    <path d="M8 15l3 3 5-5" />
+                  </svg>
+
+                } @else {
+
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="5" y="4" width="14" height="17" rx="2" />
+                    <path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h4" />
+                  </svg>
+
+                }
+
+              </div>
+
+              <!-- CONTENIDO -->
+
+              <div class="notificacion-contenido">
+
+                <div class="notificacion-titulo">
+
+                  <h4>
+                    {{ notificacion.titulo }}
+                  </h4>
+
+                  @if (!notificacion.leida) {
+
+                    <span
+                      class="indicador-no-leida"
+                      aria-label="Sin leer">
+                    </span>
+
+                  }
+
+                </div>
+
+                <p>
+                  {{ notificacion.mensaje }}
+                </p>
+
+                <time [attr.datetime]="notificacion.fechaCreacion">
+
+                  {{ notificacion.fechaCreacion | date:'dd/MM/yyyy · HH:mm' }}
+
+                </time>
+
+                <!-- ESTADO Y ACCIONES -->
+
+                <div class="notificacion-acciones">
+
+                  @if (!notificacion.leida) {
+
+                    <button
+                      type="button"
+                      class="marcar-leida-btn"
+                      (click)="marcarComoLeida(notificacion)"
+                      [disabled]="procesando()">
+
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 12l4 4L19 6" />
+                      </svg>
+
+                      Marcar como leída
+
+                    </button>
+
+                  } @else {
+
+                    <span class="estado-leida">
+
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 12l5 5L19 6M13 16l8-9" />
+                      </svg>
+
+                      Leída
+
+                    </span>
+
+                  }
+
+                </div>
+
+              </div>
+
+            </article>
+
+          } @empty {
+
+            <div class="estado-panel estado-vacio">
+
+              <img
+                src="/Notificaciones.png"
+                alt=""
+                aria-hidden="true"
+              />
+
+              <h4>No tenés notificaciones</h4>
+
+              <p>
+                Las novedades de tus solicitudes y reservas
+                aparecerán aquí.
+              </p>
+
+            </div>
+
+          }
+
+        }
+
+      </div>
+
+      <!-- PIE DEL PANEL -->
+
+      <div class="panel-pie">
+
+        {{ notificaciones().length }}
+
+        {{ notificaciones().length === 1
+          ? 'notificación'
+          : 'notificaciones' }}
+
+      </div>
+
+    </section>
+
+  }
+
+</div>

@@ -28,6 +28,10 @@
 
     <!-- Si está logueado -->
     @if (isLoggedIn()) {
+
+    <!-- Componente de notificaciones -->
+    <app-notificaciones></app-notificaciones>
+
     <!-- Desktop: botones separados -->
     <div class="desktop-only">
       <button class="icon-btn" (click)="viewProfile()">
