@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { UsuarioService } from '../../../services/usuario-service/usuario-service';
 import { Usuario } from '../../../models/usuario';
+import { Rol } from '../../../models/rol';
+import { RolService } from '../../../services/rol-service/rol-service';
 
 @Component({
   selector: 'app-administrar-usuario',
@@ -13,6 +15,7 @@ import { Usuario } from '../../../models/usuario';
 })
 export class AdministrarUsuario implements OnInit {
   usuarioService = inject(UsuarioService);
+  private rolService = inject(RolService);
   usuarioLogueadoId = signal<number | null>(null);
   paginaActual = signal(1);
   limite = 8;
@@ -22,20 +25,40 @@ export class AdministrarUsuario implements OnInit {
   filtroActivo = signal<string | boolean>('');
   usuarioSeleccionado = signal<Usuario | null>(null);
   usuarioEditando = signal<Usuario | null>(null);
+  rolesDisponibles: Rol[] = [];
+  cargandoRoles = true;
+  errorRoles = signal('');
   nombreEditado = '';
   apellidoEditado = '';
   emailEditado = '';
-  rolEditado: 'administrador' | 'profesor' = 'profesor';
+  rolEditado = '';
   mensaje = signal('');
 
   listaUsuarios = signal<Usuario[]>([]);
   private todosLosUsuarios = signal<Usuario[]>([]);
 
   ngOnInit() {
+    this.cargarRoles();
     this.cargarUsuarios();
     this.usuarioService.me().subscribe({
       next: (usuario) => this.usuarioLogueadoId.set(usuario.id),
       error: (error) => console.error('No se pudo obtener el usuario autenticado:', error),
+    });
+  }
+
+  private cargarRoles() {
+    this.rolService.obtenerTodos().subscribe({
+      next: (roles) => {
+        this.rolesDisponibles = roles;
+        this.cargandoRoles = false;
+      },
+      error: (error: HttpErrorResponse) => {
+        console.error('Error cargando roles disponibles:', error);
+        this.cargandoRoles = false;
+        this.errorRoles.set(
+          this.obtenerMensajeError(error, 'No se pudieron cargar los roles disponibles.')
+        );
+      },
     });
   }
 
@@ -108,7 +131,7 @@ export class AdministrarUsuario implements OnInit {
     this.nombreEditado = usuario.nombre;
     this.apellidoEditado = usuario.apellido;
     this.emailEditado = usuario.email;
-    this.rolEditado = usuario.roles?.includes('administrador') ? 'administrador' : 'profesor';
+    this.rolEditado = usuario.roles?.[0] ?? '';
     this.mensaje.set('');
   }
 
@@ -117,7 +140,7 @@ export class AdministrarUsuario implements OnInit {
     this.nombreEditado = '';
     this.apellidoEditado = '';
     this.emailEditado = '';
-    this.rolEditado = 'profesor';
+    this.rolEditado = '';
   }
 
   guardarEdicion() {
@@ -131,7 +154,7 @@ export class AdministrarUsuario implements OnInit {
       return;
     }
 
-    const rolActual = usuario.roles?.includes('administrador') ? 'administrador' : 'profesor';
+    const rolActual = usuario.roles?.[0] ?? '';
     if (usuario.id === this.usuarioLogueadoId() && this.rolEditado !== rolActual) {
       this.mensaje.set('No podés cambiar tu propio rol desde la administración de usuarios.');
       return;

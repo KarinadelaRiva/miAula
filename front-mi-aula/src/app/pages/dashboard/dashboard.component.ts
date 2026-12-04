@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 
 import { Solicitud as SolicitudService } from '../../services/solicitud';
+import { PermisoService } from '../../services/permiso-service';
 import { UsuarioService } from '../../services/usuario-service/usuario-service';
 import { UsuarioResponseDto } from '../../models/usuarioResponseDto';
 
@@ -28,6 +29,9 @@ export class DashboardComponent {
   private usuarioService =
     inject(UsuarioService);
 
+  private permisoService =
+    inject(PermisoService);
+
 
   usuario =
     signal<UsuarioResponseDto | null>(
@@ -45,6 +49,17 @@ export class DashboardComponent {
 
 
   constructor() {
+
+    this.permisoService
+      .obtenerPermisosUsuario()
+      .subscribe({
+        error: (error) => {
+          console.error(
+            'No se pudieron obtener los permisos del usuario:',
+            error
+          );
+        }
+      });
 
     // ============================================================
     // USUARIO LOGUEADO
@@ -105,20 +120,10 @@ export class DashboardComponent {
   }
 
 
-  // ============================================================
-  // VALIDAR ROL
-  // ============================================================
-
-  tieneRol(
-    rolEsperado:
-      'administrador' |
-      'profesor'
-  ): boolean {
-
-    return (
-      this.usuario()?.roles ?? []
-    ).includes(
-      rolEsperado
+  tienePermiso(...permisosRequeridos: string[]): boolean {
+    const permisosUsuario = this.permisoService.permisosUsuario();
+    return permisosRequeridos.some((permiso) =>
+      permisosUsuario.includes(permiso)
     );
   }
 

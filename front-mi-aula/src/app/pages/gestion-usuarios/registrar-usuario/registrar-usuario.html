@@ -52,13 +52,22 @@
         <label for="rol">Rol del Usuario</label>
         <select formControlName="rol" id="rol">
           <option value="">Seleccione un rol</option>
-          <option value="administrador">Administrador</option>
-          <option value="profesor">Profesor</option>
+          @for (rol of rolesDisponibles; track rol.id) {
+            <option [value]="rol.nombre.toLowerCase()">{{ rol.nombre }}</option>
+          }
         </select>
+        @if (cargandoRoles) {
+          <small>Cargando roles...</small>
+        } @else if (rolesDisponibles.length === 0) {
+          <small class="error">No hay roles disponibles.</small>
+        }
       </div>
 
       <div class="form-actions">
-        <button [disabled]="form.invalid" type="submit" class="btn-registrar">
+        <button
+          [disabled]="form.invalid || cargandoRoles || rolesDisponibles.length === 0"
+          type="submit"
+          class="btn-registrar">
           Registrar Usuario
         </button>
       </div>

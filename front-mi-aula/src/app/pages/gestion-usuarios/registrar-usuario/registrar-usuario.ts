@@ -1,5 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { UsuarioService } from '../../../services/usuario-service/usuario-service';
+import { RolService } from '../../../services/rol-service/rol-service';
 import { AuthService, PASSWORD_PATTERN } from '../../../auth/service/auth-service';
 import {
   FormBuilder,
@@ -8,6 +10,7 @@ import {
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { UsuarioCreateDto } from '../../../models/usuarioCreateDto';
+import { Rol } from '../../../models/rol';
 
 @Component({
   selector: 'app-registrar-usuario',
@@ -15,13 +18,16 @@ import { UsuarioCreateDto } from '../../../models/usuarioCreateDto';
   templateUrl: './registrar-usuario.html',
   styleUrl: './registrar-usuario.css',
 })
-export class RegistrarUsuario {
+export class RegistrarUsuario implements OnInit {
   private usuarioService = inject(UsuarioService);
+  private rolService = inject(RolService);
   private auth = inject(AuthService);
   private fb = inject(FormBuilder);
 
   error = signal('');
   mensajeExito = signal('');
+  rolesDisponibles: Rol[] = [];
+  cargandoRoles = true;
 
   form = this.fb.group({
     nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(30)]],
@@ -34,6 +40,20 @@ export class RegistrarUsuario {
     passwordConfirmar: ['', [Validators.required]],
     rol: ['', [Validators.required]],
   });
+
+  ngOnInit(): void {
+    this.rolService.obtenerTodos().subscribe({
+      next: (roles) => {
+        this.rolesDisponibles = roles;
+        this.cargandoRoles = false;
+      },
+      error: (error: HttpErrorResponse) => {
+        console.error('Error cargando roles disponibles:', error);
+        this.cargandoRoles = false;
+        this.error.set('No se pudieron cargar los roles disponibles.');
+      },
+    });
+  }
 
   enviar() {
     if (this.form.invalid) {
@@ -81,7 +101,9 @@ export class RegistrarUsuario {
 
   private buildUsuario(): UsuarioCreateDto | null {
     const rol = this.form.value.rol;
-    if (rol !== 'administrador' && rol !== 'profesor') {
+    if (!rol || !this.rolesDisponibles.some((rolDisponible) =>
+      rolDisponible.nombre.toLowerCase() === rol
+    )) {
       return null;
     }
 

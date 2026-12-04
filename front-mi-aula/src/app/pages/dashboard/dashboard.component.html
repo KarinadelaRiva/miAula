@@ -45,15 +45,8 @@
     <div class="action-cards">
 
 
-      <!-- ======================================================
-           ADMINISTRADOR
-           ====================================================== -->
-
-      @if (tieneRol('administrador')) {
-
-
         <!-- SOLICITUDES -->
-
+        @if (tienePermiso('SOLICITUD_BDD')) {
         <div
           class="action-card solicitudes"
           (click)="navigateTo('/solicitudes')">
@@ -81,10 +74,10 @@
           }
 
         </div>
-
+        }
 
         <!-- RESERVAS -->
-
+        @if (tienePermiso('RESERVA_BDD')) {
         <div
           class="action-card"
           (click)="navigateTo('/reservas-todas')">
@@ -103,10 +96,10 @@
           </p>
 
         </div>
-
+        }
 
         <!-- EVENTOS -->
-
+        @if (tienePermiso('EVENTO_BDD')) {
         <div
           class="action-card"
           (click)="navigateTo('/gestion-evento')">
@@ -125,10 +118,10 @@
           </p>
 
         </div>
-
+        }
 
         <!-- ESPACIOS -->
-
+        @if (tienePermiso('ESPACIO_BDD')) {
         <div
           class="action-card"
           (click)="navigateTo('/espacios')">
@@ -147,10 +140,10 @@
           </p>
 
         </div>
-
+        }
 
         <!-- RECURSOS -->
-
+        @if (tienePermiso('RECURSO_BDD')) {
         <div
           class="action-card"
           (click)="navigateTo('/recursos/administrar')">
@@ -169,10 +162,10 @@
           </p>
 
         </div>
-
+        }
 
         <!-- COMISIONES -->
-
+        @if (tienePermiso('COMISION_BDD')) {
         <div
           class="action-card"
           (click)="navigateTo('/gestion-comisiones/administrar-comisiones')">
@@ -191,9 +184,10 @@
           </p>
 
         </div>
+        }
 
         <!-- MATERIAS -->
-
+        @if (tienePermiso('MATERIA_BDD')) {
         <div
           class="action-card"
           (click)="navigateTo('/gestion-materia')"> 
@@ -212,10 +206,11 @@
           </p>
 
          </div>
+        }
 
         
         <!-- CARRERAS -->
-
+        @if (tienePermiso('CARRERA_BDD')) {
         <div
           class="action-card"
           (click)="navigateTo('/gestion-carreras/administrar-carreras')">
@@ -234,10 +229,10 @@
           </p>
 
         </div>
-
+        }
 
       <!-- USUARIOS -->
-
+        @if (tienePermiso('USUARIO_BDD')) {
         <div
           class="action-card"
           (click)="navigateTo('/gestionUsuarios/administracionUsuarios')">
@@ -256,9 +251,10 @@
           </p>
 
         </div>
+        }
 
         <!-- ROLES -->
-
+        @if (tienePermiso('ROL_BDD')) {
         <div
           class="action-card"
           (click)="navigateTo('/gestion-roles/administrar-roles')">
@@ -277,17 +273,10 @@
           </p>
 
         </div>
-      }
-
-      <!-- ======================================================
-           PROFESOR
-           ====================================================== -->
-
-      @if (tieneRol('profesor')) {
-
+        }
 
         <!-- MIS SOLICITUDES -->
-
+        @if (tienePermiso('SOLICITUD_ME')) {
         <div
           class="action-card"
           (click)="navigateTo('/solicitud/mis-solicitudes')">
@@ -306,10 +295,10 @@
           </p>
 
         </div>
-
+        }
 
         <!-- MIS RESERVAS -->
-
+        @if (tienePermiso('RESERVA_ME')) {
         <div
           class="action-card"
           (click)="navigateTo('/mis-reservas')">
@@ -328,10 +317,10 @@
           </p>
 
         </div>
-
+        }
 
         <!-- MIS COMISIONES -->
-
+        @if (tienePermiso('COMISION_ME')) {
         <div
           class="action-card"
           (click)="navigateTo('/gestion-comisiones/mis-comisiones')">
@@ -350,10 +339,10 @@
           </p>
 
         </div>
-
+        }
 
         <!-- MIS EVENTOS -->
-
+        @if (tienePermiso('EVENTO_ME')) {
         <div
           class="action-card"
           (click)="navigateTo('/mis-eventos')">
@@ -372,9 +361,7 @@
           </p>
 
         </div>
-
-
-      }
+        }
 
     </div>
 
@@ -383,6 +370,6 @@
 </div>
 
 
-<!-- Router outlet para rutas internas -->
+
 
 <router-outlet></router-outlet>

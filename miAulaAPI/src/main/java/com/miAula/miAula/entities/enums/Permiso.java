@@ -29,7 +29,6 @@ public enum Permiso {
     RECURSO_BDD,
     RESERVA_CREAR,
     RESERVA_ELIMINAR,
-    RESERVA_EDITAR,
     RESERVA_BDD,
     RESERVA_ME,
     ROL_CREAR,

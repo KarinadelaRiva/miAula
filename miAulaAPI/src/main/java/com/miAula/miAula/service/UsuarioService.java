@@ -145,13 +145,14 @@ public class UsuarioService implements UserDetailsService {
             throw new ResourceConflictException("Ya existe un usuario con este email");
         }
 
+        String nombreRol = dto.getRol().trim().toLowerCase(Locale.ROOT);
         Rol nuevoRol = entityManager.createQuery(
                         "select r from Rol r where lower(r.nombre) = :nombre",
                         Rol.class)
-                .setParameter("nombre", dto.getRol())
+                .setParameter("nombre", nombreRol)
                 .getResultStream()
                 .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("No existe el rol: " + dto.getRol()));
+                .orElseThrow(() -> new ResourceNotFoundException("No existe el rol: " + nombreRol));
 
         usuario.setNombre(dto.getNombre());
         usuario.setApellido(dto.getApellido());
@@ -233,11 +234,7 @@ public class UsuarioService implements UserDetailsService {
             throw new ResourceConflictException("Ya existe un usuario con este email");
         }
 
-        String nombreRol = switch (dto.getRol()) {
-            case "administrador" -> "administrador";
-            case "profesor" -> "profesor";
-            default -> throw new ResourceNotFoundException("Rol no válido: " + dto.getRol());
-        };
+        String nombreRol = dto.getRol().trim().toLowerCase(Locale.ROOT);
 
         Rol rol = entityManager.createQuery(
                         "select r from Rol r where lower(r.nombre) = :nombre",

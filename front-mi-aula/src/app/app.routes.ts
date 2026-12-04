@@ -80,7 +80,7 @@ export const routes: Routes = [
     path: 'solicitud/mis-solicitudes',
     component: MisSolicitudes,
     canActivate: [permisosGuard],
-    data: { permisos: ['SOLICITUD_ME', 'SOLICITUD_CREAR'] }
+    data: { permisos: ['SOLICITUD_ME'] }
   },
 
   {
@@ -117,7 +117,7 @@ export const routes: Routes = [
       import('./pages/reservas/gestor-reservas.component')
         .then(m => m.GestorReservasComponent),
     canActivate: [permisosGuard],
-    data: { permisos: ['RESERVA_BDD', 'RESERVA_CREAR'] }
+    data: { permisos: ['RESERVA_BDD'] }
   },
 
   {
@@ -155,7 +155,7 @@ export const routes: Routes = [
     path: 'gestionUsuarios/administracionUsuarios',
     component: AdministrarUsuario,
     canActivate: [permisosGuard],
-    data: { permisos: ['USUARIO_BDD', 'USUARIO_CREAR'] }
+    data: { permisos: ['USUARIO_BDD'] }
   },
 
 
@@ -175,7 +175,7 @@ export const routes: Routes = [
     path: 'gestion-roles/administrar-roles',
     component: AdministrarRoles,
     canActivate: [permisosGuard],
-    data: { permisos: ['ROL_BDD', 'ROL_CREAR'] }
+    data: { permisos: ['ROL_BDD'] }
   },
 
 
@@ -198,7 +198,7 @@ export const routes: Routes = [
       import('./pages/gestion-carreras/administrar-carreras/administrar-carreras')
         .then(m => m.AdministrarCarreras),
     canActivate: [permisosGuard],
-    data: { permisos: ['CARRERA_BDD', 'CARRERA_CREAR'] }
+    data: { permisos: ['CARRERA_BDD'] }
   },
 
 
@@ -218,7 +218,7 @@ export const routes: Routes = [
       import('./pages/comisiones/administrar-comisiones/administrar-comisiones')
         .then(m => m.AdministrarComisiones),
     canActivate: [permisosGuard],
-    data: { permisos: ['COMISION_BDD', 'COMISION_CREAR'] }
+    data: { permisos: ['COMISION_BDD'] }
   },
 
   {
@@ -227,7 +227,7 @@ export const routes: Routes = [
       import('./pages/comisiones/mis-comisiones/mis-comisiones')
         .then(m => m.MisComisiones),
     canActivate: [permisosGuard],
-    data: { permisos: ['COMISION_ME', 'SOLICITUD_CREAR'] }
+    data: { permisos: ['COMISION_ME'] }
   },
 
   {
@@ -256,7 +256,7 @@ export const routes: Routes = [
       import('./pages/eventos/administrar-eventos/administrar-eventos')
         .then(m => m.AdministrarEventos),
     canActivate: [permisosGuard],
-    data: { permisos: ['EVENTO_BDD', 'EVENTO_CREAR'] }
+    data: { permisos: ['EVENTO_BDD'] }
   },
 
   {
@@ -295,7 +295,7 @@ export const routes: Routes = [
     )
       .then(m => m.AdministrarMaterias),
   canActivate: [permisosGuard],
-  data: { permisos: ['MATERIA_BDD', 'MATERIA_CREAR'] }
+  data: { permisos: ['MATERIA_BDD'] }
 },
 
 {
@@ -330,7 +330,7 @@ export const routes: Routes = [
     path: 'espacios/administrar',
     component: AdministrarEspacios,
     canActivate: [permisosGuard],
-    data: { permisos: ['ESPACIO_BDD', 'ESPACIO_CREAR'] }
+    data: { permisos: ['ESPACIO_BDD'] }
   },
 
 

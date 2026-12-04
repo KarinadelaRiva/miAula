@@ -35,7 +35,6 @@ public class UsuarioCreateDTO {
     private String password;
 
     @NotBlank
-    @Pattern(regexp = "administrador|profesor")
     private String rol;
 
 }

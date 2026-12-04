@@ -187,8 +187,34 @@ export class AdministrarRoles implements OnInit {
     const seleccionado = (event.target as HTMLInputElement).checked;
     if (seleccionado) {
       this.permisosEditados.add(permiso);
+      if (permiso === 'SOLICITUD_CREAR') {
+        if (this.permisosDisponibles.includes('SOLICITUD_ME')) {
+          this.permisosEditados.add('SOLICITUD_ME');
+        }
+      } else if (permiso.endsWith('_CREAR')) {
+        const permisoBaseDatos = `${permiso.slice(0, -'_CREAR'.length)}_BDD`;
+        if (this.permisosDisponibles.includes(permisoBaseDatos)) {
+          this.permisosEditados.add(permisoBaseDatos);
+        }
+      }
+      if (permiso === 'USUARIO_CREAR' || permiso === 'USUARIO_EDITAR') {
+        if (this.permisosDisponibles.includes('ROL_BDD')) {
+          this.permisosEditados.add('ROL_BDD');
+        }
+      }
     } else {
       this.permisosEditados.delete(permiso);
+      if (permiso.endsWith('_BDD') && permiso !== 'SOLICITUD_BDD') {
+        const permisoCrear = `${permiso.slice(0, -'_BDD'.length)}_CREAR`;
+        this.permisosEditados.delete(permisoCrear);
+      }
+      if (permiso === 'ROL_BDD') {
+        this.permisosEditados.delete('USUARIO_CREAR');
+        this.permisosEditados.delete('USUARIO_EDITAR');
+      }
+      if (permiso === 'SOLICITUD_ME') {
+        this.permisosEditados.delete('SOLICITUD_CREAR');
+      }
     }
   }
 
