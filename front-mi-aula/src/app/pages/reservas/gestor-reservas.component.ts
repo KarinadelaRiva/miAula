@@ -132,9 +132,7 @@ export class GestorReservasComponent implements OnInit {
         this.eliminando.set(false);
         this.reservas.update(reservas => reservas.filter(item => item.id !== reserva.id));
         this.error.set('');
-        this.mensaje.set(this.esProfesor
-          ? 'Tu reserva se finalizó correctamente.'
-          : 'La reserva se desactivó correctamente.');
+        this.mensaje.set('La reserva se desactivó correctamente.');
         this.paginaActual.set(1);
       },
       error: (error: HttpErrorResponse) => {

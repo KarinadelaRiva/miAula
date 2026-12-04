@@ -86,17 +86,17 @@ interface SolicitudesPage {
   providedIn: 'root',
 })
 export class Solicitud {
-  private readonly mockApiUrl = 'http://localhost:3000/solicitudes';
+  //private readonly mockApiUrl = 'http://localhost:3000/solicitudes';
   private readonly apiUrl = 'http://localhost:8080/solicitudes';
 
   constructor(private http: HttpClient) {}
 
   getSolicitudes(): Observable<SolicitudData[]> {
-    return this.http.get<SolicitudData[]>(this.mockApiUrl);
+    return this.http.get<SolicitudData[]>(this.apiUrl);
   }
 
   createSolicitud(solicitud: SolicitudData): Observable<SolicitudData> {
-    return this.http.post<SolicitudData>(this.mockApiUrl, solicitud);
+    return this.http.post<SolicitudData>(this.apiUrl, solicitud);
   }
 
   createNuevaSolicitud(solicitud: SolicitudCreateRequest): Observable<SolicitudResponseDTO> {
@@ -178,12 +178,12 @@ export class Solicitud {
   }
 
   updateSolicitud(id: string, solicitud: SolicitudData): Observable<SolicitudData> {
-    return this.http.put<SolicitudData>(`${this.mockApiUrl}/${id}`, solicitud);
+    return this.http.put<SolicitudData>(`${this.apiUrl}/${id}`, solicitud);
   }
 
   cancelarSolicitud(id: string, solicitud: SolicitudData): Observable<SolicitudData> {
     const payload = { estado: 'CANCELADA' };
-    return this.http.patch<SolicitudData>(`${this.mockApiUrl}/${id}`, payload);
+    return this.http.patch<SolicitudData>(`${this.apiUrl}/${id}`, payload);
   }
 
   /**
