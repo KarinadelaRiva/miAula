@@ -20,7 +20,7 @@
       <div class="user-info">
 
         <p>
-          <strong>Rol:</strong>
+          <strong>{{ usuario()!.roles.length > 1 ? 'Roles:' : 'Rol:' }}</strong>
           {{ usuario()!.roles.join(', ') }}
         </p>
 

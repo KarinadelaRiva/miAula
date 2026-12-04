@@ -2,11 +2,14 @@ package com.miAula.miAula.dtos.usuario;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.List;
 
 @Getter
 @Setter
@@ -34,7 +37,7 @@ public class UsuarioCreateDTO {
     )
     private String password;
 
-    @NotBlank
-    private String rol;
+    @NotEmpty
+    private List<@NotBlank String> roles;
 
 }

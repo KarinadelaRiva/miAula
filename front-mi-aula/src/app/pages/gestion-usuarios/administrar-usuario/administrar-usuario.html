@@ -22,7 +22,7 @@
       />
       <select class="select-filtro" [(ngModel)]="filtroRol" (ngModelChange)="aplicarFiltros()">
         <option value="">Todos los roles</option>
-        @for (rol of rolesDisponibles; track rol.id) {
+        @for (rol of rolesDisponibles(); track rol.id) {
           <option [value]="rol.nombre.toLowerCase()">{{ rol.nombre }}</option>
         }
       </select>
@@ -62,15 +62,35 @@
               </td>
               <td><input [(ngModel)]="emailEditado" type="email" aria-label="Editar email" /></td>
               <td>
-                <select [(ngModel)]="rolEditado" aria-label="Editar rol" [disabled]="esUsuarioLogueado(u)">
-                  @if (cargandoRoles) {
-                    <option value="">Cargando roles...</option>
-                  } @else {
-                    @for (rol of rolesDisponibles; track rol.id) {
-                      <option [value]="rol.nombre.toLowerCase()">{{ rol.nombre }}</option>
+                <div class="roles-edicion-encabezado">
+                  <strong>Roles</strong>
+                  <span class="roles-contador">{{ rolesEditados.length }}</span>
+                </div>
+                @if (cargandoRoles()) {
+                  <p class="roles-estado">Cargando roles...</p>
+                } @else if (rolesDisponibles().length === 0) {
+                  <p class="roles-estado">No hay roles disponibles.</p>
+                } @else {
+                  <fieldset
+                    class="roles-edicion"
+                    [disabled]="esUsuarioLogueado(u) || esUsuarioProtegido(u) || cargandoRoles() || rolesDisponibles().length === 0">
+                    <legend class="visually-hidden">Seleccionar roles</legend>
+                    @for (rol of rolesDisponibles(); track rol.id) {
+                      <label
+                        class="rol-opcion"
+                        [class.seleccionado]="rolesEditados.includes(rol.nombre.toLowerCase())">
+                        <input
+                          type="checkbox"
+                          [checked]="rolesEditados.includes(rol.nombre.toLowerCase())"
+                          (change)="cambiarRolEditado(rol.nombre.toLowerCase(), $event)">
+                        <span>{{ rol.nombre }}</span>
+                      </label>
                     }
-                  }
-                </select>
+                  </fieldset>
+                  <small class="roles-ayuda">
+                    {{ esUsuarioProtegido(u) ? 'Los roles de esta cuenta están protegidos.' : 'Marcá uno o varios roles.' }}
+                  </small>
+                }
               </td>
               <td><span class="estado" [class.inactivo]="!u.activo">{{ u.activo ? 'Activo' : 'Eliminado' }}</span></td>
               <td class="acciones">
@@ -85,7 +105,14 @@
               <td class="acciones">
                 <button type="button" class="btn-editar" (click)="editarUsuario(u)">Editar</button>
                 @if (u.activo) {
-                  <button type="button" class="btn-eliminar" (click)="abrirModal(u)">Eliminar</button>
+                  <button
+                    type="button"
+                    class="btn-eliminar"
+                    (click)="abrirModal(u)"
+                    [disabled]="esUsuarioLogueado(u) || esUsuarioProtegido(u)"
+                    [title]="esUsuarioLogueado(u) ? 'No podés eliminar tu propio usuario.' : esUsuarioProtegido(u) ? 'Esta cuenta está protegida y no se puede eliminar.' : ''">
+                    {{ esUsuarioProtegido(u) ? 'Protegido' : 'Eliminar' }}
+                  </button>
                 } @else {
                   <button type="button" class="btn-reactivar" (click)="abrirModal(u)">Reactivar</button>
                 }
@@ -159,7 +186,13 @@
       }
 
       @if (usuarioSeleccionado()!.activo) {
-      <button (click)="eliminar()" [disabled]="seleccionadoIgualLogueado()" class="btn-eliminar-usuario">Eliminar usuario</button>
+      <button
+        (click)="eliminar()"
+        [disabled]="seleccionadoIgualLogueado() || esUsuarioProtegido(usuarioSeleccionado()!)"
+        [title]="seleccionadoIgualLogueado() ? 'No podés eliminar tu propio usuario.' : esUsuarioProtegido(usuarioSeleccionado()!) ? 'Esta cuenta está protegida y no se puede eliminar.' : ''"
+        class="btn-eliminar-usuario">
+        Eliminar usuario
+      </button>
       } @else {
       <button (click)="reactivar()" class="btn-reactivar-usuario">Reactivar usuario</button>
       }

@@ -54,7 +54,7 @@ export class UsuarioService {
 
   actualizarUsuarioAdmin(
     id: number,
-    usuario: { nombre: string; apellido: string; email: string; rol: Usuario['roles'][number] }
+    usuario: { nombre: string; apellido: string; email: string; roles: Usuario['roles'] }
   ): Observable<UsuarioResponseDto> {
     return this.http.patch<UsuarioResponseDto>(`${this.api}/${id}`, usuario);
   }

@@ -2,6 +2,7 @@ package com.miAula.miAula.service;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
@@ -27,6 +28,8 @@ import com.miAula.miAula.repository.EventoRepository;
 
 @Service
 public class UsuarioService implements UserDetailsService {
+
+    private static final Set<String> CORREOS_PROTEGIDOS = Set.of("admin@gmail.com", "profe@gmail.com");
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
@@ -134,9 +137,19 @@ public class UsuarioService implements UserDetailsService {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
 
-        if (id.equals(administradorId)
-                && (usuario.getUsuarioRoles().size() != 1
-                || !usuario.getUsuarioRoles().get(0).getRol().getNombre().equalsIgnoreCase(dto.getRol()))) {
+        List<Rol> rolesNuevos = obtenerRoles(dto.getRoles());
+        Set<Long> idsRolesNuevos = rolesNuevos.stream()
+                .map(Rol::getId)
+                .collect(java.util.stream.Collectors.toSet());
+        Set<Long> idsRolesActuales = usuario.getUsuarioRoles().stream()
+                .map(usuarioRol -> usuarioRol.getRol().getId())
+                .collect(java.util.stream.Collectors.toSet());
+
+        if (esCuentaProtegida(usuario) && !idsRolesNuevos.equals(idsRolesActuales)) {
+            throw new ResourceConflictException("No se puede modificar el rol de esta cuenta protegida.");
+        }
+
+        if (id.equals(administradorId) && !idsRolesNuevos.equals(idsRolesActuales)) {
             throw new ResourceConflictException("No podés cambiar tu propio rol desde la administración de usuarios");
         }
 
@@ -145,26 +158,12 @@ public class UsuarioService implements UserDetailsService {
             throw new ResourceConflictException("Ya existe un usuario con este email");
         }
 
-        String nombreRol = dto.getRol().trim().toLowerCase(Locale.ROOT);
-        Rol nuevoRol = entityManager.createQuery(
-                        "select r from Rol r where lower(r.nombre) = :nombre",
-                        Rol.class)
-                .setParameter("nombre", nombreRol)
-                .getResultStream()
-                .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("No existe el rol: " + nombreRol));
-
         usuario.setNombre(dto.getNombre());
         usuario.setApellido(dto.getApellido());
         usuario.setEmail(dto.getEmail());
 
-        UsuarioRol asignacionElegida = usuario.getUsuarioRoles().stream()
-                .filter(usuarioRol -> usuarioRol.getRol().getId().equals(nuevoRol.getId()))
-                .findFirst()
-                .orElse(null);
-
         for (UsuarioRol usuarioRol : List.copyOf(usuario.getUsuarioRoles())) {
-            if (usuarioRol != asignacionElegida) {
+            if (!idsRolesNuevos.contains(usuarioRol.getRol().getId())) {
                 usuarioRol.getRol().getUsuarioRoles().remove(usuarioRol);
                 usuario.getUsuarioRoles().remove(usuarioRol);
                 entityManager.remove(usuarioRol);
@@ -173,15 +172,19 @@ public class UsuarioService implements UserDetailsService {
 
         entityManager.flush();
 
-        if (asignacionElegida == null) {
-            UsuarioRol nuevaAsignacion = UsuarioRol.builder()
-                    .id(new UsuarioRolId(usuario.getId(), nuevoRol.getId()))
-                    .usuario(usuario)
-                    .rol(nuevoRol)
-                    .build();
-            usuario.getUsuarioRoles().add(nuevaAsignacion);
-            nuevoRol.getUsuarioRoles().add(nuevaAsignacion);
-            entityManager.persist(nuevaAsignacion);
+        for (Rol nuevoRol : rolesNuevos) {
+            boolean yaAsignado = usuario.getUsuarioRoles().stream()
+                    .anyMatch(usuarioRol -> usuarioRol.getRol().getId().equals(nuevoRol.getId()));
+            if (!yaAsignado) {
+                UsuarioRol nuevaAsignacion = UsuarioRol.builder()
+                        .id(new UsuarioRolId(usuario.getId(), nuevoRol.getId()))
+                        .usuario(usuario)
+                        .rol(nuevoRol)
+                        .build();
+                usuario.getUsuarioRoles().add(nuevaAsignacion);
+                nuevoRol.getUsuarioRoles().add(nuevaAsignacion);
+                entityManager.persist(nuevaAsignacion);
+            }
         }
 
         return usuarioToUsuarioResponseDTO(usuario);
@@ -197,7 +200,9 @@ public class UsuarioService implements UserDetailsService {
                     "No se puede deshabilitar al usuario administrador con ID 1");
         }
 
-        actualizarEstadoUsuario(obtenerPorId(id), false);
+        Usuario usuario = obtenerPorId(id);
+        validarCuentaProtegida(usuario);
+        actualizarEstadoUsuario(usuario, false);
     }
 
     public void reactivarUsuario(Long id) {
@@ -210,7 +215,19 @@ public class UsuarioService implements UserDetailsService {
             throw new ResourceConflictException(
                     "No se puede deshabilitar al usuario administrador con ID 1");
         }
+        validarCuentaProtegida(usuario);
         actualizarEstadoUsuario(usuario, false);
+    }
+
+    private void validarCuentaProtegida(Usuario usuario) {
+        if (esCuentaProtegida(usuario)) {
+            throw new ResourceConflictException("No se puede deshabilitar esta cuenta protegida.");
+        }
+    }
+
+    private boolean esCuentaProtegida(Usuario usuario) {
+        String email = usuario.getEmail().trim().toLowerCase(Locale.ROOT);
+        return CORREOS_PROTEGIDOS.contains(email);
     }
 
     private void actualizarEstadoUsuario(Usuario usuario, boolean activo) {
@@ -234,15 +251,7 @@ public class UsuarioService implements UserDetailsService {
             throw new ResourceConflictException("Ya existe un usuario con este email");
         }
 
-        String nombreRol = dto.getRol().trim().toLowerCase(Locale.ROOT);
-
-        Rol rol = entityManager.createQuery(
-                        "select r from Rol r where lower(r.nombre) = :nombre",
-                        Rol.class)
-                .setParameter("nombre", nombreRol)
-                .getResultStream()
-                .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("No existe el rol: " + nombreRol));
+        List<Rol> roles = obtenerRoles(dto.getRoles());
 
         Usuario usuario = Usuario.builder()
                 .nombre(dto.getNombre())
@@ -252,16 +261,41 @@ public class UsuarioService implements UserDetailsService {
                 .build();
         Usuario guardado = usuarioRepository.save(usuario);
 
-        UsuarioRol usuarioRol = UsuarioRol.builder()
-                .id(new UsuarioRolId(guardado.getId(), rol.getId()))
-                .usuario(guardado)
-                .rol(rol)
-                .build();
-        entityManager.persist(usuarioRol);
-        guardado.getUsuarioRoles().add(usuarioRol);
-        rol.getUsuarioRoles().add(usuarioRol);
+        for (Rol rol : roles) {
+            UsuarioRol usuarioRol = UsuarioRol.builder()
+                    .id(new UsuarioRolId(guardado.getId(), rol.getId()))
+                    .usuario(guardado)
+                    .rol(rol)
+                    .build();
+            entityManager.persist(usuarioRol);
+            guardado.getUsuarioRoles().add(usuarioRol);
+            rol.getUsuarioRoles().add(usuarioRol);
+        }
 
         return usuarioToUsuarioResponseDTO(guardado);
+    }
+
+    private List<Rol> obtenerRoles(List<String> nombresRoles) {
+        if (nombresRoles == null || nombresRoles.isEmpty()) {
+            throw new ResourceConflictException("El usuario debe tener al menos un rol.");
+        }
+
+        return nombresRoles.stream()
+                .map(nombre -> {
+                    if (nombre == null || nombre.isBlank()) {
+                        throw new ResourceNotFoundException("No existe el rol: " + nombre);
+                    }
+                    return nombre.trim().toLowerCase(Locale.ROOT);
+                })
+                .distinct()
+                .map(nombre -> entityManager.createQuery(
+                                "select r from Rol r where lower(r.nombre) = :nombre",
+                                Rol.class)
+                        .setParameter("nombre", nombre)
+                        .getResultStream()
+                        .findFirst()
+                        .orElseThrow(() -> new ResourceNotFoundException("No existe el rol: " + nombre)))
+                .toList();
     }
 
     public boolean validarPassword(Usuario usuario, String password) {

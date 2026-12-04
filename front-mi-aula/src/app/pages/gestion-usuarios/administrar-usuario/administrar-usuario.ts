@@ -14,6 +14,8 @@ import { RolService } from '../../../services/rol-service/rol-service';
   styleUrl: './administrar-usuario.css',
 })
 export class AdministrarUsuario implements OnInit {
+  private readonly correosProtegidos = new Set(['admin@gmail.com', 'profe@gmail.com']);
+
   usuarioService = inject(UsuarioService);
   private rolService = inject(RolService);
   usuarioLogueadoId = signal<number | null>(null);
@@ -25,13 +27,13 @@ export class AdministrarUsuario implements OnInit {
   filtroActivo = signal<string | boolean>('');
   usuarioSeleccionado = signal<Usuario | null>(null);
   usuarioEditando = signal<Usuario | null>(null);
-  rolesDisponibles: Rol[] = [];
-  cargandoRoles = true;
+  rolesDisponibles = signal<Rol[]>([]);
+  cargandoRoles = signal(true);
   errorRoles = signal('');
   nombreEditado = '';
   apellidoEditado = '';
   emailEditado = '';
-  rolEditado = '';
+  rolesEditados: string[] = [];
   mensaje = signal('');
 
   listaUsuarios = signal<Usuario[]>([]);
@@ -49,12 +51,12 @@ export class AdministrarUsuario implements OnInit {
   private cargarRoles() {
     this.rolService.obtenerTodos().subscribe({
       next: (roles) => {
-        this.rolesDisponibles = roles;
-        this.cargandoRoles = false;
+        this.rolesDisponibles.set(roles);
+        this.cargandoRoles.set(false);
       },
       error: (error: HttpErrorResponse) => {
         console.error('Error cargando roles disponibles:', error);
-        this.cargandoRoles = false;
+        this.cargandoRoles.set(false);
         this.errorRoles.set(
           this.obtenerMensajeError(error, 'No se pudieron cargar los roles disponibles.')
         );
@@ -122,6 +124,10 @@ export class AdministrarUsuario implements OnInit {
     this.usuarioSeleccionado.set(usuario);
   }
 
+  esUsuarioProtegido(usuario: Usuario): boolean {
+    return this.correosProtegidos.has(usuario.email.trim().toLowerCase());
+  }
+
   cerrarModal() {
     this.usuarioSeleccionado.set(null);
   }
@@ -131,8 +137,18 @@ export class AdministrarUsuario implements OnInit {
     this.nombreEditado = usuario.nombre;
     this.apellidoEditado = usuario.apellido;
     this.emailEditado = usuario.email;
-    this.rolEditado = usuario.roles?.[0] ?? '';
+    this.rolesEditados = [...(usuario.roles ?? [])];
     this.mensaje.set('');
+  }
+
+  cambiarRolEditado(nombreRol: string, event: Event): void {
+    const seleccionados = new Set(this.rolesEditados);
+    if ((event.target as HTMLInputElement).checked) {
+      seleccionados.add(nombreRol);
+    } else {
+      seleccionados.delete(nombreRol);
+    }
+    this.rolesEditados = [...seleccionados];
   }
 
   cancelarEdicion() {
@@ -140,7 +156,7 @@ export class AdministrarUsuario implements OnInit {
     this.nombreEditado = '';
     this.apellidoEditado = '';
     this.emailEditado = '';
-    this.rolEditado = '';
+    this.rolesEditados = [];
   }
 
   guardarEdicion() {
@@ -154,8 +170,18 @@ export class AdministrarUsuario implements OnInit {
       return;
     }
 
-    const rolActual = usuario.roles?.[0] ?? '';
-    if (usuario.id === this.usuarioLogueadoId() && this.rolEditado !== rolActual) {
+    const rolesValidos = this.rolesEditados.length > 0 && this.rolesEditados.every((nombreRol) =>
+      this.rolesDisponibles().some((rolDisponible) =>
+        rolDisponible.nombre.toLowerCase() === nombreRol
+      )
+    );
+    if (!rolesValidos) {
+      this.mensaje.set('Seleccioná al menos un rol válido.');
+      return;
+    }
+
+    const rolesActuales = usuario.roles ?? [];
+    if (usuario.id === this.usuarioLogueadoId() && !this.mismosRoles(this.rolesEditados, rolesActuales)) {
       this.mensaje.set('No podés cambiar tu propio rol desde la administración de usuarios.');
       return;
     }
@@ -164,7 +190,7 @@ export class AdministrarUsuario implements OnInit {
       nombre,
       apellido,
       email,
-      rol: this.rolEditado,
+      roles: [...this.rolesEditados],
     }).subscribe({
       next: () => {
         this.mensaje.set('Usuario actualizado correctamente.');
@@ -176,9 +202,21 @@ export class AdministrarUsuario implements OnInit {
     });
   }
 
+  private mismosRoles(primero: string[], segundo: string[]): boolean {
+    return primero.length === segundo.length && primero.every((rol) => segundo.includes(rol));
+  }
+
   eliminar(){
     const usuario = this.usuarioSeleccionado();
     if (!usuario) return;
+    if (this.seleccionadoIgualLogueado()) {
+      this.mensaje.set('No podés eliminar tu propio usuario.');
+      return;
+    }
+    if (this.esUsuarioProtegido(usuario)) {
+      this.mensaje.set('Esta cuenta está protegida y no se puede eliminar.');
+      return;
+    }
 
     this.usuarioService.eliminarById(String(usuario.id)).subscribe({
       next: () => {
@@ -235,6 +273,7 @@ export class AdministrarUsuario implements OnInit {
   }
 
   esUsuarioLogueado(usuario: Usuario): boolean {
-    return usuario.id === this.usuarioLogueadoId();
+    const usuarioLogueadoId = this.usuarioLogueadoId();
+    return usuarioLogueadoId === null || usuario.id === usuarioLogueadoId;
   }
 }
