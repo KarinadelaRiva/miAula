@@ -1,0 +1,335 @@
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Rol, RolRequest } from '../../../models/rol';
+import { RolService } from '../../../services/rol-service/rol-service';
+
+interface GrupoPermisos {
+  entidad: string;
+  permisos: string[];
+}
+
+@Component({
+  selector: 'app-administrar-roles',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterModule],
+  templateUrl: './administrar-roles.html',
+  styleUrl: './administrar-roles.css',
+})
+export class AdministrarRoles implements OnInit {
+  private readonly rolService = inject(RolService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  roles: Rol[] = [];
+  permisosDisponibles: string[] = [];
+  busqueda = '';
+  filtroEstado = 'todos';
+  cargando = true;
+  guardando = false;
+  mensaje = '';
+  rolEditando: Rol | null = null;
+  codigoEditado = '';
+  nombreEditado = '';
+  descripcionEditada = '';
+  permisosEditados = new Set<string>();
+  rolSeleccionado: Rol | null = null;
+  rolPermisosModal: Rol | null = null;
+  mostrarConfirmacionEliminacion = false;
+  eliminandoRol = false;
+
+  private readonly nombresEntidad: Record<string, string> = {
+    ATRIBUTO: 'Atributos',
+    CARRERA: 'Carreras',
+    COMISION: 'Comisiones',
+    ESPACIO: 'Espacios',
+    EVENTO: 'Eventos',
+    MATERIA: 'Materias',
+    RECURSO: 'Recursos',
+    RESERVA: 'Reservas',
+    ROL: 'Roles',
+    SOLICITUD: 'Solicitudes',
+    USUARIO: 'Usuarios',
+  };
+
+  private readonly nombresAccion: Record<string, string> = {
+    CREAR: 'Crear',
+    ELIMINAR: 'Eliminar',
+    EDITAR: 'Editar',
+    BDD: 'Base de datos',
+  };
+
+  private readonly nombresPermiso: Record<string, string> = {
+    COMISION_ME: 'Ver mis comisiones',
+    EVENTO_ME: 'Ver mis eventos',
+    RESERVA_ME: 'Ver mis reservas',
+    SOLICITUD_ME: 'Ver mis solicitudes',
+    SOLICITUD_PROCESAR: 'Procesar',
+  };
+
+  get rolesFiltrados(): Rol[] {
+    const texto = this.busqueda.trim().toLocaleLowerCase();
+    return this.roles.filter((rol) => {
+      const coincideTexto =
+        !texto ||
+        rol.codigo.toLocaleLowerCase().includes(texto) ||
+        rol.nombre.toLocaleLowerCase().includes(texto);
+      const coincideEstado =
+        this.filtroEstado === 'todos' ||
+        (this.filtroEstado === 'activos' && rol.activo) ||
+        (this.filtroEstado === 'inactivos' && !rol.activo);
+      return coincideTexto && coincideEstado;
+    });
+  }
+
+  get gruposPermisos(): GrupoPermisos[] {
+    return this.agruparPermisos(this.permisosDisponibles);
+  }
+
+  get gruposPermisosAsignados(): GrupoPermisos[] {
+    return this.agruparPermisos(this.rolPermisosModal?.permisos ?? []);
+  }
+
+  private agruparPermisos(permisos: string[]): GrupoPermisos[] {
+    const grupos = new Map<string, string[]>();
+    for (const permiso of permisos) {
+      const separador = permiso.lastIndexOf('_');
+      const entidad = permiso.slice(0, separador);
+      const grupo = grupos.get(entidad) ?? [];
+      grupo.push(permiso);
+      grupos.set(entidad, grupo);
+    }
+
+    return [...grupos.entries()]
+      .map(([entidad, permisosGrupo]) => ({
+        entidad: this.nombresEntidad[entidad] ?? entidad,
+        permisos: permisosGrupo,
+      }))
+      .sort((a, b) => a.entidad.localeCompare(b.entidad, 'es'));
+  }
+
+  ngOnInit(): void {
+    this.cargarDatos();
+  }
+
+  cargarDatos(): void {
+    this.cargando = true;
+    this.mensaje = '';
+    this.rolService.obtenerTodos().subscribe({
+      next: (roles) => {
+        this.roles = roles;
+        this.cargando = false;
+        this.cdr.detectChanges();
+      },
+      error: (error: HttpErrorResponse) => {
+        console.error('Error cargando roles:', error);
+        this.roles = [];
+        this.cargando = false;
+        this.mensaje = this.obtenerMensajeError(
+          error,
+          'No se pudieron cargar los roles.'
+        );
+        this.cdr.detectChanges();
+      },
+    });
+    this.rolService.obtenerPermisos().subscribe({
+      next: (permisos) => {
+        this.permisosDisponibles = permisos;
+        this.cdr.detectChanges();
+      },
+      error: (error: HttpErrorResponse) => {
+        console.error('Error cargando permisos:', error);
+        this.mensaje = this.obtenerMensajeError(
+          error,
+          'No se pudieron cargar los permisos para editar los roles.'
+        );
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  nombrePermiso(permiso: string): string {
+    if (this.nombresPermiso[permiso]) {
+      return this.nombresPermiso[permiso];
+    }
+
+    const accion = permiso.slice(permiso.lastIndexOf('_') + 1);
+    return this.nombresAccion[accion] ?? accion;
+  }
+
+  abrirModalPermisos(rol: Rol): void {
+    this.rolPermisosModal = rol;
+  }
+
+  cerrarModalPermisos(): void {
+    this.rolPermisosModal = null;
+  }
+
+  editarRol(rol: Rol): void {
+    this.rolEditando = rol;
+    this.codigoEditado = rol.codigo;
+    this.nombreEditado = rol.nombre;
+    this.descripcionEditada = rol.descripcion ?? '';
+    this.permisosEditados = new Set(rol.permisos);
+    this.mensaje = '';
+  }
+
+  cancelarEdicion(): void {
+    if (this.guardando) {
+      return;
+    }
+    this.rolEditando = null;
+    this.permisosEditados.clear();
+  }
+
+  cambiarPermiso(permiso: string, event: Event): void {
+    const seleccionado = (event.target as HTMLInputElement).checked;
+    if (seleccionado) {
+      this.permisosEditados.add(permiso);
+      if (permiso === 'SOLICITUD_CREAR') {
+        if (this.permisosDisponibles.includes('SOLICITUD_ME')) {
+          this.permisosEditados.add('SOLICITUD_ME');
+        }
+      } else if (permiso.endsWith('_CREAR')) {
+        const permisoBaseDatos = `${permiso.slice(0, -'_CREAR'.length)}_BDD`;
+        if (this.permisosDisponibles.includes(permisoBaseDatos)) {
+          this.permisosEditados.add(permisoBaseDatos);
+        }
+      }
+      if (permiso === 'USUARIO_CREAR' || permiso === 'USUARIO_EDITAR') {
+        if (this.permisosDisponibles.includes('ROL_BDD')) {
+          this.permisosEditados.add('ROL_BDD');
+        }
+      }
+    } else {
+      this.permisosEditados.delete(permiso);
+      if (permiso.endsWith('_BDD') && permiso !== 'SOLICITUD_BDD') {
+        const permisoCrear = `${permiso.slice(0, -'_BDD'.length)}_CREAR`;
+        this.permisosEditados.delete(permisoCrear);
+      }
+      if (permiso === 'ROL_BDD') {
+        this.permisosEditados.delete('USUARIO_CREAR');
+        this.permisosEditados.delete('USUARIO_EDITAR');
+      }
+      if (permiso === 'SOLICITUD_ME') {
+        this.permisosEditados.delete('SOLICITUD_CREAR');
+      }
+    }
+  }
+
+  guardarEdicion(): void {
+    if (!this.rolEditando) {
+      return;
+    }
+
+    const codigo = this.codigoEditado.trim().toUpperCase();
+    const nombre = this.nombreEditado.trim();
+    const descripcion = this.descripcionEditada.trim();
+
+    if (!/^[A-Z0-9]{1,6}$/.test(codigo)) {
+      this.mensaje = 'El código debe tener entre 1 y 6 caracteres alfanuméricos.';
+      return;
+    }
+    if (!nombre || nombre.length > 30) {
+      this.mensaje = 'Ingresá un nombre de hasta 30 caracteres.';
+      return;
+    }
+    if (descripcion.length > 250) {
+      this.mensaje = 'La descripción no puede superar los 250 caracteres.';
+      return;
+    }
+    if (this.permisosEditados.size === 0) {
+      this.mensaje = 'El rol debe tener al menos un permiso.';
+      return;
+    }
+
+    const rol: RolRequest = {
+      codigo,
+      nombre,
+      descripcion,
+      permisos: [...this.permisosEditados],
+    };
+
+    this.guardando = true;
+    this.mensaje = '';
+    this.rolService.actualizar(this.rolEditando.id, rol).subscribe({
+      next: () => {
+        this.guardando = false;
+        this.rolEditando = null;
+        this.cargarDatos();
+        this.mensaje = 'Rol actualizado correctamente.';
+        this.cdr.detectChanges();
+      },
+      error: (error: HttpErrorResponse) => {
+        console.error('Error actualizando el rol:', error);
+        this.guardando = false;
+        this.mensaje = this.obtenerMensajeError(
+          error,
+          'No se pudo actualizar el rol.'
+        );
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  abrirConfirmacionEliminacion(rol: Rol): void {
+    this.rolSeleccionado = rol;
+    this.mostrarConfirmacionEliminacion = true;
+    this.mensaje = '';
+  }
+
+  cancelarEliminacion(): void {
+    if (this.eliminandoRol) {
+      return;
+    }
+    this.rolSeleccionado = null;
+    this.mostrarConfirmacionEliminacion = false;
+  }
+
+  confirmarEliminacion(): void {
+    if (!this.rolSeleccionado) {
+      return;
+    }
+    const rol = this.rolSeleccionado;
+    this.eliminandoRol = true;
+    this.mensaje = '';
+    this.rolService.eliminar(rol.id).subscribe({
+      next: () => {
+        this.eliminandoRol = false;
+        this.rolSeleccionado = null;
+        this.mostrarConfirmacionEliminacion = false;
+        this.cargarDatos();
+        this.mensaje = 'Rol eliminado definitivamente.';
+        this.cdr.detectChanges();
+      },
+      error: (error: HttpErrorResponse) => {
+        console.error('Error eliminando definitivamente el rol:', error);
+        this.eliminandoRol = false;
+        this.mensaje = this.obtenerMensajeError(
+          error,
+          'No se pudo eliminar el rol.'
+        );
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  private obtenerMensajeError(error: HttpErrorResponse, alternativa: string): string {
+    if (typeof error.error === 'string' && error.error.trim()) {
+      return error.error;
+    }
+    if (error.error && typeof error.error === 'object') {
+      const cuerpo = error.error as Record<string, unknown>;
+      for (const clave of ['mensaje', 'message', 'detail', 'error']) {
+        const valor = cuerpo[clave];
+        if (typeof valor === 'string' && valor.trim()) {
+          return valor;
+        }
+      }
+    }
+    return error.status === 0
+      ? 'No se pudo conectar con el servidor. Verificá la conexión.'
+      : alternativa;
+  }
+}

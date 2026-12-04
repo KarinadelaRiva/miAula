@@ -260,9 +260,9 @@ export class Nueva implements OnInit {
   }
 
   private cargarEspacios() {
-    this.espacioService.getAll().subscribe({
+    this.espacioService.getActivos().subscribe({
       next: (espacios) => {
-        this.espacios = espacios.filter((espacio) => espacio.activo);
+        this.espacios = espacios;
       },
       error: () => {
         this.error = 'No se pudieron cargar los espacios. Intentá nuevamente más tarde.';
@@ -271,9 +271,9 @@ export class Nueva implements OnInit {
   }
 
   private cargarComisionesDelProfesor() {
-    this.comisionService.getAll().subscribe({
+    this.comisionService.getMisComisiones().subscribe({
       next: (comisiones) => {
-        this.comisiones = comisiones.filter((comision) => comision.activo);
+        this.comisiones = comisiones;
         if (this.comisiones.length > 0 && !this.form.value.comision_id) {
           this.form.patchValue({ comision_id: this.comisiones[0].id });
         }

@@ -55,6 +55,14 @@
 .btn-reactivar, .btn-guardar { background: #287d59; }
 .btn-nuevo:hover, .btn-volver:hover, .btn-editar:hover, .btn-eliminar:hover,
 .btn-reactivar:hover, .btn-guardar:hover, .btn-cancelar:hover { filter: brightness(0.92); }
+.btn-eliminar:disabled {
+  border-color: #8995a1;
+  background: #8995a1;
+  color: #f3f6f9;
+  cursor: not-allowed;
+  filter: grayscale(1);
+  opacity: 0.8;
+}
 
 .filtros-section {
   align-items: center;
@@ -63,7 +71,7 @@
   border-bottom: 1px solid #d8e3ef;
 }
 
-.input-buscar, .select-filtro, td input, td select {
+.input-buscar, .select-filtro, td input:not([type="checkbox"]), td select {
   box-sizing: border-box;
   min-height: 2.35rem;
   padding: 0.5rem 0.65rem;
@@ -76,7 +84,7 @@
 
 .input-buscar { flex: 1; }
 .select-filtro { min-width: 170px; }
-.input-buscar:focus, .select-filtro:focus, td input:focus, td select:focus {
+.input-buscar:focus, .select-filtro:focus, td input:not([type="checkbox"]):focus, td select:focus {
   outline: 2px solid rgba(37, 99, 166, 0.2);
   border-color: #2563a6;
 }
@@ -103,7 +111,19 @@ th { color: #fff; background: #133e87; font-size: 0.85rem; }
 td { color: #334e68; }
 tbody tr:nth-child(even) { background: #f8fbff; }
 tbody tr:hover { background: #edf4fb; }
-td input, td select { width: 100%; min-width: 120px; }
+td input:not([type="checkbox"]), td select { width: 100%; min-width: 120px; }
+.roles-ayuda { display: block; margin-top: 0.25rem; color: #52677d; font-size: 0.7rem; }
+.roles-edicion-encabezado { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; color: #334e68; font-size: 0.78rem; }
+.roles-contador { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4rem; min-height: 1.4rem; padding: 0 0.35rem; border-radius: 999px; color: #174f8b; background: #e8f1fc; font-size: 0.72rem; font-weight: 700; }
+.roles-edicion { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; max-height: 9rem; overflow-y: auto; min-width: 190px; margin: 0; padding: 0.45rem; border: 1px solid #d5e0ec; border-radius: 8px; background: #f7faff; }
+.roles-edicion legend { padding: 0 0.25rem; color: #52677d; font-size: 0.7rem; font-weight: 700; }
+.roles-edicion:disabled { opacity: 0.65; }
+.roles-edicion .rol-opcion { display: flex; align-items: center; gap: 0.4rem; min-width: 0; padding: 0.4rem 0.5rem; border: 1px solid transparent; border-radius: 6px; color: #334e68; background: #fff; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
+.roles-edicion .rol-opcion:hover { border-color: #9ab8d8; background: #f1f7ff; }
+.roles-edicion .rol-opcion.seleccionado { border-color: #7ca4cf; color: #174f8b; background: #e8f1fc; }
+.roles-edicion .rol-opcion input[type="checkbox"] { flex: 0 0 auto; width: 1rem; height: 1rem; min-height: 1rem; margin: 0; padding: 0; accent-color: #2563a6; }
+.roles-estado { margin: 0.25rem 0; color: #627d98; font-size: 0.75rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 .edicion-datos { display: grid; gap: 0.35rem; }
 .estado { display: inline-block; padding: 0.25rem 0.5rem; border-radius: 3px; color: #17603e; background: #dff3e8; font-size: 0.8rem; font-weight: 700; }
 .estado.inactivo { color: #8a3329; background: #fbe3df; }
@@ -123,7 +143,7 @@ td input, td select { width: 100%; min-width: 120px; }
 .btn-eliminar-usuario, .btn-reactivar-usuario { width: calc(100% - 2.2rem); margin: 0 1.1rem 1.1rem; padding: 0.75rem; border: 0; border-radius: 4px; color: #fff; font-weight: 700; cursor: pointer; }
 .btn-eliminar-usuario { background: #c0392b; }
 .btn-reactivar-usuario { background: #287d59; }
-.btn-eliminar-usuario:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-eliminar-usuario:disabled { background: #8995a1; color: #f3f6f9; cursor: not-allowed; filter: grayscale(1); opacity: 0.8; }
 
 @media (max-width: 700px) {
   .administrar-header, .filtros-section { align-items: stretch; flex-direction: column; }

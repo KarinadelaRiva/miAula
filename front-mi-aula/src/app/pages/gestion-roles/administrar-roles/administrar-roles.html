@@ -1,0 +1,241 @@
+<div class="gestion-container">
+  <main class="gestion-card">
+    <header class="gestion-header">
+      <div class="header-texto">
+        <span class="eyebrow">Panel administrativo</span>
+        <h1>Administrar roles</h1>
+        <p>Consultá roles, revisá sus permisos y gestioná su estado.</p>
+      </div>
+      <div class="header-acciones">
+        <a routerLink="/gestion-roles/registrar-rol" class="btn-nuevo">+ Nuevo rol</a>
+        <a routerLink="/dashboard" class="btn-volver">← Volver</a>
+      </div>
+    </header>
+
+    @if (mensaje) {
+      <div class="mensaje" role="status">{{ mensaje }}</div>
+    }
+
+    <section class="panel-filtros" aria-label="Filtros de roles">
+      <div class="campo-filtro">
+        <label for="buscarRol">Buscar</label>
+        <input
+          id="buscarRol"
+          type="search"
+          [(ngModel)]="busqueda"
+          placeholder="Buscar por código o nombre...">
+      </div>
+      <div class="campo-filtro">
+        <label for="filtroEstado">Estado</label>
+        <select id="filtroEstado" [(ngModel)]="filtroEstado">
+          <option value="todos">Todos</option>
+          <option value="activos">Activos</option>
+          <option value="inactivos">Inactivos</option>
+        </select>
+      </div>
+    </section>
+
+    @if (cargando) {
+      <div class="estado-mensaje">Cargando roles...</div>
+    }
+    @if (!cargando && rolesFiltrados.length === 0) {
+      <div class="estado-mensaje">No se encontraron roles.</div>
+    }
+
+    @if (!cargando && rolesFiltrados.length > 0) {
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Rol</th>
+              <th>Permisos asignados</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (rol of rolesFiltrados; track rol.id) {
+              <tr>
+                <td data-label="Código"><strong>{{ rol.codigo }}</strong></td>
+                <td data-label="Rol">
+                  <strong>{{ rol.nombre }}</strong>
+                  @if (rol.descripcion) {
+                    <small>{{ rol.descripcion }}</small>
+                  }
+                </td>
+                <td data-label="Permisos asignados">
+                  <button
+                    type="button"
+                    class="btn-ver-permisos"
+                    (click)="abrirModalPermisos(rol)">
+                    Ver permisos: <span>{{ rol.permisos.length }}</span>
+                  </button>
+                </td>
+                <td data-label="Estado">
+                  <span class="estado-etiqueta" [class.inactivo]="!rol.activo">
+                    {{ rol.activo ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </td>
+                <td data-label="Acciones">
+                  <div class="acciones">
+                    <button type="button" class="btn-editar" (click)="editarRol(rol)">Editar</button>
+                    <button
+                      type="button"
+                      class="btn-eliminar"
+                      (click)="abrirConfirmacionEliminacion(rol)">
+                      Eliminar
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (rolEditando; as rol) {
+      <section class="panel-edicion">
+        <div class="edicion-header">
+          <h2>Editar rol: {{ rol.nombre }}</h2>
+          <p>Actualizá los datos y permisos asignados. Los cambios se guardan en el sistema.</p>
+        </div>
+
+        <div class="form-grid">
+          <div class="campo">
+            <label for="codigoEditado">Código</label>
+            <input id="codigoEditado" type="text" maxlength="6" [(ngModel)]="codigoEditado">
+          </div>
+          <div class="campo">
+            <label for="nombreEditado">Nombre</label>
+            <input id="nombreEditado" type="text" maxlength="30" [(ngModel)]="nombreEditado">
+          </div>
+          <div class="campo campo-completo">
+            <label for="descripcionEditada">Descripción</label>
+            <textarea
+              id="descripcionEditada"
+              rows="2"
+              maxlength="250"
+              [(ngModel)]="descripcionEditada"></textarea>
+          </div>
+        </div>
+
+        <div class="permisos-edicion">
+          <h3>Permisos</h3>
+          @if (permisosDisponibles.length === 0) {
+            <div class="estado-mensaje">No se pudieron cargar permisos para editar.</div>
+          }
+          @if (permisosDisponibles.length > 0) {
+            <div class="grupos-permisos">
+              @for (grupo of gruposPermisos; track grupo.entidad) {
+                <fieldset class="grupo-permisos">
+                  <legend>{{ grupo.entidad }}</legend>
+                  @for (permiso of grupo.permisos; track permiso) {
+                    <label class="permiso-opcion">
+                      <input
+                        type="checkbox"
+                        [checked]="permisosEditados.has(permiso)"
+                        (change)="cambiarPermiso(permiso, $event)">
+                      <span>{{ nombrePermiso(permiso) }}</span>
+                    </label>
+                  }
+                </fieldset>
+              }
+            </div>
+          }
+        </div>
+
+        @if (mensaje) {
+          <p class="mensaje-edicion" role="alert">{{ mensaje }}</p>
+        }
+        <div class="acciones-edicion">
+          <button type="button" class="btn-cancelar" (click)="cancelarEdicion()" [disabled]="guardando">
+            Cancelar
+          </button>
+          <button type="button" class="btn-guardar" (click)="guardarEdicion()" [disabled]="guardando">
+            {{ guardando ? 'Guardando...' : 'Guardar cambios' }}
+          </button>
+        </div>
+      </section>
+    }
+  </main>
+</div>
+
+@if (rolPermisosModal; as rol) {
+  <div class="modal-overlay" (click)="cerrarModalPermisos()" role="presentation">
+    <section
+      class="modal-card modal-permisos"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="permisosTitulo">
+      <header class="modal-header">
+        <span class="eyebrow">Permisos del rol</span>
+        <h2 id="permisosTitulo">{{ rol.nombre }}</h2>
+        <p>{{ rol.codigo }} · {{ rol.permisos.length }} permisos asignados</p>
+      </header>
+      <div class="modal-body">
+        @if (gruposPermisosAsignados.length === 0) {
+          <div class="estado-mensaje">Este rol no tiene permisos asignados.</div>
+        } @else {
+          <div class="grupos-permisos modal-grupos">
+            @for (grupo of gruposPermisosAsignados; track grupo.entidad) {
+              <section class="grupo-permisos">
+                <h3>{{ grupo.entidad }}</h3>
+                <ul>
+                  @for (permiso of grupo.permisos; track permiso) {
+                    <li [title]="permiso">{{ nombrePermiso(permiso) }}</li>
+                  }
+                </ul>
+              </section>
+            }
+          </div>
+        }
+      </div>
+      <footer class="modal-acciones">
+        <button type="button" class="btn-cerrar" (click)="cerrarModalPermisos()">Cerrar</button>
+      </footer>
+    </section>
+  </div>
+}
+
+@if (mostrarConfirmacionEliminacion) {
+  <div class="modal-overlay" role="presentation">
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="eliminarTitulo">
+      <header class="modal-header">
+        <span class="eyebrow">Gestión de roles</span>
+        <h2 id="eliminarTitulo">Eliminar rol definitivamente</h2>
+      </header>
+      <div class="modal-body">
+        <p>
+          ¿Estás seguro de que querés eliminar el rol
+          <strong>{{ rolSeleccionado?.nombre }}</strong>?
+        </p>
+        <p class="ayuda">
+          Esta acción es permanente. También se eliminarán sus permisos asignados y la relación
+          de este rol con los usuarios que lo tengan.
+        </p>
+        @if (mensaje) {
+          <p class="mensaje-edicion" role="alert">{{ mensaje }}</p>
+        }
+      </div>
+      <footer class="modal-acciones">
+        <button
+          type="button"
+          class="btn-cancelar"
+          (click)="cancelarEliminacion()"
+          [disabled]="eliminandoRol">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn-eliminar"
+          (click)="confirmarEliminacion()"
+          [disabled]="eliminandoRol">
+          {{ eliminandoRol ? 'Eliminando...' : 'Eliminar definitivamente' }}
+        </button>
+      </footer>
+    </section>
+  </div>
+}

@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { catchError, map, Observable, of, throwError } from 'rxjs';
-import { Usuario } from '../../models/usuario';
+import { Profesor, Usuario } from '../../models/usuario';
 import { UsuarioCreateDto } from '../../models/usuarioCreateDto';
 import { UsuarioResponseDto } from '../../models/usuarioResponseDto';
 
@@ -30,6 +30,14 @@ export class UsuarioService {
     return this.http.get<Usuario[]>(this.api);
   }
 
+  getActivos(): Observable<Usuario[]> {
+    return this.http.get<Usuario[]>(`${this.api}/activos`);
+  }
+
+  getProfesores(): Observable<Profesor[]> {
+    return this.http.get<Profesor[]>(`${this.api}/profesores`);
+  }
+
   getUsuarioById(id: number): Observable<Usuario> {
     return this.http.get<Usuario>(`${this.api}/${id}`);
   }
@@ -46,7 +54,7 @@ export class UsuarioService {
 
   actualizarUsuarioAdmin(
     id: number,
-    usuario: { nombre: string; apellido: string; email: string; rol: Usuario['roles'][number] }
+    usuario: { nombre: string; apellido: string; email: string; roles: Usuario['roles'] }
   ): Observable<UsuarioResponseDto> {
     return this.http.patch<UsuarioResponseDto>(`${this.api}/${id}`, usuario);
   }

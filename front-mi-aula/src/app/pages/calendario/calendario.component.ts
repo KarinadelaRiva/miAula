@@ -102,7 +102,6 @@ export class CalendarioComponent implements OnInit {
     this.reservaService.getEspacios().subscribe({
       next: espacios => {
         this.aulas = espacios
-          .filter(espacio => espacio.activo)
           .map(espacio => ({
             id: Number(espacio.id),
             nombre: espacio.nombre

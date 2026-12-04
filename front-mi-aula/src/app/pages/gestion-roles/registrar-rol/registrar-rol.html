@@ -1,0 +1,106 @@
+<div class="gestion-container">
+  <main class="gestion-card">
+    <header class="gestion-header">
+      <div>
+        <span class="eyebrow">Panel administrativo</span>
+        <h1>Registrar rol</h1>
+        <p>Creá un rol y seleccioná los permisos que tendrá asignados.</p>
+      </div>
+      <button type="button" class="btn-volver" (click)="cancelar()">← Volver</button>
+    </header>
+
+    @if (mensajeError) {
+      <div class="mensaje error" role="alert">{{ mensajeError }}</div>
+    }
+    @if (mensajeExito) {
+      <div class="mensaje exito" role="status">{{ mensajeExito }}</div>
+    }
+
+    <form class="formulario" (ngSubmit)="guardarRol()">
+      <section class="datos-rol">
+        <h2>Datos del rol</h2>
+        <div class="form-grid">
+          <div class="campo">
+            <label for="codigo">Código</label>
+            <input
+              id="codigo"
+              name="codigo"
+              type="text"
+              maxlength="6"
+              autocomplete="off"
+              [(ngModel)]="codigo"
+              placeholder="Ej.: COORD">
+            <small>Hasta 6 caracteres alfanuméricos.</small>
+          </div>
+
+          <div class="campo">
+            <label for="nombre">Nombre</label>
+            <input
+              id="nombre"
+              name="nombre"
+              type="text"
+              maxlength="30"
+              [(ngModel)]="nombre"
+              placeholder="Ej.: Coordinador">
+          </div>
+
+          <div class="campo campo-completo">
+            <label for="descripcion">Descripción</label>
+            <textarea
+              id="descripcion"
+              name="descripcion"
+              maxlength="250"
+              rows="3"
+              [(ngModel)]="descripcion"
+              placeholder="Describí el propósito de este rol (opcional)."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="permisos-section">
+        <div class="seccion-titulo">
+          <div>
+            <h2>Permisos</h2>
+            <p>Seleccioná qué acciones podrá realizar este rol.</p>
+          </div>
+          <span class="contador">{{ permisosSeleccionados.size }} seleccionados</span>
+        </div>
+
+        @if (cargandoPermisos) {
+          <div class="estado-mensaje">Cargando permisos...</div>
+        } @else if (permisosDisponibles.length === 0) {
+          <div class="estado-mensaje">No hay permisos disponibles.</div>
+        } @else {
+          <div class="grupos-permisos">
+            @for (grupo of gruposPermisos; track grupo.entidad) {
+              <fieldset class="grupo-permisos">
+                <legend>{{ grupo.entidad }}</legend>
+                @for (permiso of grupo.permisos; track permiso) {
+                  <label class="permiso-opcion">
+                    <input
+                      type="checkbox"
+                      [checked]="permisosSeleccionados.has(permiso)"
+                      (change)="cambiarPermiso(permiso, $event)">
+                    <span>{{ nombrePermiso(permiso) }}</span>
+                  </label>
+                }
+              </fieldset>
+            }
+          </div>
+        }
+      </section>
+
+      <div class="acciones-formulario">
+        <button type="button" class="btn-cancelar" (click)="cancelar()" [disabled]="guardando">
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="btn-guardar"
+          [disabled]="guardando || cargandoPermisos || permisosDisponibles.length === 0">
+          {{ guardando ? 'Guardando...' : 'Crear rol' }}
+        </button>
+      </div>
+    </form>
+  </main>
+</div>

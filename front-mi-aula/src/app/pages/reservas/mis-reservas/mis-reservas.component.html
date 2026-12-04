@@ -1,0 +1,99 @@
+<div class="administrar-container">
+  <div class="administrar-card">
+    <header class="administrar-header">
+      <div>
+        <span class="eyebrow">Mis reservas</span>
+        <h1>Reservas Programadas</h1>
+        <p>Consultá el estado de tus reservas.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" routerLink="/mis-reservas/terminadas" class="btn-nuevo">
+          Ver reservas finalizadas
+        </button>
+        <button type="button" routerLink="/dashboard" class="btn-volver">← Volver</button>
+      </div>
+    </header>
+
+    <section class="filtros-section" aria-label="Buscar reservas">
+      <label class="sr-only" for="buscar-reserva">Buscar reservas</label>
+      <input
+        #busqueda
+        id="buscar-reserva"
+        type="search"
+        class="input-buscar"
+        placeholder="Buscar por asignatura, comisión, aula o profesor..."
+        [value]="filtroBusqueda()"
+        (input)="aplicarFiltro(busqueda.value)"
+      />
+      <span class="total-reservas">{{ reservasFiltradas().length }} reservas</span>
+    </section>
+
+    @if (error()) {
+      <div class="mensaje error" role="alert">{{ error() }}</div>
+    }
+
+    <div class="tabla-container">
+      @if (cargando()) {
+        <p class="sin-resultados" role="status">Cargando reservas...</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th>Asignatura</th>
+              <th>Comisión</th>
+              <th>Día</th>
+              <th>Fecha</th>
+              <th>Horario</th>
+              <th>Aula</th>
+              <th>Profesor</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (reserva of reservasPaginadas(); track reserva.id) {
+              <tr>
+                <td><strong>{{ reserva.asignatura }}</strong></td>
+                <td>{{ reserva.comision }}</td>
+                <td>{{ reserva.dia }}</td>
+                <td>
+                  {{ formatFecha(reserva.fecha_inicio) }}<br />
+                  <span class="fecha-fin">hasta {{ formatFecha(reserva.fecha_fin) }}</span>
+                </td>
+                <td>{{ formatHora(reserva.hora_inicio) }} – {{ formatHora(reserva.hora_fin) }}</td>
+                <td>{{ reserva.espacio }}</td>
+                <td>{{ reserva.profesor }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        @if (reservasFiltradas().length === 0 && !error()) {
+          <div class="sin-resultados">
+            {{ filtroBusqueda()
+              ? 'No se encontraron reservas con esa búsqueda.'
+              : 'No hay reservas programadas.' }}
+          </div>
+        }
+      }
+    </div>
+
+    <nav class="paginacion" aria-label="Paginación de reservas">
+      <button
+        type="button"
+        class="btn-paginacion"
+        [disabled]="paginaActual() === 1"
+        (click)="anteriorPagina()"
+      >
+        ← Anterior
+      </button>
+      <span class="pagina-info">Página {{ paginaActual() }} de {{ totalPaginas() || 1 }}</span>
+      <button
+        type="button"
+        class="btn-paginacion"
+        [disabled]="paginaActual() >= totalPaginas() || totalPaginas() === 0"
+        (click)="siguientePagina()"
+      >
+        Siguiente →
+      </button>
+    </nav>
+  </div>
+</div>

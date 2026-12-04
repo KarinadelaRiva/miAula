@@ -2,8 +2,8 @@ import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
 import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
+import { CarreraService } from '../../../services/carrera-service';
 
 @Component({
   selector: 'app-registrar-carrera',
@@ -21,10 +21,8 @@ export class RegistrarCarrera {
   mensajeError = '';
   mensajeExito = '';
 
-  private apiUrl = 'http://localhost:8080/carreras';
-
   constructor(
-    private http: HttpClient,
+    private carreraService: CarreraService,
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
@@ -79,10 +77,7 @@ export class RegistrarCarrera {
       nombre: nombreLimpio
     };
 
-    this.http.post(
-      this.apiUrl,
-      nuevaCarrera
-    ).subscribe({
+    this.carreraService.crear(nuevaCarrera).subscribe({
 
       next: (respuesta) => {
 

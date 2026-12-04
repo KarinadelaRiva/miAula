@@ -1,0 +1,184 @@
+<div class="administrar-container">
+  <div class="administrar-card">
+    <header class="administrar-header">
+      <div>
+        <span class="eyebrow">Panel administrativo</span>
+        <h1>Gestión de Reservas</h1>
+        <p>Consultá el estado y los detalles de las reservas de Mi Aula.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" routerLink="/reservas-todas/nueva" class="btn-nuevo">
+          Crear reserva
+        </button>
+        <button
+          type="button"
+          class="btn-nuevo"
+          [attr.aria-pressed]="mostrarDesactivadas()"
+          (click)="cambiarVistaDesactivadas()"
+        >
+          {{ mostrarDesactivadas() ? 'Ver reservas activas' : 'Ver reservas finalizadas' }}
+        </button>
+        <button type="button" routerLink="/dashboard" class="btn-volver">← Volver</button>
+      </div>
+    </header>
+
+    <section class="filtros-section" aria-label="Buscar reservas">
+      <label class="sr-only" for="buscar-reserva">Buscar reservas</label>
+      <input
+        #busqueda
+        id="buscar-reserva"
+        type="search"
+        class="input-buscar"
+        placeholder="Buscar por asignatura, comisión, aula o profesor..."
+        [value]="filtroBusqueda()"
+        (input)="aplicarFiltro(busqueda.value)"
+      />
+      <span class="total-reservas">{{ reservasFiltradas().length }} reservas</span>
+    </section>
+
+    @if (mensaje()) {
+      <div class="mensaje" role="status">{{ mensaje() }}</div>
+    }
+    @if (error() && !reservaSeleccionada()) {
+      <div class="mensaje error" role="alert">{{ error() }}</div>
+    }
+
+    <div class="tabla-container">
+      @if (cargando()) {
+        <p class="sin-resultados" role="status">Cargando reservas...</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th>Asignatura</th>
+              <th>Comisión</th>
+              <th>Día</th>
+              <th>Fecha</th>
+              <th>Horario</th>
+              <th>Aula</th>
+              <th>Profesor</th>
+              <th>{{ mostrarDesactivadas() ? 'Estado' : 'Acciones' }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (reserva of reservasPaginadas(); track reserva.id) {
+              <tr>
+                <td><strong>{{ reserva.asignatura }}</strong></td>
+                <td>{{ reserva.comision }}</td>
+                <td>{{ reserva.dia }}</td>
+                <td>
+                  {{ formatFecha(reserva.fecha_inicio) }}<br />
+                  <span class="fecha-fin">hasta {{ formatFecha(reserva.fecha_fin) }}</span>
+                </td>
+                <td>{{ formatHora(reserva.hora_inicio) }} – {{ formatHora(reserva.hora_fin) }}</td>
+                <td>{{ reserva.espacio }}</td>
+                <td>{{ reserva.profesor }}</td>
+                <td class="acciones">
+                  @if (mostrarDesactivadas()) {
+                    <span>Finalizada</span>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn-eliminar"
+                      (click)="abrirConfirmacion(reserva)"
+                      [attr.aria-label]="'Finalizar reserva de ' + reserva.asignatura"
+                    >
+                      Finalizar
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        @if (reservasFiltradas().length === 0 && !error()) {
+          <div class="sin-resultados">
+            {{ filtroBusqueda()
+              ? 'No se encontraron reservas con esa búsqueda.'
+              : mostrarDesactivadas()
+                ? 'No hay reservas canceladas.'
+                : 'No hay reservas programadas.' }}
+          </div>
+        }
+      }
+    </div>
+
+    <nav class="paginacion" aria-label="Paginación de reservas">
+      <button
+        type="button"
+        class="btn-paginacion"
+        [disabled]="paginaActual() === 1"
+        (click)="anteriorPagina()"
+      >
+        ← Anterior
+      </button>
+      <span class="pagina-info">Página {{ paginaActual() }} de {{ totalPaginas() || 1 }}</span>
+      <button
+        type="button"
+        class="btn-paginacion"
+        [disabled]="paginaActual() >= totalPaginas() || totalPaginas() === 0"
+        (click)="siguientePagina()"
+      >
+        Siguiente →
+      </button>
+    </nav>
+  </div>
+
+  @if (reservaSeleccionada(); as reserva) {
+    <div class="modal-overlay" (click)="cerrarConfirmacion()">
+      <section
+        class="modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirmar-desactivacion-title"
+        (click)="$event.stopPropagation()"
+      >
+        <header class="modal-header">
+          <h2 id="confirmar-desactivacion-title">Confirmar fin de reserva</h2>
+          <button
+            type="button"
+            class="btn-cerrar"
+            aria-label="Cerrar"
+            [disabled]="eliminando()"
+            (click)="cerrarConfirmacion()"
+          >
+            ✕
+          </button>
+        </header>
+        <div class="modal-body">
+          <p>¿Querés finalizar esta reserva? No se podrá revertir esta acción.</p>
+          <dl class="detalle-reserva">
+            <div><dt>Asignatura</dt><dd>{{ reserva.asignatura }}</dd></div>
+            <div><dt>Comisión</dt><dd>{{ reserva.comision }}</dd></div>
+            <div><dt>Fecha</dt><dd>{{ formatFecha(reserva.fecha_inicio) }} – {{ formatFecha(reserva.fecha_fin) }}</dd></div>
+            <div><dt>Horario</dt><dd>{{ formatHora(reserva.hora_inicio) }} – {{ formatHora(reserva.hora_fin) }}</dd></div>
+            <div><dt>Aula</dt><dd>{{ reserva.espacio }}</dd></div>
+            <div><dt>Profesor</dt><dd>{{ reserva.profesor }}</dd></div>
+          </dl>
+          @if (error()) {
+            <p class="error-modal" role="alert">{{ error() }}</p>
+          }
+        </div>
+        <footer class="modal-footer">
+          <button
+            type="button"
+            class="btn-cancelar"
+            [disabled]="eliminando()"
+            (click)="cerrarConfirmacion()"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn-eliminar"
+            [disabled]="eliminando()"
+            (click)="desactivarReserva()"
+          >
+            {{ eliminando() ? 'Finalizando...' : 'Finalizar reserva' }}
+          </button>
+        </footer>
+      </section>
+    </div>
+  }
+</div>

@@ -1,5 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { UsuarioService } from '../../../services/usuario-service/usuario-service';
+import { RolService } from '../../../services/rol-service/rol-service';
 import { AuthService, PASSWORD_PATTERN } from '../../../auth/service/auth-service';
 import {
   FormBuilder,
@@ -8,6 +10,7 @@ import {
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { UsuarioCreateDto } from '../../../models/usuarioCreateDto';
+import { Rol } from '../../../models/rol';
 
 @Component({
   selector: 'app-registrar-usuario',
@@ -15,13 +18,16 @@ import { UsuarioCreateDto } from '../../../models/usuarioCreateDto';
   templateUrl: './registrar-usuario.html',
   styleUrl: './registrar-usuario.css',
 })
-export class RegistrarUsuario {
+export class RegistrarUsuario implements OnInit {
   private usuarioService = inject(UsuarioService);
+  private rolService = inject(RolService);
   private auth = inject(AuthService);
   private fb = inject(FormBuilder);
 
   error = signal('');
   mensajeExito = signal('');
+  rolesDisponibles = signal<Rol[]>([]);
+  cargandoRoles = signal(true);
 
   form = this.fb.group({
     nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(30)]],
@@ -32,8 +38,43 @@ export class RegistrarUsuario {
       [Validators.required, Validators.minLength(8), Validators.maxLength(255), Validators.pattern(PASSWORD_PATTERN)],
     ],
     passwordConfirmar: ['', [Validators.required]],
-    rol: ['', [Validators.required]],
+    roles: this.fb.control<string[]>([], Validators.required),
   });
+
+  get rolesSeleccionados(): string[] {
+    return this.form.controls.roles.value ?? [];
+  }
+
+  ngOnInit(): void {
+    this.rolService.obtenerTodos().subscribe({
+      next: (roles) => {
+        this.rolesDisponibles.set(roles);
+        this.cargandoRoles.set(false);
+      },
+      error: (error: HttpErrorResponse) => {
+        console.error('Error cargando roles disponibles:', error);
+        this.cargandoRoles.set(false);
+        this.error.set(
+          error.status === 401 || error.status === 403
+            ? 'No tenés permiso para consultar los roles disponibles.'
+            : 'No se pudieron cargar los roles disponibles.'
+        );
+      },
+    });
+  }
+
+  cambiarRol(nombreRol: string, event: Event): void {
+    const seleccionados = new Set(this.rolesSeleccionados);
+    if ((event.target as HTMLInputElement).checked) {
+      seleccionados.add(nombreRol);
+    } else {
+      seleccionados.delete(nombreRol);
+    }
+
+    this.form.controls.roles.setValue([...seleccionados]);
+    this.form.controls.roles.markAsDirty();
+    this.form.controls.roles.markAsTouched();
+  }
 
   enviar() {
     if (this.form.invalid) {
@@ -50,7 +91,7 @@ export class RegistrarUsuario {
 
     const usuario = this.buildUsuario();
     if (!usuario) {
-      this.error.set('Seleccioná un rol válido.');
+      this.error.set('Seleccioná al menos un rol válido.');
       return;
     }
 
@@ -80,8 +121,13 @@ export class RegistrarUsuario {
   }
 
   private buildUsuario(): UsuarioCreateDto | null {
-    const rol = this.form.value.rol;
-    if (rol !== 'administrador' && rol !== 'profesor') {
+    const roles = this.form.value.roles ?? [];
+    const rolesValidos = roles.length > 0 && roles.every((nombreRol) =>
+      this.rolesDisponibles().some((rolDisponible) =>
+        rolDisponible.nombre.toLowerCase() === nombreRol
+      )
+    );
+    if (!rolesValidos) {
       return null;
     }
 
@@ -89,7 +135,7 @@ export class RegistrarUsuario {
       nombre: this.form.value.nombre!,
       apellido: this.form.value.apellido!,
       password: this.form.value.password!,
-      rol,
+      roles,
       email: this.form.value.email!,
     };
   }

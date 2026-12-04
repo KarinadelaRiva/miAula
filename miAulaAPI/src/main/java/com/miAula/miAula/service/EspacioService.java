@@ -54,6 +54,12 @@ public class EspacioService {
             .toList();
     }
 
+    public List<EspacioResponseDTO> getEspaciosActivosDTO() {
+        return espacioRepository.findByActivoTrue().stream()
+                .map(EspacioService::espacioToEspacioResponseDto)
+                .toList();
+    }
+
     public Espacio obtenerPorId(Long id) {
         return espacioRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Espacio no encontrado con ID: " + id));

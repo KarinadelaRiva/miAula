@@ -1,0 +1,175 @@
+.gestion-container {
+  min-height: 100vh;
+  padding: 0.5rem;
+  background: #edf4fb;
+  font-family: var(--font-sans, Arial, sans-serif);
+}
+
+.gestion-card {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid #c8d7e8;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(15, 50, 90, 0.12);
+}
+
+.gestion-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  color: #fff;
+  background: linear-gradient(135deg, #133e87, #608bc1);
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.gestion-header h1 { margin: 0; font-size: 1.4rem; }
+.gestion-header p { margin: 0.35rem 0 0; opacity: 0.9; }
+
+.btn-volver {
+  padding: 0.65rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 4px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-volver:hover { background: rgba(255, 255, 255, 0.28); }
+
+.mensaje {
+  margin: 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid #b9cee5;
+  border-radius: 4px;
+}
+
+.mensaje.error { color: #8a3329; background: #fff3f1; border-color: #e7b6af; }
+.mensaje.exito { color: #285d39; background: #eff8f1; border-color: #b7d8c0; }
+
+.formulario { padding: 1.25rem; }
+.datos-rol h2, .permisos-section h2 { margin: 0; color: #213547; font-size: 1.15rem; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.campo { display: flex; flex-direction: column; gap: 0.35rem; }
+.campo-completo { grid-column: 1 / -1; }
+.campo label { color: #213547; font-size: 0.84rem; font-weight: 700; }
+
+.campo input, .campo textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid #c8d7e8;
+  border-radius: 4px;
+  color: #213547;
+  background: #fff;
+  font: inherit;
+}
+
+.campo input:focus, .campo textarea:focus {
+  outline: none;
+  border-color: #2563a6;
+  box-shadow: 0 0 0 2px rgba(37, 99, 166, 0.1);
+}
+
+.campo small { color: #52677d; font-size: 0.76rem; }
+.permisos-section { margin-top: 1.75rem; }
+
+.seccion-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.seccion-titulo p { margin: 0.3rem 0 0; color: #52677d; font-size: 0.88rem; }
+.contador { color: #2563a6; font-size: 0.85rem; font-weight: 700; }
+
+.grupos-permisos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.grupo-permisos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px solid #c8d7e8;
+  border-radius: 6px;
+}
+
+.grupo-permisos legend { padding: 0 0.3rem; color: #213547; font-size: 0.85rem; font-weight: 700; }
+
+.permiso-opcion {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #334e68;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.permiso-opcion input { accent-color: #2563a6; }
+.estado-mensaje { padding: 1.5rem; color: #52677d; text-align: center; }
+
+.acciones-formulario {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e3ebf3;
+}
+
+.acciones-formulario button {
+  padding: 0.7rem 1rem;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-cancelar { border: 1px solid #c8d7e8; color: #52677d; background: #fff; }
+.btn-guardar { border: 0; color: #fff; background: #2563a6; }
+.btn-guardar:hover { background: #1d5795; }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+@media (max-width: 800px) {
+  .grupos-permisos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .gestion-header { align-items: flex-start; flex-direction: column; }
+  .btn-volver { width: 100%; }
+  .formulario { padding: 1rem; }
+  .form-grid, .grupos-permisos { grid-template-columns: 1fr; }
+  .campo-completo { grid-column: auto; }
+  .seccion-titulo { align-items: flex-start; flex-direction: column; }
+  .acciones-formulario { flex-direction: column-reverse; }
+  .acciones-formulario button { width: 100%; }
+}

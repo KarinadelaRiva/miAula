@@ -132,7 +132,6 @@ export class MisSolicitudes implements OnInit {
       : 'Modificación';
   }
 
-  // Ejemplo de helper para formatear la fecha (puedes personalizarlo)
   formatFecha(fechaIso?: string): string {
     if (!fechaIso) return '';
     try {

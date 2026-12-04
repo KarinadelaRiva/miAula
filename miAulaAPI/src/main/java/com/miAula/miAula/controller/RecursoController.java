@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,6 +32,7 @@ public class RecursoController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAuthority('RECURSO_BDD')")
     @Operation(summary = "Obtener todos los recursos.",
             description = "Permite obtener un listado con todos los recursos.")
     public ResponseEntity<List<RecursoResponseDTO>> obtenerRecursos() {
@@ -38,6 +40,7 @@ public class RecursoController {
     }
 
     @GetMapping("/disponibles")
+    @PreAuthorize("hasAnyAuthority('RESERVA_CREAR', 'SOLICITUD_CREAR')")
     @Operation(summary = "Consultar recursos disponibles para un horario.")
     public ResponseEntity<List<RecursoDisponibilidadDTO>> obtenerRecursosDisponibles(
             @RequestParam LocalDate fechaInicio,
@@ -87,6 +90,7 @@ public class RecursoController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('RECURSO_CREAR')")
     @Operation(summary = "Crear recurso.",
             description = "Permite crear un nuevo recurso.")
     public ResponseEntity<Recurso> crearRecurso(@Valid @RequestBody RecursoCreateDTO recurso) {
@@ -94,6 +98,7 @@ public class RecursoController {
     }
 
     @PutMapping
+    @PreAuthorize("hasAuthority('RECURSO_EDITAR')")
     @Operation(summary = "Actualizar recurso.",
             description = "Permite actualizar un recurso.")
     public ResponseEntity<Recurso> actualizarRecurso(
@@ -102,7 +107,8 @@ public class RecursoController {
         return new ResponseEntity<>(recursoService.actualizar(recurso), HttpStatus.OK);
     }
 
-    @PutMapping("/{id}")
+    @PatchMapping("/{id}")
+    @PreAuthorize("hasAuthority('RECURSO_ELIMINAR')")
     @Operation(summary = "Deshabilitar recurso.",
             description = "Permite deshabilitar un recurso.")
     public ResponseEntity<Void> deshabilitarRecurso(
@@ -112,7 +118,8 @@ public class RecursoController {
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
-    @PatchMapping("/{id}")
+    @PatchMapping("/{id}/estado")
+    @PreAuthorize("hasAuthority('RECURSO_ELIMINAR')")
     @Operation(summary = "Actualizar estado de un recurso.",
             description = "Permite habilitar o deshabilitar un recurso.")
     public ResponseEntity<Recurso> actualizarEstado(

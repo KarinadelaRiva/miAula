@@ -92,6 +92,12 @@ public class ComisionService {
                 .toList();
     }
 
+    public List<ComisionResponseDTO> obtenerComisionesActivasDTO() {
+        return comisionRepository.findByActivoTrue().stream()
+                .map(this::comisionToComisionResponseDTO)
+                .toList();
+    }
+
     public Comision obtenerComisionPorId(Long id) {
         return comisionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Comisión no encontrada con ID: " + id));

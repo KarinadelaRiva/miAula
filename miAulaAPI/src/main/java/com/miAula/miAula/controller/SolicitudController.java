@@ -76,7 +76,7 @@ public class SolicitudController {
             summary = "Cancelar solicitud",
             description = "Cancela una solicitud pendiente existente según su ID y actualiza sus datos.")
     @PutMapping("/{id}/cancelar")
-    @PreAuthorize("hasRole('PROFESOR')")
+    @PreAuthorize("hasAuthority('SOLICITUD_CREAR')")
     public ResponseEntity<SolicitudResponseDTO> cancelarSolicitud(
             @Parameter(description = "ID de la solicitud a cancelar", example = "1")
             @PathVariable Long id,
@@ -93,7 +93,7 @@ public class SolicitudController {
             summary = "Buscar solicitudes",
             description = "Permite buscar solicitudes por ID de usuario y/o estado. Si no se especifican parámetros, devuelve todas las solicitudes.")
     @GetMapping("/buscar")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('SOLICITUD_BDD')")
     public ResponseEntity<List<SolicitudResponseDTO>> buscarSolicitudes(
             @Parameter(description = "ID del usuario solicitante", example = "5")
             @RequestParam(required = false) Long idUsuario,
@@ -120,7 +120,7 @@ public class SolicitudController {
             summary = "Validar solicitud antes de aprobar",
             description = "Verifica que los objetos de una solicitud pendiente sigan activos y disponibles.")
     @PostMapping("/{id}/validar-aprobacion")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('SOLICITUD_PROCESAR')")
     public ResponseEntity<Void> validarAntesDeAprobar(
             @Parameter(description = "ID de la solicitud", example = "1")
             @PathVariable Long id) {
@@ -132,7 +132,7 @@ public class SolicitudController {
             summary = "Aprobar solicitud",
             description = "Aprueba una solicitud existente según su ID.")
     @PutMapping("/{id}/aprobar")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('SOLICITUD_PROCESAR')")
     public ResponseEntity<SolicitudResponseDTO> aprobarSolicitud(
             @Parameter(description = "ID de la solicitud a aprobar", example = "1")
             @PathVariable Long id,
@@ -145,7 +145,7 @@ public class SolicitudController {
             summary = "Rechazar solicitud",
             description = "Rechaza una solicitud existente según su ID y guarda un comentario de rechazo.")
     @PutMapping("/{id}/rechazar")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('SOLICITUD_PROCESAR')")
     public ResponseEntity<SolicitudResponseDTO> rechazarSolicitud(
             @Parameter(description = "ID de la solicitud a rechazar", example = "1")
             @PathVariable Long id,
@@ -156,7 +156,7 @@ public class SolicitudController {
     }
 
     @PatchMapping("/{id}/comentario")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('SOLICITUD_PROCESAR')")
     public ResponseEntity<SolicitudResponseDTO> actualizarComentarioAdmin(
             @PathVariable Long id,
             @RequestBody Map<String, String> cuerpo) {
@@ -168,7 +168,7 @@ public class SolicitudController {
             summary = "Solicitar nueva reserva",
             description = "Permite crear una nueva solicitud de reserva con los datos proporcionados.")
     @PostMapping("/nueva")
-    @PreAuthorize("hasRole('PROFESOR')")
+    @PreAuthorize("hasAuthority('SOLICITUD_CREAR')")
     public ResponseEntity<SolicitudResponseDTO> solicitarNuevaReserva(
             @Parameter(description = "Datos de la nueva solicitud", required = true)
             @Valid @RequestBody SolicitudCreateDTO solicitud,
@@ -185,7 +185,7 @@ public class SolicitudController {
             summary = "Solicitar modificación de reserva",
             description = "Permite solicitar la modificación de una reserva existente proporcionando el ID de la reserva y los nuevos datos.")
     @PostMapping("/modificar")
-    @PreAuthorize("hasRole('PROFESOR')")
+    @PreAuthorize("hasAuthority('SOLICITUD_CREAR')")
     public ResponseEntity<SolicitudResponseDTO> solicitarModificacionReservaPorId(
             @Parameter(description = "Datos de la nueva solicitud de modificación", required = true)
             @Valid @RequestBody SolicitudCreateDTO datosNuevos,
@@ -223,7 +223,7 @@ public class SolicitudController {
             summary = "Historial de solicitudes de un usuario paginado",
             description = "Devuelve el historial paginado de solicitudes de un usuario específico.")
     @GetMapping("/usuario/historial")
-    @PreAuthorize("hasRole('PROFESOR')")
+    @PreAuthorize("hasAuthority('SOLICITUD_ME')")
     public ResponseEntity<Page<SolicitudResponseDTO>> historialSolicitudesUsuarioPaginado(
             Authentication authentication,
             @Parameter(description = "Número de página a obtener", example = "0")
@@ -243,7 +243,7 @@ public class SolicitudController {
             summary = "Historial total de solicitudes paginado",
             description = "Devuelve el historial total paginado de todas las solicitudes registradas.")
     @GetMapping("/historial")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('SOLICITUD_BDD')")
     public ResponseEntity<Page<SolicitudResponseDTO>> historialTotal(
             @Parameter(description = "Número de página a obtener", example = "0")
             @RequestParam(defaultValue = "0") int page,

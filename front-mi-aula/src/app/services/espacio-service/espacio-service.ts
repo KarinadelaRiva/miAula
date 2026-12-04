@@ -15,6 +15,10 @@ export class EspacioService {
     return this.http.get<Espacio[]>(this.baseDatosUrlBack);
   }
 
+  getActivos(): Observable<Espacio[]> {
+    return this.http.get<Espacio[]>(`${this.baseDatosUrlBack}/activos`);
+  }
+
   getEspacioById(id: number): Observable<Espacio> {
     return this.http.get<Espacio>(`${this.baseDatosUrlBack}/${id}`);
   }

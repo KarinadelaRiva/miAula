@@ -40,7 +40,7 @@ public class EventoController {
     // ============================================================
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('EVENTO_BDD')")
     public ResponseEntity<List<EventoResponseDTO>> obtenerTodos() {
 
         return ResponseEntity.ok(
@@ -70,7 +70,7 @@ public class EventoController {
     // ============================================================
 
     @GetMapping("/mis-eventos")
-    @PreAuthorize("hasRole('PROFESOR')")
+    @PreAuthorize("hasAuthority('EVENTO_ME')")
     public ResponseEntity<List<EventoResponseDTO>> obtenerMisEventos(
             Authentication authentication
     ) {
@@ -129,7 +129,7 @@ public class EventoController {
     // ============================================================
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('EVENTO_CREAR')")
     public ResponseEntity<EventoResponseDTO> crearEvento(
             @Valid @RequestBody EventoCreateDTO dto
     ) {
@@ -151,7 +151,7 @@ public class EventoController {
     // ============================================================
 
     @PutMapping
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('EVENTO_EDITAR')")
     public ResponseEntity<EventoResponseDTO> actualizarEvento(
             @Valid @RequestBody EventoUpdateDTO dto
     ) {
@@ -169,7 +169,7 @@ public class EventoController {
     // ============================================================
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('EVENTO_ELIMINAR')")
     public ResponseEntity<Map<String, String>> deshabilitarEvento(
             @PathVariable Long id
     ) {
@@ -192,7 +192,7 @@ public class EventoController {
     // ============================================================
 
     @PutMapping("/activar/{id}")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('EVENTO_ELIMINAR')")
     public ResponseEntity<EventoResponseDTO> activarEvento(
             @PathVariable Long id
     ) {

@@ -6,6 +6,7 @@ import com.miAula.miAula.dtos.comision.ComisionUpdateDTO;
 import com.miAula.miAula.dtos.cronograma.CronogramaComisionDTO;
 import com.miAula.miAula.dtos.usuario.UsuarioResponseDTO;
 import com.miAula.miAula.entities.Comision;
+import com.miAula.miAula.entities.Usuario;
 import com.miAula.miAula.service.ComisionService;
 import com.miAula.miAula.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -36,20 +37,31 @@ public class ComisionController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMINISTRADOR') or hasRole('PROFESOR')")
+    @PreAuthorize("hasAuthority('COMISION_BDD')")
     @Operation(
-            summary = "Obtener comisiones visibles para el usuario autenticado.",
-            description = "Los administradores obtienen todas las comisiones y los profesores solo las asignadas a ellos.")
-    public ResponseEntity<List<ComisionResponseDTO>> obtenerComisiones(Authentication authentication) {
-        boolean esProfesor = authentication.getAuthorities().stream()
-                .anyMatch(authority -> "ROLE_PROFESOR".equals(authority.getAuthority()));
-
-        if (esProfesor) {
-            UsuarioResponseDTO profesor = usuarioService.obtenerPorEmailDto(authentication.getName());
-            return ResponseEntity.ok(comisionService.obtenerComisionesPorProfesor(profesor.getId()));
-        }
-
+            summary = "Obtener todas las comisiones.",
+            description = "Permite a administradores obtener todas las comisiones, activas e inactivas.")
+    public ResponseEntity<List<ComisionResponseDTO>> obtenerComisiones() {
         return ResponseEntity.ok(comisionService.obtenerTodasComisionesDTO());
+    }
+
+    @GetMapping("/activas")
+    @PreAuthorize("hasAuthority('RESERVA_CREAR')")
+    @Operation(
+            summary = "Obtener todas las comisiones activas.",
+            description = "Permite a administradores obtener las comisiones activas de todos los profesores.")
+    public ResponseEntity<List<ComisionResponseDTO>> obtenerComisionesActivas() {
+        return ResponseEntity.ok(comisionService.obtenerComisionesActivasDTO());
+    }
+
+    @GetMapping("/mis-comisiones")
+    @PreAuthorize("hasAnyAuthority('SOLICITUD_CREAR', 'COMISION_ME')")
+    @Operation(
+            summary = "Obtener las comisiones activas del profesor autenticado.",
+            description = "Permite al profesor logueado obtener las comisiones activas asignadas a él.")
+    public ResponseEntity<List<ComisionResponseDTO>> obtenerMisComisiones(Authentication authentication) {
+        UsuarioResponseDTO profesor = usuarioService.obtenerPorEmailDto(authentication.getName());
+        return ResponseEntity.ok(comisionService.obtenerComisionesPorProfesor(profesor.getId()));
     }
 
     @GetMapping("/{id}")
@@ -64,7 +76,7 @@ public class ComisionController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('COMISION_CREAR')")
     @Operation(
             summary = "Crear nueva comisión.",
             description = "Permite a administradores crear una nueva comisión.")
@@ -77,7 +89,7 @@ public class ComisionController {
     }
 
     @PutMapping
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('COMISION_EDITAR')")
     @Operation(
             summary = "Actualizar comision.",
             description = "Permite a administradores actualizar una comisión.")
@@ -90,7 +102,7 @@ public class ComisionController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('COMISION_ELIMINAR')")
     @Operation(
             summary = "Eliminar comision.",
             description = "Permite a administradores eliminar una comisión a través de su id.")
@@ -102,7 +114,7 @@ public class ComisionController {
     }
 
     @PutMapping("/activar/{id}")
-    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PreAuthorize("hasAuthority('COMISION_ELIMINAR')")
     @Operation(
             summary = "Reactivar comisión.",
             description = "Permite reactivar una comisión deshabilitada.")
@@ -130,21 +142,4 @@ public class ComisionController {
         return ResponseEntity.ok(comisiones);
     }
 
-//    @GetMapping("/mis-comisiones")
-//    @PreAuthorize("hasRole('PROFESOR')")
-//    @Operation(
-//            summary = "Obtener comisiones asociadas al profesor autenticado.",
-//            description = "Permite al profesor logueado obtener un listado de las comisiones a su cargo.")
-//    public ResponseEntity<List<ComisionResponseDTO>> obtenerMisComisiones(Authentication authentication) {
-//        String username = authentication.getName();
-//        UsuarioResponseDTO profesor = usuarioService.obtenerPorUsername(username);
-//
-//        List<ComisionResponseDTO> comisiones = comisionService.obtenerComisionesPorProfesor(profesor.getId());
-//
-//        if (comisiones.isEmpty()) {
-//            return ResponseEntity.noContent().build();
-//        }
-//
-//        return ResponseEntity.ok(comisiones);
-//    }
 }
