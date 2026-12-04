@@ -1,0 +1,462 @@
+
+:host {
+  display: inline-flex;
+  min-width: 0;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-md);
+}
+
+.notificaciones {
+  position: relative;
+  display: flex;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* BOTÓN PRINCIPAL */
+
+.notificacion-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  background: var(--color-secondary);
+  color: var(--color-text-inverse);
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  font-size: var(--font-size-md);
+  transition:
+    background var(--transition-speed),
+    box-shadow var(--transition-speed);
+}
+
+.notificacion-btn:hover {
+  background: var(--color-secondary-dark);
+  box-shadow: var(--shadow-light);
+}
+
+.notificacion-btn img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.texto-boton {
+  display: none;
+}
+
+/* CONTADOR */
+
+.contador {
+  position: absolute;
+  top: -6px;
+  right: -5px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #c62828;
+  color: white;
+  border-radius: 20px;
+  border: 1px solid var(--color-primary);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+/* PANEL DESPLEGABLE */
+
+.panel-notificaciones {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 400px;
+  max-width: calc(100vw - 32px);
+  background: #fff;
+  color: var(--color-text-primary);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-heavy);
+  overflow: hidden;
+  z-index: 100;
+  font-family: var(--font-sans);
+  animation: aparecer 180ms ease-out;
+}
+
+/* ENCABEZADO */
+
+.panel-encabezado {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.encabezado-superior,
+.encabezado-inferior {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.encabezado-superior {
+  margin-bottom: 10px;
+}
+
+.panel-encabezado h3 {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+}
+
+.pendientes {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+/* ICONOS SVG */
+
+.cerrar-btn svg,
+.marcar-todas-btn svg,
+.marcar-leida-btn svg,
+.estado-leida svg,
+.icono-notificacion svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* BOTÓN CERRAR */
+
+.cerrar-btn {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--color-text-secondary);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.cerrar-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.cerrar-btn:hover {
+  background: var(--color-bg-muted);
+  color: var(--color-primary);
+}
+
+/* BOTONES MARCAR COMO LEÍDA */
+
+.marcar-todas-btn,
+.marcar-leida-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 9px;
+  background: transparent;
+  color: var(--color-primary);
+  border: none;
+  border-radius: 8px;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-speed);
+}
+
+.marcar-todas-btn {
+  background: var(--color-accent);
+}
+
+.marcar-todas-btn:hover:not(:disabled),
+.marcar-leida-btn:hover:not(:disabled) {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.marcar-todas-btn svg,
+.marcar-leida-btn svg,
+.estado-leida svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-secondary-dark);
+  outline-offset: 2px;
+}
+
+/* LISTADO */
+
+.lista-notificaciones {
+  max-height: min(460px, 60vh);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-secondary-light) transparent;
+}
+
+.notificacion-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--color-bg-muted);
+  background: #fff;
+  transition: background var(--transition-speed);
+}
+
+.notificacion-item:last-child {
+  border-bottom: none;
+}
+
+/* NOTIFICACIONES PENDIENTES */
+
+.notificacion-item.no-leida {
+  background: color-mix(
+    in srgb,
+    var(--color-accent) 28%,
+    white
+  );
+  box-shadow: inset 3px 0 var(--color-secondary);
+}
+
+/* ICONO DE CADA NOTIFICACIÓN */
+
+.icono-notificacion {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-muted);
+  color: var(--color-secondary-dark);
+  border-radius: 50%;
+}
+
+.no-leida .icono-notificacion {
+  background: var(--color-accent);
+  color: var(--color-primary);
+}
+
+.icono-notificacion svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* CONTENIDO */
+
+.notificacion-contenido {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notificacion-titulo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.notificacion-contenido h4 {
+  margin: 0 0 6px;
+  color: var(--color-primary);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.notificacion-contenido p {
+  margin: 0 0 8px;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+.notificacion-contenido time {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+/* INDICADOR PENDIENTE */
+
+.indicador-no-leida {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--color-secondary);
+}
+
+/* ACCIONES INDIVIDUALES */
+
+.notificacion-acciones {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.estado-leida {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* ESTADOS DEL PANEL */
+
+.estado-panel {
+  padding: 30px 20px;
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-md);
+}
+
+.estado-vacio img {
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  object-fit: contain;
+  background: var(--color-secondary);
+  border-radius: var(--border-radius);
+  margin-bottom: 12px;
+}
+
+.estado-vacio h4 {
+  color: var(--color-primary);
+  margin-bottom: 8px;
+  font-size: var(--font-size-lg);
+}
+
+.estado-vacio p {
+  font-size: var(--font-size-sm);
+}
+
+.mensaje-error,
+.error-operacion {
+  color: #c62828;
+}
+
+.error-operacion {
+  padding: 10px 16px;
+  background: #fff1f1;
+  font-size: var(--font-size-sm);
+}
+
+.reintentar-btn {
+  margin-top: 14px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--border-radius);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-md);
+  cursor: pointer;
+}
+
+/* INDICADOR DE CARGA */
+
+.spinner {
+  width: 26px;
+  height: 26px;
+  margin: 0 auto 12px;
+  border: 3px solid var(--color-accent);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+
+/* PIE DEL PANEL */
+
+.panel-pie {
+  padding: 12px;
+  background: #fff;
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+  color: var(--color-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+/* ANIMACIONES */
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* DISPOSITIVOS MÓVILES */
+
+@media (max-width: 767px) {
+
+  .notificaciones {
+    position: static;
+  }
+
+  .panel-notificaciones {
+    top: calc(100% + 8px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+  }
+
+  .notificacion-item {
+    padding: 12px;
+  }
+
+}
+
+/* TABLET Y ESCRITORIO */
+
+@media (min-width: 768px) {
+
+  .notificacion-btn {
+    padding: 8px 14px;
+  }
+
+  .notificacion-btn img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .texto-boton {
+    display: inline;
+  }
+
+}

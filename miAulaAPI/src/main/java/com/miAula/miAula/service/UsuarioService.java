@@ -99,6 +99,10 @@ public class UsuarioService implements UserDetailsService {
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con username: " + email));
     }
 
+    public List<Usuario> obtenerAdministradoresActivos() {
+        return usuarioRepository.findAdministradoresActivos();
+    }
+
     public Usuario obtenerPorId(Long id) {
         return usuarioRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));

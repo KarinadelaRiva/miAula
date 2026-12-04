@@ -65,4 +65,8 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     boolean existsByEspacio_IdAndActivoTrueAndDiaDeFinGreaterThanEqual(
             Long espacioId, LocalDate fecha);
+    List<Reserva> findByActivoTrueAndDiaDeFinBetweenOrderByDiaDeFinAsc(
+            LocalDate fechaDesde,
+            LocalDate fechaHasta
+    );
 }

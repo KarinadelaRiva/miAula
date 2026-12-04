@@ -3,12 +3,18 @@ package com.miAula.miAula.controller;
 import com.miAula.miAula.dtos.solicitud.SolicitudCreateDTO;
 import com.miAula.miAula.dtos.solicitud.SolicitudResponseDTO;
 import com.miAula.miAula.dtos.usuario.UsuarioResponseDTO;
+import com.miAula.miAula.entities.Solicitud;
+import com.miAula.miAula.entities.Usuario;
 import com.miAula.miAula.entities.enums.EstadoSolicitud;
+import com.miAula.miAula.entities.enums.TipoNotificacion;
+import com.miAula.miAula.entities.enums.TipoReferenciaNotificacion;
+import com.miAula.miAula.events.NotificacionEvent;
 import com.miAula.miAula.service.SolicitudService;
 import com.miAula.miAula.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -68,7 +74,7 @@ public class SolicitudController {
         SolicitudResponseDTO solicitud = esAdministrador
                 ? solicitudService.obtenerPorIdDTO(id)
                 : solicitudService.obtenerPorIdDTO(
-                        id, usuarioService.obtenerPorEmailDto(authentication.getName()).getId());
+                id, usuarioService.obtenerPorEmailDto(authentication.getName()).getId());
         return ResponseEntity.ok(solicitud);
     }
 
@@ -80,11 +86,11 @@ public class SolicitudController {
     public ResponseEntity<SolicitudResponseDTO> cancelarSolicitud(
             @Parameter(description = "ID de la solicitud a cancelar", example = "1")
             @PathVariable Long id,
-            Authentication authentication ) {
+            Authentication authentication) {
 
         String username = authentication.getName();
         UsuarioResponseDTO usuario = usuarioService.obtenerPorEmailDto(username);
-        SolicitudResponseDTO cancelada = solicitudService.cancelarSolicitud(id , usuario.getId());
+        SolicitudResponseDTO cancelada = solicitudService.cancelarSolicitud(id, usuario.getId());
 
         return ResponseEntity.ok(cancelada);
     }
@@ -136,9 +142,15 @@ public class SolicitudController {
     public ResponseEntity<SolicitudResponseDTO> aprobarSolicitud(
             @Parameter(description = "ID de la solicitud a aprobar", example = "1")
             @PathVariable Long id,
-            @RequestBody(required = false) Map<String, String> cuerpo) {
+            @RequestBody(required = false) Map<String, String> cuerpo, Authentication authentication) {
+
+
+        Long administradorId = usuarioService
+                .obtenerPorEmailDto(authentication.getName())
+                .getId();
+
         return ResponseEntity.ok(solicitudService.solicitudToSolicitudResponseDTO(
-                solicitudService.aprobar(id, cuerpo == null ? null : cuerpo.get("comentario"))));
+                solicitudService.aprobar(id, cuerpo == null ? null : cuerpo.get("comentario"), administradorId)));
     }
 
     @Operation(
@@ -150,9 +162,14 @@ public class SolicitudController {
             @Parameter(description = "ID de la solicitud a rechazar", example = "1")
             @PathVariable Long id,
             @Parameter(description = "Comentario del rechazo", example = "No se cumplen los requisitos")
-            @RequestBody(required = false) Map<String, String> cuerpo) {
+            @RequestBody(required = false) Map<String, String> cuerpo, Authentication authentication) {
+
+        Long administradorId = usuarioService
+                .obtenerPorEmailDto(authentication.getName())
+                .getId();
+
         return ResponseEntity.ok(solicitudService.solicitudToSolicitudResponseDTO(
-                solicitudService.rechazar(id, cuerpo == null ? null : cuerpo.get("comentario"))));
+                solicitudService.rechazar(id, cuerpo == null ? null : cuerpo.get("comentario"), administradorId)));
     }
 
     @PatchMapping("/{id}/comentario")
@@ -256,4 +273,6 @@ public class SolicitudController {
         if (historial.isEmpty()) return ResponseEntity.noContent().build();
         return ResponseEntity.ok(historial);
     }
+
+
 }

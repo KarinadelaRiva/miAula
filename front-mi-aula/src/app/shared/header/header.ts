@@ -3,10 +3,11 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/service/auth-service';
 import { Subscription } from 'rxjs';
 import { UsuarioService } from '../../services/usuario-service/usuario-service';
+import { Notificaciones } from '../notificaciones/notificaciones';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink],
+  imports: [RouterLink, Notificaciones],
   templateUrl: './header.html',
   styleUrl: './header.css'
 })

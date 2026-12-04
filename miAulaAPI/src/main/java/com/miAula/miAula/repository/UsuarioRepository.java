@@ -1,5 +1,6 @@
 package com.miAula.miAula.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.List;
 
@@ -33,4 +34,15 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long>{
     List<Usuario> findActiveUsersByRoleName(@Param("nombreRol") String nombreRol);
 
     boolean existsByEmail(String email);
+
+    @EntityGraph(attributePaths = {"usuarioRoles", "usuarioRoles.rol"})
+    @Query("""
+            SELECT DISTINCT u
+            FROM Usuario u
+            JOIN u.usuarioRoles ur
+            JOIN ur.rol r
+            WHERE LOWER(r.nombre) = 'administrador'
+              AND u.activo = true
+            """)
+    List<Usuario> findAdministradoresActivos();
 }

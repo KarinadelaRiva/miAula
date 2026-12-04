@@ -26,6 +26,11 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
+import com.miAula.miAula.entities.enums.TipoNotificacion;
+import com.miAula.miAula.entities.enums.TipoReferenciaNotificacion;
+import com.miAula.miAula.events.NotificacionEvent;
+import org.springframework.context.ApplicationEventPublisher;
+
 @Service
 @Transactional(readOnly = true)
 public class SolicitudService {
@@ -36,6 +41,8 @@ public class SolicitudService {
     private final EspacioService espacioService;
     private final ComisionService comisionService;
     private final RecursoService recursoService;
+    private final ApplicationEventPublisher eventPublisher;
+
 
     public SolicitudService(
             SolicitudRepository solicitudRepository,
@@ -43,13 +50,15 @@ public class SolicitudService {
             UsuarioService usuarioService,
             EspacioService espacioService,
             ComisionService comisionService,
-            RecursoService recursoService) {
+            RecursoService recursoService,
+            ApplicationEventPublisher eventPublisher) {
         this.solicitudRepository = solicitudRepository;
         this.reservaService = reservaService;
         this.usuarioService = usuarioService;
         this.espacioService = espacioService;
         this.comisionService = comisionService;
         this.recursoService = recursoService;
+        this.eventPublisher = eventPublisher;
     }
 
     public Solicitud solicitudDTOtoSolicitud(SolicitudCreateDTO dto) {
@@ -149,7 +158,11 @@ public class SolicitudService {
         Solicitud solicitud = solicitudDTOtoSolicitud(dto);
         validarSolicitanteDeComision(solicitud.getSolicitante(), solicitud.getComision());
         recursoService.agregarRecursosASolicitud(solicitud, dto.getRecursos());
-        return solicitudRepository.save(solicitud);
+        Solicitud guardada = solicitudRepository.save(solicitud);
+
+        notificarAdministradoresNuevaSolicitud(guardada, false);
+
+        return guardada;
     }
 
     @Transactional
@@ -175,7 +188,11 @@ public class SolicitudService {
         }
         validarSolicitanteDeComision(solicitud.getSolicitante(), solicitud.getComision());
         recursoService.agregarRecursosASolicitud(solicitud, dto.getRecursos());
-        return solicitudRepository.save(solicitud);
+        Solicitud guardada = solicitudRepository.save(solicitud);
+
+        notificarAdministradoresNuevaSolicitud(guardada, true);
+
+        return guardada;
     }
 
     @Transactional
@@ -195,20 +212,10 @@ public class SolicitudService {
 
     @Transactional
     public Solicitud aprobar(Long id) {
-        Solicitud solicitud = obtenerPorId(id);
-        validarPuedeAprobar(solicitud);
-
-        if (solicitud.getReservaOriginal() == null) {
-            reservaService.generarDesdeSolicitud(solicitud);
-        } else {
-            reservaService.modificarDesdeSolicitud(solicitud);
-        }
-
-        solicitud.setEstado(EstadoSolicitud.ACEPTADA);
-        solicitud.setComentarioAdmin(null);
-        return solicitudRepository.save(solicitud);
+        return aprobar(id, null);
     }
 
+    
     private void validarPuedeAprobar(Solicitud solicitud) {
         if (solicitud.getEstado() != EstadoSolicitud.PENDIENTE) {
             throw new EntityValidationException("Solo se pueden aprobar solicitudes pendientes.");
@@ -249,20 +256,76 @@ public class SolicitudService {
 
     @Transactional
     public Solicitud aprobar(Long id, String comentario) {
-        Solicitud solicitud = aprobar(id);
-        solicitud.setComentarioAdmin(comentario);
-        return solicitudRepository.save(solicitud);
+        Solicitud solicitud = obtenerPorId(id);
+        validarPuedeAprobar(solicitud);
+
+        if (solicitud.getReservaOriginal() == null) {
+            reservaService.generarDesdeSolicitud(solicitud);
+        } else {
+            reservaService.modificarDesdeSolicitud(solicitud);
+        }
+
+        solicitud.setEstado(EstadoSolicitud.ACEPTADA);
+        solicitud.setComentarioAdmin(null);
+
+        Solicitud guardada = solicitudRepository.save(solicitud);
+
+        notificarSolicitanteCambioEstado(guardada);
+        
+        return guardada;
     }
 
     @Transactional
     public Solicitud rechazar(Long id, String comentario) {
+
         Solicitud solicitud = obtenerPorId(id);
+
         if (solicitud.getEstado() != EstadoSolicitud.PENDIENTE) {
-            throw new EntityValidationException("Solo se pueden rechazar solicitudes pendientes.");
+            throw new EntityValidationException(
+                    "Solo se pueden rechazar solicitudes pendientes."
+            );
         }
+
         solicitud.setEstado(EstadoSolicitud.RECHAZADA);
         solicitud.setComentarioAdmin(comentario);
-        return solicitudRepository.save(solicitud);
+
+        Solicitud guardada = solicitudRepository.save(solicitud);
+
+        notificarSolicitanteCambioEstado(guardada);
+
+        return guardada;
+    }
+
+    @Transactional
+    public Solicitud aprobar(
+            Long id,
+            String comentario,
+            Long administradorId
+    ) {
+        Solicitud solicitud = aprobar(id, comentario);
+
+        notificarAdministradoresSolicitudGestionada(
+                solicitud,
+                administradorId
+        );
+
+        return solicitud;
+    }
+
+    @Transactional
+    public Solicitud rechazar(
+            Long id,
+            String comentario,
+            Long administradorId
+    ) {
+        Solicitud solicitud = rechazar(id, comentario);
+
+        notificarAdministradoresSolicitudGestionada(
+                solicitud,
+                administradorId
+        );
+
+        return solicitud;
     }
 
     @Transactional
@@ -388,4 +451,171 @@ public class SolicitudService {
             case SUNDAY -> DiaSemana.DOMINGO;
         };
     }
+
+    private void notificarSolicitanteCambioEstado(Solicitud solicitud) {
+
+        Usuario solicitante = solicitud.getSolicitante();
+
+        boolean aceptada =
+                solicitud.getEstado() == EstadoSolicitud.ACEPTADA;
+
+        boolean esModificacion =
+                solicitud.getReservaOriginal() != null;
+
+        String titulo;
+        String mensaje;
+
+        if (aceptada) {
+
+            titulo = esModificacion
+                    ? "Solicitud de modificación aprobada"
+                    : "Solicitud de reserva aprobada";
+
+            mensaje = esModificacion
+                    ? "Tu solicitud de modificación de reserva fue aprobada."
+                    : "Tu solicitud de reserva fue aprobada.";
+
+        } else {
+
+            titulo = esModificacion
+                    ? "Solicitud de modificación rechazada"
+                    : "Solicitud de reserva rechazada";
+
+            mensaje = esModificacion
+                    ? "Tu solicitud de modificación de reserva fue rechazada."
+                    : "Tu solicitud de reserva fue rechazada.";
+        }
+
+        if (solicitud.getComentarioAdmin() != null
+                && !solicitud.getComentarioAdmin().isBlank()) {
+
+            mensaje += " Comentario del administrador: "
+                    + solicitud.getComentarioAdmin();
+        }
+
+        String claveUnica =
+                "SOLICITUD_ESTADO_CAMBIADO:"
+                        + solicitud.getId()
+                        + ":"
+                        + solicitud.getEstado();
+
+        eventPublisher.publishEvent(
+                new NotificacionEvent(
+                        solicitante.getId(),
+                        TipoNotificacion.SOLICITUD_ESTADO_CAMBIADO,
+                        titulo,
+                        mensaje,
+                        TipoReferenciaNotificacion.SOLICITUD,
+                        solicitud.getId(),
+                        null,
+                        claveUnica
+                )
+        );
+    }
+
+    private void notificarAdministradoresNuevaSolicitud(
+            Solicitud solicitud,
+            boolean esModificacion
+    ) {
+
+        List<Usuario> administradores =
+                usuarioService.obtenerAdministradoresActivos();
+
+        Usuario solicitante = solicitud.getSolicitante();
+
+        String nombreSolicitante =
+                solicitante.getNombre()
+                        + " "
+                        + solicitante.getApellido();
+
+        String titulo = esModificacion
+                ? "Nueva solicitud de modificación"
+                : "Nueva solicitud de reserva";
+
+        String mensaje = esModificacion
+                ? nombreSolicitante
+                + " realizó una solicitud para modificar una reserva."
+                : nombreSolicitante
+                + " realizó una nueva solicitud de reserva.";
+
+        for (Usuario administrador : administradores) {
+
+            String claveUnica =
+                    "SOLICITUD_CREADA:"
+                            + solicitud.getId()
+                            + ":"
+                            + administrador.getId();
+
+            eventPublisher.publishEvent(
+                    new NotificacionEvent(
+                            administrador.getId(),
+                            TipoNotificacion.SOLICITUD_CREADA,
+                            titulo,
+                            mensaje,
+                            TipoReferenciaNotificacion.SOLICITUD,
+                            solicitud.getId(),
+                            null,
+                            claveUnica
+                    )
+            );
+        }
+    }
+
+    private void notificarAdministradoresSolicitudGestionada(
+            Solicitud solicitud,
+            Long administradorId
+    ) {
+        Usuario administrador =
+                usuarioService.obtenerPorId(administradorId);
+
+        List<Usuario> administradores =
+                usuarioService.obtenerAdministradoresActivos();
+
+        String nombreAdministrador =
+                administrador.getNombre()
+                        + " "
+                        + administrador.getApellido();
+
+        String accion =
+                solicitud.getEstado() == EstadoSolicitud.ACEPTADA
+                        ? "aprobada"
+                        : "rechazada";
+
+        String titulo = "Solicitud gestionada";
+
+        String mensaje =
+                "La solicitud #"
+                        + solicitud.getId()
+                        + " fue "
+                        + accion
+                        + " por "
+                        + nombreAdministrador
+                        + ".";
+
+        for (Usuario destinatario : administradores) {
+
+            String claveUnica =
+                    "SOLICITUD_GESTIONADA:"
+                            + solicitud.getId()
+                            + ":"
+                            + solicitud.getEstado()
+                            + ":"
+                            + destinatario.getId();
+
+            eventPublisher.publishEvent(
+                    new NotificacionEvent(
+                            destinatario.getId(),
+                            TipoNotificacion.SOLICITUD_GESTIONADA,
+                            titulo,
+                            mensaje,
+                            TipoReferenciaNotificacion.SOLICITUD,
+                            solicitud.getId(),
+                            null,
+                            claveUnica
+                    )
+            );
+        }
+    }
+
+
 }
