@@ -15,7 +15,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/roles")
-//@PreAuthorize("hasAuthority('ROL_BDD')")
 public class RolController {
 
     private final RolService rolService;
@@ -25,24 +24,26 @@ public class RolController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAuthority('ROL_BDD')")
     public List<RolResponseDTO> obtenerTodos() {
         return rolService.obtenerTodos();
     }
 
     @GetMapping("/permisos")
+    @PreAuthorize("hasAnyAuthority('ROL_BDD', 'ROL_CREAR')")
     public List<Permiso> obtenerPermisosDisponibles() {
         return rolService.obtenerPermisosDisponibles();
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    //@PreAuthorize("hasAuthority('ROL_BDD') and hasAuthority('ROL_CREAR')")
+    @PreAuthorize("hasAuthority('ROL_CREAR')")
     public RolResponseDTO crear(@Valid @RequestBody RolRequestDTO dto) {
         return rolService.crear(dto);
     }
 
     @PutMapping("/{id}")
-    //@PreAuthorize("hasAuthority('ROL_BDD') and hasAuthority('ROL_EDITAR')")
+    @PreAuthorize("hasAuthority('ROL_EDITAR')")
     public RolResponseDTO actualizar(
             @PathVariable Long id,
             @Valid @RequestBody RolRequestDTO dto) {
@@ -50,7 +51,7 @@ public class RolController {
     }
 
     @DeleteMapping("/{id}")
-    //@PreAuthorize("hasAuthority('ROL_BDD') and hasAuthority('ROL_ELIMINAR')")
+    @PreAuthorize("hasAuthority('ROL_ELIMINAR')")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         rolService.eliminar(id);
         return ResponseEntity.noContent().build();

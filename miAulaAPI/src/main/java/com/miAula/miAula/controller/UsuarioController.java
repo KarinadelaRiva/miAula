@@ -63,6 +63,16 @@ public class UsuarioController {
         return new ResponseEntity<>(usuarioService.obtenerPorEmailDto(username), HttpStatus.OK);
     }
 
+    @GetMapping("/me/permisos")
+    public ResponseEntity<List<String>> obtenerPermisosUsuario(Authentication authentication) {
+        List<String> permisos = authentication.getAuthorities().stream()
+                .map(authority -> authority.getAuthority())
+                .filter(authority -> !authority.startsWith("ROLE_"))
+                .distinct()
+                .toList();
+        return ResponseEntity.ok(permisos);
+    }
+
     @PostMapping("/me/validar-password")
     public ResponseEntity<Boolean> validarPassword(
             Authentication authentication,

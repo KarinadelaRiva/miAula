@@ -106,7 +106,7 @@ public class ReservaController {
     }
 
     @GetMapping("/mias/modificables")
-    @PreAuthorize("hasAnyAuthority('RESERVA_CREAR', 'RESERVA_EDITAR')")
+    @PreAuthorize("hasAnyAuthority('RESERVA_CREAR', 'RESERVA_EDITAR', 'SOLICITUD_CREAR')")
     @Operation(summary = "Obtener reservas actuales y futuras del profesor para solicitar una modificación.")
     public ResponseEntity<List<ReservaModificableDTO>> obtenerMisReservasModificables(
             Authentication authentication) {
