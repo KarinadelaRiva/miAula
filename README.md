@@ -184,6 +184,17 @@ La API quedará disponible en:
 http://localhost:8080
 ```
 
+La documentación interactiva de Swagger estará disponible en:
+
+```text
+http://localhost:8080/swagger-ui.html
+```
+
+La especificación OpenAPI se puede consultar en `/v3/api-docs` (JSON) o `/v3/api-docs.yaml` (YAML).
+Para probar operaciones protegidas, iniciá sesión con `POST /auth/login`, copiá el JWT de la respuesta
+y usá **Authorize** en Swagger UI. Ingresá el token sin el prefijo `Bearer`; Swagger lo agrega al enviar
+las solicitudes.
+
 ### Iniciar el frontend
 
 En otra terminal, desde la raíz del repositorio:

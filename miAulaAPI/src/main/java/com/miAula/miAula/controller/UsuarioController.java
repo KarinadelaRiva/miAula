@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 import com.miAula.miAula.dtos.usuario.ActualizarPasswordRequest;
 import com.miAula.miAula.dtos.usuario.UsuarioCreateDTO;
@@ -30,6 +31,7 @@ import jakarta.validation.Valid;
 
 @RestController 
 @RequestMapping("/usuarios")
+@Tag(name = "Usuarios", description = "Operaciones relacionadas con los usuarios.")
 public class UsuarioController {
     
     private final UsuarioService usuarioService;

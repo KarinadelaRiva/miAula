@@ -31,6 +31,10 @@ public class SecurityConfig {
 
     private final String[] rutasSinRestriccion = {
         "/swagger-ui.html",
+        "/swagger-ui/**",
+        "/v3/api-docs",
+        "/v3/api-docs/**",
+        "/v3/api-docs.yaml",
         "/auth/login",
         "/reservas/cronograma-por-dia",
         "/reservas/cronograma",

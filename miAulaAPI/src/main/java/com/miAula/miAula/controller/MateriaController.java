@@ -10,12 +10,14 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/materias")
 @CrossOrigin(origins = "http://localhost:4200")
+@Tag(name = "Materias", description = "Operaciones relacionadas con las materias.")
 public class MateriaController {
 
     private final MateriaService materiaService;
