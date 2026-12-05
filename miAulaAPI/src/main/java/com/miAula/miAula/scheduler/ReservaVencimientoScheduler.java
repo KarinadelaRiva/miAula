@@ -38,7 +38,7 @@ public class ReservaVencimientoScheduler {
     }
 
     @Scheduled(
-            cron = "0 0 8 * * *",
+            cron = "0/8 * * * * *", // se deja cada 8 seg para probar el sistema sino cron = "0 0 8 * * *",
             zone = "America/Argentina/Buenos_Aires"
     )
     @Transactional

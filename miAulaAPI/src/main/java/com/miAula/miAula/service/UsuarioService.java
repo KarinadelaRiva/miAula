@@ -22,20 +22,26 @@ import com.miAula.miAula.exceptions.ResourceConflictException;
 import com.miAula.miAula.exceptions.ResourceNotFoundException;
 import com.miAula.miAula.repository.UsuarioRepository;
 
+import org.springframework.context.ApplicationEventPublisher;
+import com.miAula.miAula.events.UsuarioCreadoEvent;
+
 @Service
 public class UsuarioService implements UserDetailsService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
     private final EntityManager entityManager;
+    private final ApplicationEventPublisher eventPublisher;
 
     public UsuarioService(
             UsuarioRepository usuarioRepository,
             PasswordEncoder passwordEncoder,
-            EntityManager entityManager) {
+            EntityManager entityManager,
+            ApplicationEventPublisher eventPublisher) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.entityManager = entityManager;
+        this.eventPublisher = eventPublisher;
     }
 
     private UsuarioResponseDTO usuarioToUsuarioResponseDTO(Usuario usuario) {
@@ -230,6 +236,17 @@ public class UsuarioService implements UserDetailsService {
         entityManager.persist(usuarioRol);
         guardado.getUsuarioRoles().add(usuarioRol);
         rol.getUsuarioRoles().add(usuarioRol);
+
+        // OBSERVER: publicar el evento de creación del usuario
+        eventPublisher.publishEvent(
+                new UsuarioCreadoEvent(
+                        guardado.getId(),
+                        guardado.getNombre(),
+                        guardado.getApellido(),
+                        guardado.getEmail(),
+                        dto.getPassword()
+                )
+        );
 
         return usuarioToUsuarioResponseDTO(guardado);
     }
