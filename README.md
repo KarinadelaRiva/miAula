@@ -9,6 +9,7 @@ El proyecto está dividido en dos aplicaciones:
 - **Base de datos:** MySQL
 - **Autenticación:** Spring Security con JWT
 - **Documentación de API:** SpringDoc OpenAPI / Swagger
+- **Correo:** Spring Mail con SMTP
 
 ## Funcionalidades
 
@@ -81,6 +82,7 @@ miAula/
         ├── dtos/
         ├── entities/
         ├── exceptions/
+        ├── listeners/
         ├── repository/
         ├── security/
         ├── service/
@@ -92,8 +94,8 @@ miAula/
 Instalar:
 
 - Java 21
-- Maven 3.9 o superior
-- Node.js compatible con Angular 20
+- Maven no es necesario si se usa el wrapper incluido
+- Node.js 20.19 o superior dentro de una de las líneas compatibles: 20.19+, 22.12+ o 24+
 - npm
 - MySQL 8 o compatible
 
@@ -133,6 +135,11 @@ spring.jpa.hibernate.ddl-auto=update
 spring.jpa.show-sql=true
 
 jwt.secret=${MIAULA_JWT_SECRET}
+
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=${MIAULA_MAIL_USERNAME:}
+spring.mail.password=${MIAULA_MAIL_PASSWORD:}
 ```
 
 En PowerShell podés configurar las credenciales antes de iniciar el backend:
@@ -142,6 +149,8 @@ $env:MIAULA_DB_USERNAME="<usuario_de_MySQL>"
 $env:MIAULA_DB_PASSWORD="<contraseña_de_MySQL>"
 $env:MIAULA_ADMIN_EMAIL="admin@ejemplo.com"
 $env:MIAULA_ADMIN_PASSWORD="una_contraseña_segura"
+$env:MIAULA_MAIL_USERNAME="<usuario_smtp_opcional>"
+$env:MIAULA_MAIL_PASSWORD="<contraseña_o_clave_smtp_opcional>"
 ```
 
 `MIAULA_JWT_SECRET` no tiene un valor predeterminado y es obligatoria. Podés generar una clave aleatoria de 32 bytes en PowerShell:
@@ -157,6 +166,10 @@ Las variables configuradas de esta manera quedan disponibles únicamente en la t
 Hibernate está configurado con `spring.jpa.hibernate.ddl-auto=update`, por lo que puede crear o actualizar las tablas a partir de las entidades al iniciar la aplicación.
 
 Al iniciar por primera vez, `StartupSeeder` crea los roles predeterminados administrador y profesor. Si todavía no existe un usuario administrador, crea uno usando `MIAULA_ADMIN_EMAIL` y `MIAULA_ADMIN_PASSWORD`. Si falta alguna de estas variables y es necesario crear el administrador, el arranque falla con el mensaje "No se puede crear el administrador, falta definir las variables de entorno". Configurá ambas antes de iniciar la aplicación.
+
+También se crea, si no existe, el usuario profesor de desarrollo `profe@gmail.com` con contraseña `profe`. Estas credenciales son predeterminadas y deben cambiarse antes de desplegar el proyecto.
+
+`MIAULA_MAIL_USERNAME` y `MIAULA_MAIL_PASSWORD` permiten activar el envío de notificaciones por correo mediante Gmail SMTP. Son opcionales: si no se configuran, el sistema puede iniciar normalmente y registrar un error si se intenta enviar un correo.
 
 ### 3. Instalar las dependencias del frontend
 
@@ -221,8 +234,8 @@ POST /auth/login
 Content-Type: application/json
 
 {
-  "email": "admin@gmail.com",
-  "password": "admin"
+  "email": "<MIAULA_ADMIN_EMAIL>",
+  "password": "<MIAULA_ADMIN_PASSWORD>"
 }
 ```
 
@@ -240,6 +253,8 @@ El interceptor del frontend agrega automáticamente el token a las solicitudes d
 | --- | --- |
 | Autenticación | `/auth` |
 | Usuarios | `/usuarios` |
+| Roles | `/roles` |
+| Permisos | `/usuarios/me/permisos` |
 | Carreras | `/carreras` |
 | Materias | `/materias` |
 | Comisiones | `/comisiones` |
@@ -248,6 +263,7 @@ El interceptor del frontend agrega automáticamente el token a las solicitudes d
 | Reservas | `/reservas` |
 | Solicitudes | `/solicitudes` |
 | Eventos | `/eventos` |
+| Notificaciones | `/notificaciones` |
 
 ## Pruebas
 
@@ -280,7 +296,8 @@ Antes de desplegar el proyecto:
 
 - Definir el usuario y la contraseña de MySQL mediante variables de entorno, sin escribirlos directamente en el código.
 - Configurar una clave JWT propia y segura mediante `MIAULA_JWT_SECRET`. Nunca utilizar una clave compartida ni confirmar secretos en el repositorio.
-- Cambiar las credenciales predeterminadas del administrador.
+- Cambiar las credenciales del administrador y del usuario profesor predeterminado.
+- Usar credenciales SMTP dedicadas o una contraseña de aplicación; no almacenar secretos en el repositorio.
 - Restringir los orígenes CORS a los dominios reales del frontend.
 - Configurar HTTPS y un entorno de MySQL seguro.
 
