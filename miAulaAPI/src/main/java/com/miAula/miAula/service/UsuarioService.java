@@ -26,6 +26,9 @@ import com.miAula.miAula.repository.UsuarioRepository;
 import com.miAula.miAula.repository.ComisionRepository;
 import com.miAula.miAula.repository.EventoRepository;
 
+import org.springframework.context.ApplicationEventPublisher;
+import com.miAula.miAula.events.UsuarioCreadoEvent;
+
 @Service
 public class UsuarioService implements UserDetailsService {
 
@@ -36,18 +39,25 @@ public class UsuarioService implements UserDetailsService {
     private final EntityManager entityManager;
     private final ComisionRepository comisionRepository;
     private final EventoRepository eventoRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public UsuarioService(
             UsuarioRepository usuarioRepository,
             PasswordEncoder passwordEncoder,
             EntityManager entityManager,
             ComisionRepository comisionRepository,
-            EventoRepository eventoRepository) {
+            EventoRepository eventoRepository,
+            ApplicationEventPublisher eventPublisher) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.entityManager = entityManager;
         this.comisionRepository = comisionRepository;
         this.eventoRepository = eventoRepository;
+        this.eventPublisher = eventPublisher;
+        this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.entityManager = entityManager;
+        this.eventPublisher = eventPublisher;
     }
 
     private UsuarioResponseDTO usuarioToUsuarioResponseDTO(Usuario usuario) {
@@ -275,6 +285,17 @@ public class UsuarioService implements UserDetailsService {
             guardado.getUsuarioRoles().add(usuarioRol);
             rol.getUsuarioRoles().add(usuarioRol);
         }
+
+        // OBSERVER: publicar el evento de creación del usuario
+        eventPublisher.publishEvent(
+                new UsuarioCreadoEvent(
+                        guardado.getId(),
+                        guardado.getNombre(),
+                        guardado.getApellido(),
+                        guardado.getEmail(),
+                        dto.getPassword()
+                )
+        );
 
         return usuarioToUsuarioResponseDTO(guardado);
     }
