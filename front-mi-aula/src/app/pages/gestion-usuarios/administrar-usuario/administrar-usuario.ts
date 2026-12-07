@@ -27,6 +27,7 @@ export class AdministrarUsuario implements OnInit {
   filtroActivo = signal<string | boolean>('');
   usuarioSeleccionado = signal<Usuario | null>(null);
   usuarioEditando = signal<Usuario | null>(null);
+  restableciendoUsuarioId = signal<number | null>(null);
   rolesDisponibles = signal<Rol[]>([]);
   cargandoRoles = signal(true);
   errorRoles = signal('');
@@ -241,6 +242,28 @@ export class AdministrarUsuario implements OnInit {
       },
       error: (error: HttpErrorResponse) =>
         this.mensaje.set(this.obtenerMensajeError(error, 'No se pudo reactivar el usuario.')),
+    });
+  }
+
+  restablecerPassword(usuario: Usuario) {
+    const confirmado = window.confirm(
+      `¿Restablecer la contraseña de ${usuario.nombre} ${usuario.apellido}? Se le enviará una nueva contraseña temporal por email.`
+    );
+    if (!confirmado) return;
+
+    this.mensaje.set('');
+    this.restableciendoUsuarioId.set(usuario.id);
+    this.usuarioService.restablecerPassword(usuario.id).subscribe({
+      next: () => {
+        this.restableciendoUsuarioId.set(null);
+        this.mensaje.set(`Se restableció la contraseña y se envió un email a ${usuario.email}.`);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.restableciendoUsuarioId.set(null);
+        this.mensaje.set(
+          this.obtenerMensajeError(error, 'No se pudo restablecer la contraseña.')
+        );
+      },
     });
   }
 

@@ -104,6 +104,14 @@
               <td><span class="estado" [class.inactivo]="!u.activo">{{ u.activo ? 'Activo' : 'Eliminado' }}</span></td>
               <td class="acciones">
                 <button type="button" class="btn-editar" (click)="editarUsuario(u)">Editar</button>
+                <button
+                  type="button"
+                  class="btn-cancelar"
+                  (click)="restablecerPassword(u)"
+                  [disabled]="restableciendoUsuarioId() === u.id"
+                  [attr.aria-label]="'Restablecer contraseña de ' + u.nombre + ' ' + u.apellido">
+                  {{ restableciendoUsuarioId() === u.id ? 'Enviando...' : 'Restablecer clave' }}
+                </button>
                 @if (u.activo) {
                   <button
                     type="button"

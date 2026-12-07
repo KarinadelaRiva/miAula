@@ -124,6 +124,13 @@ public class UsuarioController {
         return ResponseEntity.ok(usuarioService.actualizarUsuarioAdmin(id, request, administrador.getId()));
     }
 
+    @PatchMapping("/{id}/restablecer-password")
+    @PreAuthorize("hasAuthority('USUARIO_EDITAR')")
+    public ResponseEntity<Void> restablecerPassword(@PathVariable Long id) {
+        usuarioService.restablecerPassword(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @PatchMapping("/{id}/desactivar")
     @PreAuthorize("hasAuthority('USUARIO_ELIMINAR')")
     public ResponseEntity<Void> desactivarUsuario(Authentication authentication, @PathVariable Long id) {

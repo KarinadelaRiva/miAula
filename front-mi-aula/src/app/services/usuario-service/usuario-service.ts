@@ -63,6 +63,10 @@ export class UsuarioService {
     return this.http.patch<void>(`${this.api}/me/password`, { password });
   }
 
+  restablecerPassword(id: number): Observable<void> {
+    return this.http.patch<void>(`${this.api}/${id}/restablecer-password`, null);
+  }
+
   validarPassword(password: string): Observable<boolean> {
     return this.http.post<boolean>(`${this.api}/me/validar-password`, { password });
   }

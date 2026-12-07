@@ -1,5 +1,6 @@
 package com.miAula.miAula.service;
 
+import java.security.SecureRandom;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -25,14 +26,20 @@ import com.miAula.miAula.exceptions.ResourceNotFoundException;
 import com.miAula.miAula.repository.UsuarioRepository;
 import com.miAula.miAula.repository.ComisionRepository;
 import com.miAula.miAula.repository.EventoRepository;
-
-import org.springframework.context.ApplicationEventPublisher;
+import com.miAula.miAula.events.PasswordRestablecidaEvent;
 import com.miAula.miAula.events.UsuarioCreadoEvent;
+import org.springframework.context.ApplicationEventPublisher;
 
 @Service
 public class UsuarioService implements UserDetailsService {
 
     private static final Set<String> CORREOS_PROTEGIDOS = Set.of("admin@gmail.com", "profe@gmail.com");
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final String MAYUSCULAS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+    private static final String MINUSCULAS = "abcdefghijkmnopqrstuvwxyz";
+    private static final String NUMEROS = "23456789";
+    private static final String SIMBOLOS = "!@#$%&*+-_";
+    private static final String CARACTERES_PASSWORD = MAYUSCULAS + MINUSCULAS + NUMEROS + SIMBOLOS;
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
@@ -53,10 +60,6 @@ public class UsuarioService implements UserDetailsService {
         this.entityManager = entityManager;
         this.comisionRepository = comisionRepository;
         this.eventoRepository = eventoRepository;
-        this.eventPublisher = eventPublisher;
-        this.usuarioRepository = usuarioRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.entityManager = entityManager;
         this.eventPublisher = eventPublisher;
     }
 
@@ -335,6 +338,46 @@ public class UsuarioService implements UserDetailsService {
         Usuario usuario = obtenerPorEmail(email);
         usuario.setPassword(passwordEncoder.encode(nuevaPassword));
         usuarioRepository.save(usuario);
+    }
+
+    @Transactional
+    public void restablecerPassword(Long id) {
+        Usuario usuario = obtenerPorId(id);
+        String passwordTemporal = generarPasswordAleatoria();
+        usuario.setPassword(passwordEncoder.encode(passwordTemporal));
+        usuarioRepository.save(usuario);
+        eventPublisher.publishEvent(new PasswordRestablecidaEvent(
+                usuario.getId(),
+                usuario.getNombre(),
+                usuario.getApellido(),
+                usuario.getEmail(),
+                passwordTemporal
+        ));
+    }
+
+    private String generarPasswordAleatoria() {
+        char[] password = new char[24];
+        password[0] = elegirCaracter(MAYUSCULAS);
+        password[1] = elegirCaracter(MINUSCULAS);
+        password[2] = elegirCaracter(NUMEROS);
+        password[3] = elegirCaracter(SIMBOLOS);
+
+        for (int i = 4; i < password.length; i++) {
+            password[i] = elegirCaracter(CARACTERES_PASSWORD);
+        }
+
+        for (int i = password.length - 1; i > 0; i--) {
+            int indice = SECURE_RANDOM.nextInt(i + 1);
+            char temporal = password[i];
+            password[i] = password[indice];
+            password[indice] = temporal;
+        }
+
+        return new String(password);
+    }
+
+    private char elegirCaracter(String caracteres) {
+        return caracteres.charAt(SECURE_RANDOM.nextInt(caracteres.length()));
     }
     
     @Override
