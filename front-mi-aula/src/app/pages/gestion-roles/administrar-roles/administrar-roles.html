@@ -57,7 +57,7 @@
           <tbody>
             @for (rol of rolesFiltrados; track rol.id) {
               <tr>
-                <td data-label="Código"><strong>{{ rol.codigo }}</strong></td>
+                <td data-label="Código">{{ rol.codigo }}</td>
                 <td data-label="Rol">
                   <strong>{{ rol.nombre }}</strong>
                   @if (rol.descripcion) {

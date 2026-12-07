@@ -47,23 +47,21 @@
 .eyebrow {
   display: block;
   margin-bottom: 0.25rem;
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.75rem;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   opacity: 0.85;
 }
 
 
 .gestion-header h1 {
   margin: 0;
-  font-size: 1.35rem;
+  font-size: 1.5rem;
 }
 
 
 .gestion-header p {
   margin: 0.4rem 0 0;
-  font-size: 0.9rem;
   opacity: 0.92;
 }
 
@@ -83,8 +81,8 @@
   padding: 0.7rem 1rem;
   border-radius: 4px;
   text-decoration: none;
-  font-size: 0.9rem;
-  font-weight: 700;
+  font: inherit;
+  font-weight: 600;
 }
 
 
@@ -214,19 +212,23 @@ th {
   padding: 0.8rem 0.7rem;
   color: #fff;
   text-align: left;
-  font-size: 0.82rem;
+  font-size: 0.85rem;
 }
 
 
 td {
   padding: 0.85rem 0.7rem;
-  color: #213547;
-  border-bottom: 1px solid #e2eaf2;
+  color: #334e68;
+  border-bottom: 1px solid #d8e3ef;
+}
+
+tbody tr:nth-child(even) {
+  background: #f8fbff;
 }
 
 
 tbody tr:hover {
-  background: #f7faff;
+  background: #edf4fb;
 }
 
 
@@ -243,8 +245,7 @@ tbody tr:hover {
   border: 0;
   border-radius: 4px;
   font: inherit;
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -266,12 +267,12 @@ tbody tr:hover {
 }
 
 .estado-etiqueta {
-  color: #347348;
-  font-weight: 700;
+  color: #334e68;
+  font-weight: 400;
 }
 
 .estado-deshabilitado {
-  color: #9d3e3e;
+  color: #334e68;
 }
 
 .paginacion {

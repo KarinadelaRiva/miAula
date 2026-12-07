@@ -140,6 +140,7 @@ td input:not([type="checkbox"]), td select { width: 100%; min-width: 120px; }
 .detalle-grupo { margin: 1rem 1.1rem; }
 .detalle-grupo label { display: block; color: #52677d; font-size: 0.8rem; font-weight: 700; }
 .detalle-grupo p { margin: 0.25rem 0 0; color: #213547; }
+.modal-acciones { display: flex; justify-content: flex-end; gap: 0.5rem; padding: 0 1.1rem 1.1rem; }
 .btn-eliminar-usuario, .btn-reactivar-usuario { width: calc(100% - 2.2rem); margin: 0 1.1rem 1.1rem; padding: 0.75rem; border: 0; border-radius: 4px; color: #fff; font-weight: 700; cursor: pointer; }
 .btn-eliminar-usuario { background: #c0392b; }
 .btn-reactivar-usuario { background: #287d59; }

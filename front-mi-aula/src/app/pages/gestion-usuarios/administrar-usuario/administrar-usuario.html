@@ -107,7 +107,7 @@
                 <button
                   type="button"
                   class="btn-cancelar"
-                  (click)="restablecerPassword(u)"
+                  (click)="abrirConfirmacionRestablecimiento(u)"
                   [disabled]="restableciendoUsuarioId() === u.id"
                   [attr.aria-label]="'Restablecer contraseña de ' + u.nombre + ' ' + u.apellido">
                   {{ restableciendoUsuarioId() === u.id ? 'Enviando...' : 'Restablecer clave' }}
@@ -206,5 +206,52 @@
       }
     </div>
   </div>
+  }
+
+  @if (usuarioParaRestablecer(); as usuario) {
+    <div class="modal-overlay" (click)="cerrarConfirmacionRestablecimiento()">
+      <section
+        class="modal-content"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="restablecer-password-titulo"
+        aria-describedby="restablecer-password-mensaje"
+        (click)="$event.stopPropagation()">
+        <button
+          type="button"
+          class="btn-cerrar"
+          aria-label="Cerrar"
+          [disabled]="restableciendoUsuarioId() !== null"
+          (click)="cerrarConfirmacionRestablecimiento()">✕</button>
+
+        <h2 id="restablecer-password-titulo">Restablecer contraseña</h2>
+
+        <div class="detalle-grupo">
+          <p id="restablecer-password-mensaje">
+            ¿Querés generar una nueva contraseña temporal para {{ usuario.nombre }} {{ usuario.apellido }}?
+            Se enviará a <strong>{{ usuario.email }}</strong> y la contraseña actual dejará de funcionar.
+          </p>
+        </div>
+
+        @if (errorRestablecimiento()) {
+          <p class="modal-error" role="alert">{{ errorRestablecimiento() }}</p>
+        }
+
+        <div class="modal-acciones">
+          <button
+            type="button"
+            class="btn-cancelar"
+            [disabled]="restableciendoUsuarioId() !== null"
+            (click)="cerrarConfirmacionRestablecimiento()">Cancelar</button>
+          <button
+            type="button"
+            class="btn-guardar"
+            [disabled]="restableciendoUsuarioId() !== null"
+            (click)="confirmarRestablecimiento()">
+            {{ restableciendoUsuarioId() !== null ? 'Enviando...' : 'Restablecer contraseña' }}
+          </button>
+        </div>
+      </section>
+    </div>
   }
 </div>

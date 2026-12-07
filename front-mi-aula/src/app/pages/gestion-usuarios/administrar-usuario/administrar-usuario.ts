@@ -27,7 +27,9 @@ export class AdministrarUsuario implements OnInit {
   filtroActivo = signal<string | boolean>('');
   usuarioSeleccionado = signal<Usuario | null>(null);
   usuarioEditando = signal<Usuario | null>(null);
+  usuarioParaRestablecer = signal<Usuario | null>(null);
   restableciendoUsuarioId = signal<number | null>(null);
+  errorRestablecimiento = signal('');
   rolesDisponibles = signal<Rol[]>([]);
   cargandoRoles = signal(true);
   errorRoles = signal('');
@@ -245,22 +247,33 @@ export class AdministrarUsuario implements OnInit {
     });
   }
 
-  restablecerPassword(usuario: Usuario) {
-    const confirmado = window.confirm(
-      `¿Restablecer la contraseña de ${usuario.nombre} ${usuario.apellido}? Se le enviará una nueva contraseña temporal por email.`
-    );
-    if (!confirmado) return;
-
+  abrirConfirmacionRestablecimiento(usuario: Usuario) {
+    this.errorRestablecimiento.set('');
     this.mensaje.set('');
+    this.usuarioParaRestablecer.set(usuario);
+  }
+
+  cerrarConfirmacionRestablecimiento() {
+    if (this.restableciendoUsuarioId() !== null) return;
+    this.usuarioParaRestablecer.set(null);
+    this.errorRestablecimiento.set('');
+  }
+
+  confirmarRestablecimiento() {
+    const usuario = this.usuarioParaRestablecer();
+    if (!usuario || this.restableciendoUsuarioId() !== null) return;
+
+    this.errorRestablecimiento.set('');
     this.restableciendoUsuarioId.set(usuario.id);
     this.usuarioService.restablecerPassword(usuario.id).subscribe({
       next: () => {
         this.restableciendoUsuarioId.set(null);
+        this.usuarioParaRestablecer.set(null);
         this.mensaje.set(`Se restableció la contraseña y se envió un email a ${usuario.email}.`);
       },
       error: (error: HttpErrorResponse) => {
         this.restableciendoUsuarioId.set(null);
-        this.mensaje.set(
+        this.errorRestablecimiento.set(
           this.obtenerMensajeError(error, 'No se pudo restablecer la contraseña.')
         );
       },

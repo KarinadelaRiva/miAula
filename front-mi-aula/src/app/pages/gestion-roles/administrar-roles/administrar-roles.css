@@ -29,14 +29,13 @@
 .eyebrow {
   display: block;
   margin-bottom: 0.25rem;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   opacity: 0.85;
 }
 
-.gestion-header h1 { margin: 0; font-size: 1.4rem; }
+.gestion-header h1 { margin: 0; font-size: 1.5rem; }
 .gestion-header p { margin: 0.35rem 0 0; opacity: 0.9; }
 .header-texto { flex: 1; }
 .header-acciones { display: flex; gap: 0.5rem; }
@@ -47,7 +46,7 @@
   border-radius: 4px;
   color: #fff;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -98,9 +97,10 @@
 .tabla-contenedor { overflow-x: auto; padding: 0 0.75rem 1rem; }
 table { width: 100%; border-collapse: collapse; }
 thead { background: #184894; }
-th { padding: 0.8rem 0.7rem; color: #fff; text-align: left; font-size: 0.82rem; }
-td { padding: 0.85rem 0.7rem; color: #213547; border-bottom: 1px solid #e2eaf2; vertical-align: top; }
-tbody tr:hover { background: #f7faff; }
+th { padding: 0.8rem 0.7rem; color: #fff; text-align: left; font-size: 0.85rem; }
+td { padding: 0.85rem 0.7rem; color: #334e68; border-bottom: 1px solid #d8e3ef; vertical-align: top; }
+tbody tr:nth-child(even) { background: #f8fbff; }
+tbody tr:hover { background: #edf4fb; }
 td small { display: block; margin-top: 0.25rem; color: #52677d; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 0.35rem; max-width: 380px; }
@@ -122,16 +122,15 @@ td small { display: block; margin-top: 0.25rem; color: #52677d; }
   color: #2563a6;
   background: #edf5fc;
   font: inherit;
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .btn-ver-permisos:hover { background: #dceafa; }
 .btn-ver-permisos span { margin-left: 0.2rem; }
 
-.estado-etiqueta { color: #347348; font-weight: 700; }
-.estado-etiqueta.inactivo { color: #9d3e3e; }
+.estado-etiqueta { color: #334e68; font-weight: 400; }
+.estado-etiqueta.inactivo { color: #334e68; }
 .acciones { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .acciones button, .modal-acciones button {
   padding: 0.5rem 0.7rem;
@@ -139,8 +138,7 @@ td small { display: block; margin-top: 0.25rem; color: #52677d; }
   border-radius: 4px;
   color: #fff;
   font: inherit;
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
