@@ -7,7 +7,6 @@ import com.miAula.miAula.util.CodigoUtils;
 import com.miAula.miAula.entities.Materia;
 import com.miAula.miAula.exceptions.ResourceConflictException;
 import com.miAula.miAula.exceptions.ResourceNotFoundException;
-import com.miAula.miAula.exceptions.ResourceConflictException;
 import com.miAula.miAula.repository.ComisionRepository;
 import com.miAula.miAula.repository.MateriaRepository;
 import org.springframework.stereotype.Service;

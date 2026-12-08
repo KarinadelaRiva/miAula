@@ -1,8 +1,5 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../auth/service/auth-service';
-import { Subscription } from 'rxjs';
-import { UsuarioService } from '../../services/usuario-service/usuario-service';
 import { Notificaciones } from '../notificaciones/notificaciones';
 
 @Component({
@@ -12,14 +9,9 @@ import { Notificaciones } from '../notificaciones/notificaciones';
   styleUrl: './header.css'
 })
 export class Header {
-  private usuarioService = inject(UsuarioService);
   private router = inject(Router);
 
   showProfileMenu = false;
-
-  constructor() {
-    
-  }
 
   isLoggedIn(): boolean {
     return !!localStorage.getItem('jwt');

@@ -1,6 +1,5 @@
 package com.miAula.miAula.controller;
 
-import com.miAula.miAula.dtos.rol.RolEstadoDTO;
 import com.miAula.miAula.dtos.rol.RolRequestDTO;
 import com.miAula.miAula.dtos.rol.RolResponseDTO;
 import com.miAula.miAula.entities.enums.Permiso;

@@ -184,7 +184,7 @@ export class PerfilComponent implements OnInit {
         this.auth.logout();
         this.router.navigate(['/home']);
       },
-      error: (err: unknown) => {
+      error: () => {
         alert('Error al intentar eliminar la cuenta...');
         this.cerrarAlertaEliminar();
       }

@@ -1,7 +1,5 @@
 package com.miAula.miAula.dtos.usuario;
 
-import java.util.List;
-
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;

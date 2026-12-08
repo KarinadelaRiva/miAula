@@ -2,8 +2,6 @@ package com.miAula.miAula.dtos.usuario;
 
 import java.util.List;
 
-import com.miAula.miAula.dtos.rol.RolResponseDTO;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

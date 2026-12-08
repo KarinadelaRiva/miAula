@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, Observable, throwError } from 'rxjs';
+import { map, Observable } from 'rxjs';
 
 export type DiaSemanaSolicitud =
   | 'LUNES'
@@ -86,17 +86,12 @@ interface SolicitudesPage {
   providedIn: 'root',
 })
 export class Solicitud {
-  //private readonly mockApiUrl = 'http://localhost:3000/solicitudes';
   private readonly apiUrl = 'http://localhost:8080/solicitudes';
 
   constructor(private http: HttpClient) {}
 
   getSolicitudes(): Observable<SolicitudData[]> {
     return this.http.get<SolicitudData[]>(this.apiUrl);
-  }
-
-  createSolicitud(solicitud: SolicitudData): Observable<SolicitudData> {
-    return this.http.post<SolicitudData>(this.apiUrl, solicitud);
   }
 
   createNuevaSolicitud(solicitud: SolicitudCreateRequest): Observable<SolicitudResponseDTO> {
@@ -175,57 +170,6 @@ export class Solicitud {
         cantidad: recurso.cantidad,
       })),
     };
-  }
-
-  updateSolicitud(id: string, solicitud: SolicitudData): Observable<SolicitudData> {
-    return this.http.put<SolicitudData>(`${this.apiUrl}/${id}`, solicitud);
-  }
-
-  cancelarSolicitud(id: string, solicitud: SolicitudData): Observable<SolicitudData> {
-    const payload = { estado: 'CANCELADA' };
-    return this.http.patch<SolicitudData>(`${this.apiUrl}/${id}`, payload);
-  }
-
-  /**
-   * Comprueba si la solicitud puede ser modificada por el usuario actual.
-   * Solo el usuario creador y cuando el estado sea 'PENDIENTE'.
-   */
-  isEditable(solicitud: SolicitudData, currentUserId: string | number): boolean {
-    return (
-      String(solicitud?.usuario_id) === String(currentUserId) &&
-      solicitud?.estado === 'PENDIENTE'
-    );
-  }
-
-  /**
-   * Intenta actualizar la solicitud solo si el usuario está autorizado.
-   * Devuelve un error observable si no está permitido.
-   */
-  updateSolicitudIfAllowed(
-    id: string,
-    solicitud: SolicitudData,
-    currentUserId: string | number
-  ): Observable<SolicitudData> {
-    if (!this.isEditable(solicitud, currentUserId)) {
-      return throwError(
-        () => new Error('No autorizado: solo el creador puede modificar solicitudes en estado PENDIENTE')
-      );
-    }
-    return this.updateSolicitud(id, solicitud);
-  }
-
-  cancelarSolicitudIfAllowed(
-    id: string,
-    solicitud: SolicitudData,
-    currentUserId: string
-  ): Observable<SolicitudData> {
-    if (!this.isEditable(solicitud, currentUserId)) {
-      return throwError(
-        () => new Error('No autorizado: solo el creador puede cancelar solicitudes en estado PENDIENTE')
-      );
-    }
-    // cancelarSolicitud ya fuerza el estado 'CANCELADA'
-    return this.cancelarSolicitud(id, solicitud);
   }
 
   /**

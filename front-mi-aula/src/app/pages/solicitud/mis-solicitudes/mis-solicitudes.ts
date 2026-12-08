@@ -110,7 +110,7 @@ export class MisSolicitudes implements OnInit {
     this.isCancelling.set(true);
 
     this.solicitudService.cancelarSolicitudDelUsuario(solicitud.id).subscribe({
-      next: (updated) => {
+      next: () => {
         // actualizar la lista local (refrescar desde servidor para asegurarnos de consistencia)
         this.loadSolicitudes();
 

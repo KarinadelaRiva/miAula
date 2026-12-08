@@ -6,7 +6,6 @@ import com.miAula.miAula.dtos.comision.ComisionUpdateDTO;
 import com.miAula.miAula.dtos.cronograma.CronogramaComisionDTO;
 import com.miAula.miAula.dtos.usuario.UsuarioResponseDTO;
 import com.miAula.miAula.entities.Comision;
-import com.miAula.miAula.entities.Usuario;
 import com.miAula.miAula.service.ComisionService;
 import com.miAula.miAula.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;

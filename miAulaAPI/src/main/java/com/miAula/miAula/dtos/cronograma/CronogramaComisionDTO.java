@@ -1,10 +1,7 @@
 package com.miAula.miAula.dtos.cronograma;
 
-//import com.miAula.miAula.dtos.reserva.ReservaResponseDTO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
-
-import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -33,6 +30,4 @@ public class CronogramaComisionDTO {
     @Schema(description = "Cantidad de estudiantes en la comisión", example = "30")
     private Integer cantidadEstudiantes;
 
-//    @Schema(description = "Lista de reservas vigentes asociadas a la comisión")
-//    private List<ReservaResponseDTO> reservasVigentes;
 }
