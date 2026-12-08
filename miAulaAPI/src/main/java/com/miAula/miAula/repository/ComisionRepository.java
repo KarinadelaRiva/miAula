@@ -1,7 +1,10 @@
 package com.miAula.miAula.repository;
 
 import com.miAula.miAula.entities.Comision;
+import com.miAula.miAula.entities.enums.Permiso;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,4 +25,25 @@ public interface ComisionRepository extends JpaRepository<Comision, Long> {
     boolean existsByMateria_IdAndActivoTrue(Long materiaId);
     boolean existsByProfesor_IdAndActivoTrue(Long profesorId);
 
+    @Query("""
+            select distinct concat(c.nombre, concat(' - ', p.apellido))
+            from Comision c
+            join c.profesor p
+            join p.usuarioRoles ur
+            where ur.rol.id = :rolId
+              and c.activo = true
+              and not exists (
+                  select otroRol.id
+                  from UsuarioRol otraAsignacion
+                  join otraAsignacion.rol otroRol
+                  join otroRol.permisos otroRolPermiso
+                  where otraAsignacion.usuario.id = p.id
+                    and otroRol.id <> :rolId
+                    and otroRol.activo = true
+                    and otroRolPermiso.id.permiso = :permiso
+              )
+            """)
+    List<String> findActiveCommissionNamesWithProfessorSurnamesByRoleIdWithoutOtherPermission(
+            @Param("rolId") Long rolId,
+            @Param("permiso") Permiso permiso);
 }

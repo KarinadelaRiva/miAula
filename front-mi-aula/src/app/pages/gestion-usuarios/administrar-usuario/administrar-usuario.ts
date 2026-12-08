@@ -38,6 +38,8 @@ export class AdministrarUsuario implements OnInit {
   emailEditado = '';
   rolesEditados: string[] = [];
   mensaje = signal('');
+  errorEdicion = signal('');
+  errorEdicionDetalles = signal<string[]>([]);
 
   listaUsuarios = signal<Usuario[]>([]);
   private todosLosUsuarios = signal<Usuario[]>([]);
@@ -141,6 +143,8 @@ export class AdministrarUsuario implements OnInit {
     this.apellidoEditado = usuario.apellido;
     this.emailEditado = usuario.email;
     this.rolesEditados = [...(usuario.roles ?? [])];
+    this.errorEdicion.set('');
+    this.errorEdicionDetalles.set([]);
     this.mensaje.set('');
   }
 
@@ -160,16 +164,19 @@ export class AdministrarUsuario implements OnInit {
     this.apellidoEditado = '';
     this.emailEditado = '';
     this.rolesEditados = [];
+    this.errorEdicion.set('');
+    this.errorEdicionDetalles.set([]);
   }
 
   guardarEdicion() {
+    this.errorEdicionDetalles.set([]);
     const usuario = this.usuarioEditando();
     const nombre = this.nombreEditado.trim();
     const apellido = this.apellidoEditado.trim();
     const email = this.emailEditado.trim();
 
     if (!usuario || !nombre || !apellido || !email) {
-      this.mensaje.set('Completá nombre, apellido y email.');
+      this.errorEdicion.set('Completá nombre, apellido y email.');
       return;
     }
 
@@ -179,16 +186,17 @@ export class AdministrarUsuario implements OnInit {
       )
     );
     if (!rolesValidos) {
-      this.mensaje.set('Seleccioná al menos un rol válido.');
+      this.errorEdicion.set('Seleccioná al menos un rol válido.');
       return;
     }
 
     const rolesActuales = usuario.roles ?? [];
     if (usuario.id === this.usuarioLogueadoId() && !this.mismosRoles(this.rolesEditados, rolesActuales)) {
-      this.mensaje.set('No podés cambiar tu propio rol desde la administración de usuarios.');
+      this.errorEdicion.set('No podés cambiar tu propio rol desde la administración de usuarios.');
       return;
     }
 
+    this.errorEdicion.set('');
     this.usuarioService.actualizarUsuarioAdmin(usuario.id, {
       nombre,
       apellido,
@@ -201,8 +209,17 @@ export class AdministrarUsuario implements OnInit {
         this.cargarUsuarios();
       },
       error: (error: HttpErrorResponse) =>
-        this.mensaje.set(this.obtenerMensajeError(error, 'No se pudo actualizar el usuario.')),
+        this.mostrarErrorEdicion(
+          error,
+          'No se pudo actualizar el usuario.'
+        ),
     });
+  }
+
+  private mostrarErrorEdicion(error: HttpErrorResponse, alternativa: string): void {
+    const resultado = this.obtenerMensajeConDetalles(error, alternativa);
+    this.errorEdicion.set(resultado.mensaje);
+    this.errorEdicionDetalles.set(resultado.detalles);
   }
 
   private mismosRoles(primero: string[], segundo: string[]): boolean {
@@ -300,6 +317,24 @@ export class AdministrarUsuario implements OnInit {
     }
 
     return mensajePredeterminado;
+  }
+
+  private obtenerMensajeConDetalles(
+    error: HttpErrorResponse,
+    mensajePredeterminado: string
+  ): { mensaje: string; detalles: string[] } {
+    const mensaje = this.obtenerMensajeError(error, mensajePredeterminado);
+    if (!error.error || typeof error.error !== 'object' || Array.isArray(error.error)) {
+      return { mensaje, detalles: [] };
+    }
+
+    const cuerpo = error.error as Record<string, unknown>;
+    const detalles = Array.isArray(cuerpo['errores'])
+      ? cuerpo['errores'].filter(
+          (valor): valor is string => typeof valor === 'string' && valor.trim().length > 0
+        )
+      : [];
+    return { mensaje, detalles };
   }
 
   seleccionadoIgualLogueado(): boolean {

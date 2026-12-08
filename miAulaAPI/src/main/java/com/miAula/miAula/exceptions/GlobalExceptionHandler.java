@@ -8,6 +8,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -65,13 +66,13 @@ public class GlobalExceptionHandler {
             }
 
     @ExceptionHandler(ResourceConflictException.class)
-    public ResponseEntity<Map<String, String>> manejarResourceConflict(
+    public ResponseEntity<Map<String, Object>> manejarResourceConflict(
             ResourceConflictException ex) {
-
-        return ResponseEntity
-                .status(HttpStatus.CONFLICT)
-                .body(Map.of(
-                        "mensaje", ex.getMessage()
-                ));
+        Map<String, Object> cuerpo = new LinkedHashMap<>();
+        cuerpo.put("mensaje", ex.getMessage());
+        if (!ex.getErrores().isEmpty()) {
+            cuerpo.put("errores", ex.getErrores());
+        }
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(cuerpo);
     }
 }

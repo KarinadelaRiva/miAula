@@ -33,7 +33,7 @@
       </select>
     </div>
 
-    @if (errorRoles()) {
+    @if (errorRoles() && !usuarioEditando()) {
       <div class="mensaje" role="alert">{{ errorRoles() }}</div>
     }
 
@@ -53,81 +53,101 @@
           </tr>
         </thead>
         <tbody>
-      @for (u of listaUsuarios(); track u.id) {
-          <tr>
+          @for (u of listaUsuarios(); track u.id) {
             @if (usuarioEditando()?.id === u.id) {
-              <td class="edicion-datos">
-                <input [(ngModel)]="nombreEditado" aria-label="Editar nombre" />
-                <input [(ngModel)]="apellidoEditado" aria-label="Editar apellido" />
-              </td>
-              <td><input [(ngModel)]="emailEditado" type="email" aria-label="Editar email" /></td>
-              <td>
-                <div class="roles-edicion-encabezado">
-                  <strong>Roles</strong>
-                  <span class="roles-contador">{{ rolesEditados.length }}</span>
-                </div>
-                @if (cargandoRoles()) {
-                  <p class="roles-estado">Cargando roles...</p>
-                } @else if (rolesDisponibles().length === 0) {
-                  <p class="roles-estado">No hay roles disponibles.</p>
-                } @else {
-                  <fieldset
-                    class="roles-edicion"
-                    [disabled]="esUsuarioLogueado(u) || esUsuarioProtegido(u) || cargandoRoles() || rolesDisponibles().length === 0">
-                    <legend class="visually-hidden">Seleccionar roles</legend>
-                    @for (rol of rolesDisponibles(); track rol.id) {
-                      <label
-                        class="rol-opcion"
-                        [class.seleccionado]="rolesEditados.includes(rol.nombre.toLowerCase())">
-                        <input
-                          type="checkbox"
-                          [checked]="rolesEditados.includes(rol.nombre.toLowerCase())"
-                          (change)="cambiarRolEditado(rol.nombre.toLowerCase(), $event)">
-                        <span>{{ rol.nombre }}</span>
-                      </label>
+              <tr>
+                <td class="edicion-datos">
+                  <input [(ngModel)]="nombreEditado" aria-label="Editar nombre" />
+                  <input [(ngModel)]="apellidoEditado" aria-label="Editar apellido" />
+                </td>
+                <td><input [(ngModel)]="emailEditado" type="email" aria-label="Editar email" /></td>
+                <td>
+                  <div class="roles-edicion-encabezado">
+                    <strong>Roles</strong>
+                    <span class="roles-contador">{{ rolesEditados.length }}</span>
+                  </div>
+                  @if (cargandoRoles()) {
+                    <p class="roles-estado">Cargando roles...</p>
+                  } @else if (rolesDisponibles().length === 0) {
+                    <p class="roles-estado">No hay roles disponibles.</p>
+                  } @else {
+                    <fieldset
+                      class="roles-edicion"
+                      [disabled]="esUsuarioLogueado(u) || esUsuarioProtegido(u) || cargandoRoles() || rolesDisponibles().length === 0">
+                      <legend class="visually-hidden">Seleccionar roles</legend>
+                      @for (rol of rolesDisponibles(); track rol.id) {
+                        <label
+                          class="rol-opcion"
+                          [class.seleccionado]="rolesEditados.includes(rol.nombre.toLowerCase())">
+                          <input
+                            type="checkbox"
+                            [checked]="rolesEditados.includes(rol.nombre.toLowerCase())"
+                            (change)="cambiarRolEditado(rol.nombre.toLowerCase(), $event)">
+                          <span>{{ rol.nombre }}</span>
+                        </label>
+                      }
+                    </fieldset>
+                    <small class="roles-ayuda">
+                      {{ esUsuarioProtegido(u) ? 'Los roles de esta cuenta están protegidos.' : 'Marcá uno o varios roles.' }}
+                    </small>
+                  }
+                </td>
+                <td><span class="estado" [class.inactivo]="!u.activo">{{ u.activo ? 'Activo' : 'Eliminado' }}</span></td>
+                <td class="acciones">
+                  <button type="button" class="btn-guardar" (click)="guardarEdicion()">Guardar</button>
+                  <button type="button" class="btn-cancelar" (click)="cancelarEdicion()">Cancelar</button>
+                </td>
+              </tr>
+              @if (errorEdicion() || errorRoles()) {
+                <tr class="error-edicion-fila">
+                  <td colspan="5">
+                    @if (errorEdicionDetalles().length > 0) {
+                      <div class="error-edicion" role="alert">
+                        <p>{{ errorEdicion() }}</p>
+                        <ul>
+                          @for (detalle of errorEdicionDetalles(); track $index) {
+                            <li>{{ detalle }}</li>
+                          }
+                        </ul>
+                      </div>
+                    } @else {
+                      <p class="error-edicion" role="alert">{{ errorEdicion() || errorRoles() }}</p>
                     }
-                  </fieldset>
-                  <small class="roles-ayuda">
-                    {{ esUsuarioProtegido(u) ? 'Los roles de esta cuenta están protegidos.' : 'Marcá uno o varios roles.' }}
-                  </small>
-                }
-              </td>
-              <td><span class="estado" [class.inactivo]="!u.activo">{{ u.activo ? 'Activo' : 'Eliminado' }}</span></td>
-              <td class="acciones">
-                <button type="button" class="btn-guardar" (click)="guardarEdicion()">Guardar</button>
-                <button type="button" class="btn-cancelar" (click)="cancelarEdicion()">Cancelar</button>
-              </td>
+                  </td>
+                </tr>
+              }
             } @else {
-              <td><strong>{{ u.nombre }} {{ u.apellido }}</strong></td>
-              <td>{{ u.email }}</td>
-              <td>{{ u.roles.join(', ') }}</td>
-              <td><span class="estado" [class.inactivo]="!u.activo">{{ u.activo ? 'Activo' : 'Eliminado' }}</span></td>
-              <td class="acciones">
-                <button type="button" class="btn-editar" (click)="editarUsuario(u)">Editar</button>
-                <button
-                  type="button"
-                  class="btn-cancelar"
-                  (click)="abrirConfirmacionRestablecimiento(u)"
-                  [disabled]="restableciendoUsuarioId() === u.id"
-                  [attr.aria-label]="'Restablecer contraseña de ' + u.nombre + ' ' + u.apellido">
-                  {{ restableciendoUsuarioId() === u.id ? 'Enviando...' : 'Restablecer clave' }}
-                </button>
-                @if (u.activo) {
+              <tr>
+                <td><strong>{{ u.nombre }} {{ u.apellido }}</strong></td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.roles.join(', ') }}</td>
+                <td><span class="estado" [class.inactivo]="!u.activo">{{ u.activo ? 'Activo' : 'Eliminado' }}</span></td>
+                <td class="acciones">
+                  <button type="button" class="btn-editar" (click)="editarUsuario(u)">Editar</button>
                   <button
                     type="button"
-                    class="btn-eliminar"
-                    (click)="abrirModal(u)"
-                    [disabled]="esUsuarioLogueado(u) || esUsuarioProtegido(u)"
-                    [title]="esUsuarioLogueado(u) ? 'No podés eliminar tu propio usuario.' : esUsuarioProtegido(u) ? 'Esta cuenta está protegida y no se puede eliminar.' : ''">
-                    {{ esUsuarioProtegido(u) ? 'Protegido' : 'Eliminar' }}
+                    class="btn-cancelar"
+                    (click)="abrirConfirmacionRestablecimiento(u)"
+                    [disabled]="restableciendoUsuarioId() === u.id"
+                    [attr.aria-label]="'Restablecer contraseña de ' + u.nombre + ' ' + u.apellido">
+                    {{ restableciendoUsuarioId() === u.id ? 'Enviando...' : 'Restablecer clave' }}
                   </button>
-                } @else {
-                  <button type="button" class="btn-reactivar" (click)="abrirModal(u)">Reactivar</button>
-                }
-              </td>
+                  @if (u.activo) {
+                    <button
+                      type="button"
+                      class="btn-eliminar"
+                      (click)="abrirModal(u)"
+                      [disabled]="esUsuarioLogueado(u) || esUsuarioProtegido(u)"
+                      [title]="esUsuarioLogueado(u) ? 'No podés eliminar tu propio usuario.' : esUsuarioProtegido(u) ? 'Esta cuenta está protegida y no se puede eliminar.' : ''">
+                      {{ esUsuarioProtegido(u) ? 'Protegido' : 'Eliminar' }}
+                    </button>
+                  } @else {
+                    <button type="button" class="btn-reactivar" (click)="abrirModal(u)">Reactivar</button>
+                  }
+                </td>
+              </tr>
             }
-          </tr>
-        }
+          }
         </tbody>
       </table>
 

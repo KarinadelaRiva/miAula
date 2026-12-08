@@ -104,6 +104,13 @@
   font-size: 0.85rem;
 }
 
+.error-edicion-fila td { padding-top: 0; }
+.error-edicion { margin: 0 0 0.6rem; color: #b42318; font-size: 0.85rem; font-weight: 600; }
+.error-edicion p { margin: 0 0 0.35rem; }
+.error-edicion ul { margin: 0; padding-left: 0; list-style: none; }
+.error-edicion li::before { content: "- "; }
+.error-edicion li + li { margin-top: 0.2rem; }
+
 .tabla-container { overflow-x: auto; padding: 0 1.25rem 1rem; }
 table { width: 100%; min-width: 760px; border-collapse: collapse; }
 th, td { padding: 0.8rem 0.65rem; text-align: left; border-bottom: 1px solid #d8e3ef; vertical-align: middle; }

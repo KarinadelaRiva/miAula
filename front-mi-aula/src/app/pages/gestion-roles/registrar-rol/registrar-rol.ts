@@ -115,8 +115,16 @@ export class RegistrarRol implements OnInit {
         if (this.permisosDisponibles.includes('SOLICITUD_ME')) {
           this.permisosSeleccionados.add('SOLICITUD_ME');
         }
-      } else if (permiso.endsWith('_CREAR')) {
-        const permisoBaseDatos = `${permiso.slice(0, -'_CREAR'.length)}_BDD`;
+      } else if (permiso === 'SOLICITUD_PROCESAR') {
+        if (this.permisosDisponibles.includes('SOLICITUD_BDD')) {
+          this.permisosSeleccionados.add('SOLICITUD_BDD');
+        }
+      } else if (
+        ['_CREAR', '_EDITAR', '_ELIMINAR'].includes(permiso.slice(permiso.lastIndexOf('_'))) &&
+        !permiso.startsWith('SOLICITUD_')
+      ) {
+        const accion = permiso.slice(permiso.lastIndexOf('_'));
+        const permisoBaseDatos = `${permiso.slice(0, -accion.length)}_BDD`;
         if (this.permisosDisponibles.includes(permisoBaseDatos)) {
           this.permisosSeleccionados.add(permisoBaseDatos);
         }
@@ -128,9 +136,13 @@ export class RegistrarRol implements OnInit {
       }
     } else {
       this.permisosSeleccionados.delete(permiso);
-      if (permiso.endsWith('_BDD') && permiso !== 'SOLICITUD_BDD') {
-        const permisoCrear = `${permiso.slice(0, -'_BDD'.length)}_CREAR`;
-        this.permisosSeleccionados.delete(permisoCrear);
+      if (permiso === 'SOLICITUD_BDD') {
+        this.permisosSeleccionados.delete('SOLICITUD_PROCESAR');
+      } else if (permiso.endsWith('_BDD')) {
+        const entidad = permiso.slice(0, -'_BDD'.length);
+        for (const accion of ['CREAR', 'EDITAR', 'ELIMINAR']) {
+          this.permisosSeleccionados.delete(`${entidad}_${accion}`);
+        }
       }
       if (permiso === 'ROL_BDD') {
         this.permisosSeleccionados.delete('USUARIO_CREAR');
