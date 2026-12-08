@@ -148,6 +148,14 @@ td small { display: block; margin-top: 0.25rem; color: #52677d; }
 .btn-deshabilitar:hover { background: #923939; }
 .btn-eliminar { background: #a84444; }
 .btn-eliminar:hover { background: #923939; }
+.btn-editar:disabled, .btn-eliminar:disabled {
+  border-color: #8995a1;
+  background: #8995a1;
+  color: #f3f6f9;
+  cursor: not-allowed;
+  filter: grayscale(1);
+  opacity: 0.8;
+}
 .btn-habilitar { background: #347348; }
 .btn-habilitar:hover { background: #285d39; }
 .estado-mensaje { padding: 2rem; color: #52677d; text-align: center; }

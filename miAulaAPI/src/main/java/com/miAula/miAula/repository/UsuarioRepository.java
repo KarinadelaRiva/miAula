@@ -34,6 +34,19 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long>{
 
     boolean existsByEmail(String email);
 
+    @Query("""
+            select count(u)
+            from Usuario u
+            join u.usuarioRoles ur
+            where ur.rol.id = :rolId
+              and (
+                  select count(otraAsignacion)
+                  from UsuarioRol otraAsignacion
+                  where otraAsignacion.usuario.id = u.id
+              ) = 1
+            """)
+    long countUsersWithOnlyRole(@Param("rolId") Long rolId);
+
     @EntityGraph(attributePaths = {"usuarioRoles", "usuarioRoles.rol"})
     @Query("""
             SELECT DISTINCT u

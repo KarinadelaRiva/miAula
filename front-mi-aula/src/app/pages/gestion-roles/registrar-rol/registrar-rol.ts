@@ -112,8 +112,10 @@ export class RegistrarRol implements OnInit {
     if (seleccionado) {
       this.permisosSeleccionados.add(permiso);
       if (permiso === 'SOLICITUD_CREAR') {
-        if (this.permisosDisponibles.includes('SOLICITUD_ME')) {
-          this.permisosSeleccionados.add('SOLICITUD_ME');
+        for (const permisoRelacionado of ['SOLICITUD_ME', 'COMISION_ME', 'RESERVA_ME']) {
+          if (this.permisosDisponibles.includes(permisoRelacionado)) {
+            this.permisosSeleccionados.add(permisoRelacionado);
+          }
         }
       } else if (permiso === 'SOLICITUD_PROCESAR') {
         if (this.permisosDisponibles.includes('SOLICITUD_BDD')) {
@@ -149,6 +151,9 @@ export class RegistrarRol implements OnInit {
         this.permisosSeleccionados.delete('USUARIO_EDITAR');
       }
       if (permiso === 'SOLICITUD_ME') {
+        this.permisosSeleccionados.delete('SOLICITUD_CREAR');
+      }
+      if (permiso === 'COMISION_ME' || permiso === 'RESERVA_ME') {
         this.permisosSeleccionados.delete('SOLICITUD_CREAR');
       }
     }

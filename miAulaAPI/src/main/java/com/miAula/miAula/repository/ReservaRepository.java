@@ -2,6 +2,7 @@ package com.miAula.miAula.repository;
 
 import com.miAula.miAula.entities.Reserva;
 import com.miAula.miAula.entities.enums.DiaSemana;
+import com.miAula.miAula.entities.enums.Permiso;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -65,6 +66,35 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     boolean existsByEspacio_IdAndActivoTrueAndDiaDeFinGreaterThanEqual(
             Long espacioId, LocalDate fecha);
+
+    @Query("""
+            select count(r)
+            from Reserva r
+            join r.solicitante u
+            join u.usuarioRoles ur
+            where ur.rol.id = :rolId
+              and r.activo = true
+              and (
+                  r.diaDeFin > :fecha
+                  or (r.diaDeFin = :fecha and r.horaDeFin >= :hora)
+              )
+              and not exists (
+                  select otroRol.id
+                  from UsuarioRol otraAsignacion
+                  join otraAsignacion.rol otroRol
+                  join otroRol.permisos otroRolPermiso
+                  where otraAsignacion.usuario.id = u.id
+                    and otroRol.id <> :rolId
+                    and otroRol.activo = true
+                    and otroRolPermiso.id.permiso = :permiso
+              )
+            """)
+    long countOngoingActiveReservationsByRoleWithoutOtherPermission(
+            @Param("rolId") Long rolId,
+            @Param("fecha") LocalDate fecha,
+            @Param("hora") LocalTime hora,
+            @Param("permiso") Permiso permiso);
+
     List<Reserva> findByActivoTrueAndDiaDeFinBetweenOrderByDiaDeFinAsc(
             LocalDate fechaDesde,
             LocalDate fechaHasta

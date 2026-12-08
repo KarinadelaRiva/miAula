@@ -12,7 +12,7 @@
       </div>
     </header>
 
-    @if (mensaje && !rolEditando) {
+    @if (mensaje && !rolEditando && !mostrarConfirmacionEliminacion) {
       <div class="mensaje" role="status">{{ mensaje }}</div>
     }
 
@@ -79,13 +79,30 @@
                 </td>
                 <td data-label="Acciones">
                   <div class="acciones">
-                    <button type="button" class="btn-editar" (click)="editarRol(rol)">Editar</button>
                     <button
                       type="button"
-                      class="btn-eliminar"
-                      (click)="abrirConfirmacionEliminacion(rol)">
-                      Eliminar
+                      class="btn-editar"
+                      (click)="editarRol(rol)"
+                      [disabled]="esRolPredeterminado(rol)"
+                      [title]="esRolPredeterminado(rol) ? 'Este rol está protegido y no se puede editar.' : ''">
+                      Editar
                     </button>
+                    @if (esRolPredeterminado(rol)) {
+                      <button
+                        type="button"
+                        class="btn-eliminar"
+                        disabled
+                        title="Este rol está protegido y no se puede eliminar.">
+                        Protegido
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn-eliminar"
+                        (click)="abrirConfirmacionEliminacion(rol)">
+                        Eliminar
+                      </button>
+                    }
                   </div>
                 </td>
               </tr>
@@ -228,7 +245,18 @@
           de este rol con los usuarios que lo tengan.
         </p>
         @if (mensaje) {
-          <p class="mensaje-edicion" role="alert">{{ mensaje }}</p>
+          @if (erroresEliminacion.length > 0) {
+            <div class="mensaje-edicion" role="alert">
+              <p>{{ mensaje }}</p>
+              <ul>
+                @for (detalle of erroresEliminacion; track $index) {
+                  <li>{{ detalle }}</li>
+                }
+              </ul>
+            </div>
+          } @else {
+            <p class="mensaje-edicion" role="alert">{{ mensaje }}</p>
+          }
         }
       </div>
       <footer class="modal-acciones">
