@@ -29,6 +29,7 @@ export class AdministrarRoles implements OnInit {
   cargando = true;
   guardando = false;
   mensaje = '';
+  erroresEdicion: string[] = [];
   rolEditando: Rol | null = null;
   codigoEditado = '';
   nombreEditado = '';
@@ -173,6 +174,7 @@ export class AdministrarRoles implements OnInit {
     this.descripcionEditada = rol.descripcion ?? '';
     this.permisosEditados = new Set(rol.permisos);
     this.mensaje = '';
+    this.erroresEdicion = [];
   }
 
   cancelarEdicion(): void {
@@ -181,6 +183,7 @@ export class AdministrarRoles implements OnInit {
     }
     this.rolEditando = null;
     this.permisosEditados.clear();
+    this.erroresEdicion = [];
   }
 
   cambiarPermiso(permiso: string, event: Event): void {
@@ -188,11 +191,21 @@ export class AdministrarRoles implements OnInit {
     if (seleccionado) {
       this.permisosEditados.add(permiso);
       if (permiso === 'SOLICITUD_CREAR') {
-        if (this.permisosDisponibles.includes('SOLICITUD_ME')) {
-          this.permisosEditados.add('SOLICITUD_ME');
+        for (const permisoRelacionado of ['SOLICITUD_ME', 'COMISION_ME', 'RESERVA_ME']) {
+          if (this.permisosDisponibles.includes(permisoRelacionado)) {
+            this.permisosEditados.add(permisoRelacionado);
+          }
         }
-      } else if (permiso.endsWith('_CREAR')) {
-        const permisoBaseDatos = `${permiso.slice(0, -'_CREAR'.length)}_BDD`;
+      } else if (permiso === 'SOLICITUD_PROCESAR') {
+        if (this.permisosDisponibles.includes('SOLICITUD_BDD')) {
+          this.permisosEditados.add('SOLICITUD_BDD');
+        }
+      } else if (
+        ['_CREAR', '_EDITAR', '_ELIMINAR'].includes(permiso.slice(permiso.lastIndexOf('_'))) &&
+        !permiso.startsWith('SOLICITUD_')
+      ) {
+        const accion = permiso.slice(permiso.lastIndexOf('_'));
+        const permisoBaseDatos = `${permiso.slice(0, -accion.length)}_BDD`;
         if (this.permisosDisponibles.includes(permisoBaseDatos)) {
           this.permisosEditados.add(permisoBaseDatos);
         }
@@ -204,15 +217,22 @@ export class AdministrarRoles implements OnInit {
       }
     } else {
       this.permisosEditados.delete(permiso);
-      if (permiso.endsWith('_BDD') && permiso !== 'SOLICITUD_BDD') {
-        const permisoCrear = `${permiso.slice(0, -'_BDD'.length)}_CREAR`;
-        this.permisosEditados.delete(permisoCrear);
+      if (permiso === 'SOLICITUD_BDD') {
+        this.permisosEditados.delete('SOLICITUD_PROCESAR');
+      } else if (permiso.endsWith('_BDD')) {
+        const entidad = permiso.slice(0, -'_BDD'.length);
+        for (const accion of ['CREAR', 'EDITAR', 'ELIMINAR']) {
+          this.permisosEditados.delete(`${entidad}_${accion}`);
+        }
       }
       if (permiso === 'ROL_BDD') {
         this.permisosEditados.delete('USUARIO_CREAR');
         this.permisosEditados.delete('USUARIO_EDITAR');
       }
       if (permiso === 'SOLICITUD_ME') {
+        this.permisosEditados.delete('SOLICITUD_CREAR');
+      }
+      if (permiso === 'COMISION_ME' || permiso === 'RESERVA_ME') {
         this.permisosEditados.delete('SOLICITUD_CREAR');
       }
     }
@@ -222,6 +242,7 @@ export class AdministrarRoles implements OnInit {
     if (!this.rolEditando) {
       return;
     }
+    this.erroresEdicion = [];
 
     const codigo = this.codigoEditado.trim().toUpperCase();
     const nombre = this.nombreEditado.trim();
@@ -257,6 +278,7 @@ export class AdministrarRoles implements OnInit {
       next: () => {
         this.guardando = false;
         this.rolEditando = null;
+        this.erroresEdicion = [];
         this.cargarDatos();
         this.mensaje = 'Rol actualizado correctamente.';
         this.cdr.detectChanges();
@@ -264,10 +286,12 @@ export class AdministrarRoles implements OnInit {
       error: (error: HttpErrorResponse) => {
         console.error('Error actualizando el rol:', error);
         this.guardando = false;
-        this.mensaje = this.obtenerMensajeError(
+        const resultado = this.obtenerMensajeConDetalles(
           error,
           'No se pudo actualizar el rol.'
         );
+        this.mensaje = resultado.mensaje;
+        this.erroresEdicion = resultado.detalles;
         this.cdr.detectChanges();
       },
     });
@@ -331,5 +355,23 @@ export class AdministrarRoles implements OnInit {
     return error.status === 0
       ? 'No se pudo conectar con el servidor. Verificá la conexión.'
       : alternativa;
+  }
+
+  private obtenerMensajeConDetalles(
+    error: HttpErrorResponse,
+    alternativa: string
+  ): { mensaje: string; detalles: string[] } {
+    const mensaje = this.obtenerMensajeError(error, alternativa);
+    if (!error.error || typeof error.error !== 'object' || Array.isArray(error.error)) {
+      return { mensaje, detalles: [] };
+    }
+
+    const cuerpo = error.error as Record<string, unknown>;
+    const detalles = Array.isArray(cuerpo['errores'])
+      ? cuerpo['errores'].filter(
+          (valor): valor is string => typeof valor === 'string' && valor.trim().length > 0
+        )
+      : [];
+    return { mensaje, detalles };
   }
 }

@@ -1,6 +1,7 @@
 package com.miAula.miAula.service;
 
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -19,10 +20,13 @@ import com.miAula.miAula.dtos.usuario.UsuarioResponseDTO;
 import com.miAula.miAula.dtos.usuario.UsuarioUpdateDTO;
 import com.miAula.miAula.entities.Rol;
 import com.miAula.miAula.entities.Usuario;
+import com.miAula.miAula.entities.enums.EstadoSolicitud;
+import com.miAula.miAula.entities.enums.Permiso;
 import com.miAula.miAula.entities.tablas_intermedias.UsuarioRol;
 import com.miAula.miAula.entities.tablas_intermedias.UsuarioRolId;
 import com.miAula.miAula.exceptions.ResourceConflictException;
 import com.miAula.miAula.exceptions.ResourceNotFoundException;
+import com.miAula.miAula.repository.SolicitudRepository;
 import com.miAula.miAula.repository.UsuarioRepository;
 import com.miAula.miAula.repository.ComisionRepository;
 import com.miAula.miAula.repository.EventoRepository;
@@ -46,6 +50,7 @@ public class UsuarioService implements UserDetailsService {
     private final EntityManager entityManager;
     private final ComisionRepository comisionRepository;
     private final EventoRepository eventoRepository;
+    private final SolicitudRepository solicitudRepository;
     private final ApplicationEventPublisher eventPublisher;
 
     public UsuarioService(
@@ -54,12 +59,14 @@ public class UsuarioService implements UserDetailsService {
             EntityManager entityManager,
             ComisionRepository comisionRepository,
             EventoRepository eventoRepository,
+            SolicitudRepository solicitudRepository,
             ApplicationEventPublisher eventPublisher) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.entityManager = entityManager;
         this.comisionRepository = comisionRepository;
         this.eventoRepository = eventoRepository;
+        this.solicitudRepository = solicitudRepository;
         this.eventPublisher = eventPublisher;
     }
 
@@ -170,6 +177,46 @@ public class UsuarioService implements UserDetailsService {
             throw new ResourceConflictException("No podés cambiar tu propio rol desde la administración de usuarios");
         }
 
+        List<String> conflictosRoles = new ArrayList<>();
+        if (tienePermiso(usuario, Permiso.SOLICITUD_CREAR)
+                && !tienePermiso(rolesNuevos, Permiso.SOLICITUD_CREAR)
+                && solicitudRepository.existsByEstadoAndSolicitante_IdAndActivoTrue(
+                        EstadoSolicitud.PENDIENTE, usuario.getId())) {
+            conflictosRoles.add(
+                    "tiene solicitudes pendientes de aprobación y perdería el permiso "
+                            + "'Crear' en Solicitudes");
+        }
+
+        if (tienePermiso(usuario, Permiso.COMISION_ME)
+                && !tienePermiso(rolesNuevos, Permiso.COMISION_ME)) {
+            List<String> comisionesActivas = comisionRepository
+                    .findByProfesorIdAndActivoTrue(usuario.getId())
+                    .stream()
+                    .map(comision -> comision.getCodigo() + " - " + comision.getNombre())
+                    .toList();
+            if (!comisionesActivas.isEmpty()) {
+                conflictosRoles.add(
+                        "tiene comisiones activas que requieren el permiso 'Ver mis comisiones': "
+                                + String.join(", ", comisionesActivas));
+            }
+        }
+
+        if (tienePermiso(usuario, Permiso.EVENTO_ME)
+                && !tienePermiso(rolesNuevos, Permiso.EVENTO_ME)) {
+            List<String> eventosActivos = eventoRepository
+                    .findActiveEventNamesByOrganizerId(usuario.getId());
+            if (!eventosActivos.isEmpty()) {
+                conflictosRoles.add(
+                        "tiene eventos activos que requieren el permiso 'Ver mis eventos': "
+                                + String.join(", ", eventosActivos));
+            }
+        }
+
+        if (!conflictosRoles.isEmpty()) {
+            throw new ResourceConflictException(
+                    "No se pueden cambiar los roles del usuario:", conflictosRoles);
+        }
+
         if (!dto.getEmail().equals(usuario.getEmail()) &&
                 usuarioRepository.existsByEmail(dto.getEmail())) {
             throw new ResourceConflictException("Ya existe un usuario con este email");
@@ -205,6 +252,22 @@ public class UsuarioService implements UserDetailsService {
         }
 
         return usuarioToUsuarioResponseDTO(usuario);
+    }
+
+    private boolean tienePermiso(Usuario usuario, Permiso permiso) {
+        return usuario.getUsuarioRoles().stream()
+                .map(UsuarioRol::getRol)
+                .anyMatch(rol -> rolTienePermiso(rol, permiso));
+    }
+
+    private boolean tienePermiso(List<Rol> roles, Permiso permiso) {
+        return roles.stream().anyMatch(rol -> rolTienePermiso(rol, permiso));
+    }
+
+    private boolean rolTienePermiso(Rol rol, Permiso permiso) {
+        return Boolean.TRUE.equals(rol.getActivo())
+                && rol.getPermisos().stream()
+                        .anyMatch(rolPermiso -> rolPermiso.getId().getPermiso() == permiso);
     }
 
     public void desactivarUsuario(Long id, Long administradorId) {

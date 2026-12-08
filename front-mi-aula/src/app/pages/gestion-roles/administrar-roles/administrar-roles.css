@@ -183,6 +183,10 @@ td small { display: block; margin-top: 0.25rem; color: #52677d; }
 .permiso-opcion { display: flex; align-items: center; gap: 0.4rem; color: #334e68; font-size: 0.8rem; cursor: pointer; }
 .permiso-opcion input { accent-color: #2563a6; }
 .mensaje-edicion { margin: 0.75rem 0 0; color: #8a3329; font-size: 0.88rem; }
+.mensaje-edicion p { margin: 0 0 0.35rem; color: inherit; }
+.mensaje-edicion ul { margin: 0; padding-left: 0; list-style: none; }
+.mensaje-edicion li::before { content: "- "; }
+.mensaje-edicion li + li { margin-top: 0.2rem; }
 .acciones-edicion { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1rem; }
 .acciones-edicion button, .btn-cancelar { padding: 0.65rem 1rem; border-radius: 4px; font: inherit; font-weight: 700; cursor: pointer; }
 .btn-cancelar { border: 1px solid #c8d7e8; color: #52677d; background: #fff; }

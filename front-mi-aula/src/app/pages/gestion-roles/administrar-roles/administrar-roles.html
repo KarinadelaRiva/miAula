@@ -12,7 +12,7 @@
       </div>
     </header>
 
-    @if (mensaje) {
+    @if (mensaje && !rolEditando) {
       <div class="mensaje" role="status">{{ mensaje }}</div>
     }
 
@@ -147,7 +147,18 @@
         </div>
 
         @if (mensaje) {
-          <p class="mensaje-edicion" role="alert">{{ mensaje }}</p>
+          @if (erroresEdicion.length > 0) {
+            <div class="mensaje-edicion" role="alert">
+              <p>{{ mensaje }}</p>
+              <ul>
+                @for (detalle of erroresEdicion; track $index) {
+                  <li>{{ detalle }}</li>
+                }
+              </ul>
+            </div>
+          } @else {
+            <p class="mensaje-edicion" role="alert">{{ mensaje }}</p>
+          }
         }
         <div class="acciones-edicion">
           <button type="button" class="btn-cancelar" (click)="cancelarEdicion()" [disabled]="guardando">
