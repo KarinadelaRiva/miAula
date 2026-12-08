@@ -12,10 +12,14 @@ import com.miAula.miAula.exceptions.ResourceNotFoundException;
 import com.miAula.miAula.repository.ComisionRepository;
 import com.miAula.miAula.repository.EventoRepository;
 import com.miAula.miAula.repository.RolRepository;
+import com.miAula.miAula.repository.ReservaRepository;
 import com.miAula.miAula.repository.SolicitudRepository;
+import com.miAula.miAula.repository.UsuarioRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -26,20 +30,28 @@ import java.util.Set;
 @Service
 public class RolService {
 
+    private static final Set<String> CODIGOS_ROLES_PREDETERMINADOS = Set.of("ADMIN", "PROFE");
+
     private final RolRepository rolRepository;
     private final SolicitudRepository solicitudRepository;
     private final ComisionRepository comisionRepository;
     private final EventoRepository eventoRepository;
+    private final ReservaRepository reservaRepository;
+    private final UsuarioRepository usuarioRepository;
 
     public RolService(
             RolRepository rolRepository,
             SolicitudRepository solicitudRepository,
             ComisionRepository comisionRepository,
-            EventoRepository eventoRepository) {
+            EventoRepository eventoRepository,
+            ReservaRepository reservaRepository,
+            UsuarioRepository usuarioRepository) {
         this.rolRepository = rolRepository;
         this.solicitudRepository = solicitudRepository;
         this.comisionRepository = comisionRepository;
         this.eventoRepository = eventoRepository;
+        this.reservaRepository = reservaRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     public List<RolResponseDTO> obtenerTodos() {
@@ -74,10 +86,15 @@ public class RolService {
     @Transactional
     public RolResponseDTO actualizar(Long id, RolRequestDTO dto) {
         Rol rol = obtenerPorId(id);
+        if (CODIGOS_ROLES_PREDETERMINADOS.contains(rol.getCodigo().toUpperCase(Locale.ROOT))) {
+            throw new ResourceConflictException(
+                    "No se pueden editar los roles predeterminados del sistema.");
+        }
+
         String codigo = normalizarCodigo(dto.getCodigo());
         String nombre = dto.getNombre().trim();
         validarUnicidad(codigo, nombre, id);
-        validarPermisosAlActualizar(rol, dto.getPermisos());
+        validarConflictos("actualizar", obtenerConflictosPorPermisos(rol, dto.getPermisos()));
 
         rol.setCodigo(codigo);
         rol.setNombre(nombre);
@@ -87,7 +104,7 @@ public class RolService {
         return aResponseDTO(rolRepository.save(rol));
     }
 
-    private void validarPermisosAlActualizar(
+    private List<String> obtenerConflictosPorPermisos(
             Rol rol, List<Permiso> permisosNuevos) {
         List<String> conflictos = new ArrayList<>();
 
@@ -138,15 +155,46 @@ public class RolService {
             }
         }
 
+        boolean tienePermisoVerReservas = rol.getPermisos().stream()
+                .anyMatch(rolPermiso ->
+                        rolPermiso.getId().getPermiso() == Permiso.RESERVA_ME);
+        boolean conservaPermisoVerReservas = permisosNuevos.contains(Permiso.RESERVA_ME);
+
+        if (Boolean.TRUE.equals(rol.getActivo())
+                && tienePermisoVerReservas
+                && !conservaPermisoVerReservas
+                && reservaRepository.countOngoingActiveReservationsByRoleWithoutOtherPermission(
+                        rol.getId(), LocalDate.now(), LocalTime.now(), Permiso.RESERVA_ME) > 0) {
+            conflictos.add("Permiso 'Ver mis reservas': hay usuarios con este rol que tienen "
+                    + "reservas activas que aún no finalizaron y no conservan el permiso en otro rol");
+        }
+
+        return conflictos;
+    }
+
+    private void validarConflictos(String accion, List<String> conflictos) {
         if (!conflictos.isEmpty()) {
             throw new ResourceConflictException(
-                    "No se puede actualizar el rol:", conflictos);
+                    "No se puede " + accion + " el rol:", conflictos);
         }
     }
 
     @Transactional
     public void eliminar(Long id) {
         Rol rol = obtenerPorId(id);
+        if (CODIGOS_ROLES_PREDETERMINADOS.contains(rol.getCodigo().toUpperCase(Locale.ROOT))) {
+            throw new ResourceConflictException(
+                    "No se pueden eliminar los roles predeterminados del sistema.");
+        }
+
+        List<String> conflictos = obtenerConflictosPorPermisos(rol, List.of());
+        long usuariosConUnicoRol = usuarioRepository.countUsersWithOnlyRole(rol.getId());
+        if (usuariosConUnicoRol > 0) {
+            String sustantivo = usuariosConUnicoRol == 1 ? "usuario quedaría" : "usuarios quedarían";
+            conflictos.add(usuariosConUnicoRol + " " + sustantivo + " sin roles asignados");
+        }
+        validarConflictos("eliminar", conflictos);
+
         rolRepository.delete(rol);
     }
 

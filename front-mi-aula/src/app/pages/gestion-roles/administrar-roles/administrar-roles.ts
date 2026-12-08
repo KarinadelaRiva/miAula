@@ -30,6 +30,7 @@ export class AdministrarRoles implements OnInit {
   guardando = false;
   mensaje = '';
   erroresEdicion: string[] = [];
+  erroresEliminacion: string[] = [];
   rolEditando: Rol | null = null;
   codigoEditado = '';
   nombreEditado = '';
@@ -90,6 +91,10 @@ export class AdministrarRoles implements OnInit {
 
   get gruposPermisosAsignados(): GrupoPermisos[] {
     return this.agruparPermisos(this.rolPermisosModal?.permisos ?? []);
+  }
+
+  esRolPredeterminado(rol: Rol): boolean {
+    return ['ADMIN', 'PROFE'].includes(rol.codigo.toUpperCase());
   }
 
   private agruparPermisos(permisos: string[]): GrupoPermisos[] {
@@ -298,9 +303,14 @@ export class AdministrarRoles implements OnInit {
   }
 
   abrirConfirmacionEliminacion(rol: Rol): void {
+    if (this.esRolPredeterminado(rol)) {
+      this.mensaje = 'No se pueden eliminar los roles predeterminados del sistema.';
+      return;
+    }
     this.rolSeleccionado = rol;
     this.mostrarConfirmacionEliminacion = true;
     this.mensaje = '';
+    this.erroresEliminacion = [];
   }
 
   cancelarEliminacion(): void {
@@ -309,6 +319,7 @@ export class AdministrarRoles implements OnInit {
     }
     this.rolSeleccionado = null;
     this.mostrarConfirmacionEliminacion = false;
+    this.erroresEliminacion = [];
   }
 
   confirmarEliminacion(): void {
@@ -316,13 +327,21 @@ export class AdministrarRoles implements OnInit {
       return;
     }
     const rol = this.rolSeleccionado;
+    if (this.esRolPredeterminado(rol)) {
+      this.mensaje = 'No se pueden eliminar los roles predeterminados del sistema.';
+      this.mostrarConfirmacionEliminacion = false;
+      this.rolSeleccionado = null;
+      return;
+    }
     this.eliminandoRol = true;
     this.mensaje = '';
+    this.erroresEliminacion = [];
     this.rolService.eliminar(rol.id).subscribe({
       next: () => {
         this.eliminandoRol = false;
         this.rolSeleccionado = null;
         this.mostrarConfirmacionEliminacion = false;
+        this.erroresEliminacion = [];
         this.cargarDatos();
         this.mensaje = 'Rol eliminado definitivamente.';
         this.cdr.detectChanges();
@@ -330,10 +349,12 @@ export class AdministrarRoles implements OnInit {
       error: (error: HttpErrorResponse) => {
         console.error('Error eliminando definitivamente el rol:', error);
         this.eliminandoRol = false;
-        this.mensaje = this.obtenerMensajeError(
+        const resultado = this.obtenerMensajeConDetalles(
           error,
           'No se pudo eliminar el rol.'
         );
+        this.mensaje = resultado.mensaje;
+        this.erroresEliminacion = resultado.detalles;
         this.cdr.detectChanges();
       },
     });

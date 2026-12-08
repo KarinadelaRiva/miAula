@@ -24,12 +24,12 @@ public class Rol {
 
     @NotBlank
     @Size(max = 6)
-    @Column(nullable = false, length = 6)
+    @Column(nullable = false, unique = true, length = 6)
     private String codigo;
 
     @NotBlank
     @Size(max = 30)
-    @Column(nullable = false, length = 30)
+    @Column(nullable = false, unique = true, length = 30)
     private String nombre;
 
     @Size(max = 250)
