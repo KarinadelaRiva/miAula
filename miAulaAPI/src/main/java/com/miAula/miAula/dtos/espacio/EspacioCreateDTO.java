@@ -1,15 +1,11 @@
 package com.miAula.miAula.dtos.espacio;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.miAula.miAula.entities.tablas_intermedias.AtributoEspacio;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
 import com.miAula.miAula.util.CodigoUtils;
 import lombok.*;
-
-import java.util.List;
 
 @Builder
 @AllArgsConstructor
@@ -33,5 +29,4 @@ public class EspacioCreateDTO {
 
     private Integer nroPiso;
 
-    private List<AtributoEspacio> atributos;
 }

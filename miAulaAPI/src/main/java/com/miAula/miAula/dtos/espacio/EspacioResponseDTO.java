@@ -1,10 +1,7 @@
 package com.miAula.miAula.dtos.espacio;
 
-import com.miAula.miAula.entities.tablas_intermedias.AtributoEspacio;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
-
-import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -26,8 +23,6 @@ public class EspacioResponseDTO {
 
     @Schema(description = "Número del piso donde se encuentra el espacio", example = "1")
     private Integer nroPiso;
-
-    private List<AtributoEspacio> atributos;
 
     private Boolean activo;
 }

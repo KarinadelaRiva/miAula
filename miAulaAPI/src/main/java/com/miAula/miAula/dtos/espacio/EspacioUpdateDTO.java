@@ -1,15 +1,11 @@
 package com.miAula.miAula.dtos.espacio;
 
-import com.miAula.miAula.entities.tablas_intermedias.AtributoEspacio;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
 import lombok.*;
 import com.miAula.miAula.util.CodigoUtils;
-
-import java.util.List;
 
 @Getter
 @Setter
@@ -38,8 +34,6 @@ public class EspacioUpdateDTO {
 
     @Schema(description = "Número del piso donde se encuentra el espacio", example = "1")
     private Integer nroPiso;
-
-    private List<AtributoEspacio> atributos;
 
     private Boolean activo;
 

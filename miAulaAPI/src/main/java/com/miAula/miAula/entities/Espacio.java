@@ -1,6 +1,5 @@
 package com.miAula.miAula.entities;
 
-import com.miAula.miAula.entities.tablas_intermedias.AtributoEspacio;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
@@ -43,10 +42,6 @@ public class Espacio {
     @Column(nullable = false)
     @Builder.Default
     private Boolean activo = true;
-
-    @OneToMany(mappedBy = "espacio", cascade = CascadeType.ALL, orphanRemoval = true)
-    @Builder.Default
-    private List<AtributoEspacio> atributos = new ArrayList<>();
 
     @OneToMany(mappedBy = "espacio", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
