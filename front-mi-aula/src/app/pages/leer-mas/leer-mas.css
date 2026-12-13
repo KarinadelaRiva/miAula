@@ -15,7 +15,8 @@
 	gap: 20px;
 	padding: 28px 16px 36px;
 	background: url('/fondo.png') center / cover no-repeat;
-	overflow: hidden;
+	overflow-x: hidden;
+	overflow-y: auto;
 }
 
 .leer-mas-page::before {
@@ -195,6 +196,51 @@ h1 {
 	font-size: 1.05rem;
 }
 
+.coverage {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 20px;
+	width: min(100%, 1180px);
+	margin-right: auto;
+	margin-left: auto;
+	padding: 22px;
+	border: 1px solid rgba(255, 255, 255, 0.28);
+	border-radius: 8px;
+	background: rgba(19, 62, 135, 0.76);
+	box-shadow: 0 14px 36px rgba(8, 25, 48, 0.22);
+	backdrop-filter: blur(4px);
+}
+
+.coverage h2 {
+	margin: 0 0 10px;
+	color: #fff;
+}
+
+.coverage-copy p {
+	margin: 0;
+	color: rgba(255, 255, 255, 0.88);
+	line-height: 1.7;
+}
+
+.coverage-list {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.coverage-list li {
+	padding: 12px 14px;
+	border: 1px solid rgba(255, 255, 255, 0.22);
+	border-radius: 6px;
+	color: #fff;
+	background: rgba(255, 255, 255, 0.08);
+}
+
 @media (min-width: 720px) {
 	.leer-mas-page {
 		padding: 36px 24px 44px;
@@ -210,6 +256,16 @@ h1 {
 
 	.features {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.coverage {
+		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+		align-items: center;
+		padding: 28px;
+	}
+
+	.coverage-list {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
 	.feature-item {
@@ -240,7 +296,8 @@ h1 {
 	}
 
 	.info-grid,
-	.features {
+	.features,
+	.coverage {
 		gap: 20px;
 	}
 }
