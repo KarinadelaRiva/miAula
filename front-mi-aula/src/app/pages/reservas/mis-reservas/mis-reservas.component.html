@@ -63,7 +63,8 @@
                 </td>
                 <td>{{ formatHora(reserva.hora_inicio) }} – {{ formatHora(reserva.hora_fin) }}</td>
                 <td>{{ reserva.espacio }}</td>
-                <td class="acciones-reserva">
+                <td>
+                  <div class="acciones-reserva">
                   <button
                     type="button"
                     class="btn-accion btn-finalizar"
@@ -83,6 +84,7 @@
                       Modificar
                     </button>
                   }
+                  </div>
                 </td>
               </tr>
             }
