@@ -115,7 +115,7 @@ export class MisReservasComponent implements OnInit {
 
     this.finalizando.set(true);
     this.error.set('');
-    this.reservaService.eliminarReserva(reserva.id).subscribe({
+    this.reservaService.eliminarMiReserva(reserva.id).subscribe({
       next: () => {
         this.reservas.update(reservas => reservas.filter(item => item.id !== reserva.id));
         this.reservaSeleccionada.set(null);

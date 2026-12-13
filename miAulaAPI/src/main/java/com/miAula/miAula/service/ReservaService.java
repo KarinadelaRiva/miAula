@@ -311,17 +311,24 @@ public class ReservaService {
     }
 
     @Transactional
-    public void desactivarReserva(Long id, String emailSolicitante, boolean esAdministrador) {
+    public void desactivarReserva(Long id) {
         Reserva reserva = obtenerReserva(id);
-        if (!esAdministrador && !Objects.equals(reserva.getSolicitante().getEmail(), emailSolicitante)) {
-            throw new ResourceNotFoundException("Reserva no encontrada con ID: " + id);
-        }
+        desactivarReserva(reserva);
+    }
 
+    @Transactional
+    public void desactivarReserva(Long id, String emailSolicitante) {
+        Reserva reserva = reservaRepository.findByIdAndSolicitante_Email(id, emailSolicitante)
+                .orElseThrow(() -> new ResourceNotFoundException("Reserva no encontrada con ID: " + id));
+        desactivarReserva(reserva);
+    }
+
+    private void desactivarReserva(Reserva reserva) {
         reserva.setActivo(false);
 
         Reserva guardada = reservaRepository.save(reserva);
 
-        if (esAdministrador && esFinalizacionAnticipada(guardada)) {
+        if (esFinalizacionAnticipada(guardada)) {
             notificarFinalizacionAnticipada(guardada);
         }
     }
@@ -468,7 +475,7 @@ public class ReservaService {
                         + descripcionDestino(reserva)
                         + " en el espacio "
                         + reserva.getEspacio().getNombre()
-                        + " fue finalizada anticipadamente por administración. "
+                        + " fue finalizada anticipadamente por un usuario autorizado. "
                         + "La fecha de finalización prevista era "
                         + reserva.getDiaDeFin()
                         + ".";

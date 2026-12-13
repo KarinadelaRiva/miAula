@@ -121,10 +121,7 @@ export class DashboardComponent {
 
 
   tienePermiso(...permisosRequeridos: string[]): boolean {
-    const permisosUsuario = this.permisoService.permisosUsuario();
-    return permisosRequeridos.some((permiso) =>
-      permisosUsuario.includes(permiso)
-    );
+    return this.permisoService.tienePermiso(...permisosRequeridos);
   }
 
 

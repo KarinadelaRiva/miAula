@@ -27,6 +27,7 @@
       <div class="header-actions">
 
         <a
+          *ngIf="permisoService.tienePermiso('EVENTO_CREAR')"
           routerLink="/gestion-evento/registrar-evento"
           class="btn-nuevo">
 
@@ -162,7 +163,7 @@
               Estado
             </th>
 
-            <th>
+            <th *ngIf="permisoService.tienePermiso('EVENTO_EDITAR', 'EVENTO_ELIMINAR')">
               Acciones
             </th>
 
@@ -233,11 +234,14 @@
             </td>
 
 
-            <td data-label="Acciones">
+            <td
+              *ngIf="permisoService.tienePermiso('EVENTO_EDITAR', 'EVENTO_ELIMINAR')"
+              data-label="Acciones">
 
               <div class="acciones">
 
                 <button
+                  *ngIf="permisoService.tienePermiso('EVENTO_EDITAR')"
                   type="button"
                   class="btn-editar"
                   (click)="editarEvento(evento)">
@@ -248,7 +252,7 @@
 
 
                 <button
-                  *ngIf="evento.activo"
+                  *ngIf="evento.activo && permisoService.tienePermiso('EVENTO_ELIMINAR')"
                   type="button"
                   class="btn-deshabilitar"
                   (click)="abrirModalDeshabilitar(evento)">
@@ -259,7 +263,7 @@
 
 
                 <button
-                  *ngIf="!evento.activo"
+                  *ngIf="!evento.activo && permisoService.tienePermiso('EVENTO_ELIMINAR')"
                   type="button"
                   class="btn-activar"
                   (click)="abrirModalActivar(evento)">
@@ -463,6 +467,7 @@
         <button
           type="button"
           class="btn-guardar"
+          *ngIf="permisoService.tienePermiso('EVENTO_EDITAR')"
           (click)="guardarCambios()"
           [disabled]="guardando">
 
@@ -568,6 +573,7 @@
         type="button"
         [class.modal-btn-deshabilitar]="accionModal === 'deshabilitar'"
         [class.modal-btn-activar]="accionModal === 'activar'"
+        *ngIf="permisoService.tienePermiso('EVENTO_ELIMINAR')"
         (click)="confirmarCambioEstado()"
         [disabled]="procesandoEstado">
 

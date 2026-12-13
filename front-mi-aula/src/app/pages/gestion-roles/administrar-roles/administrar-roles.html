@@ -7,7 +7,9 @@
         <p>Consultá roles, revisá sus permisos y gestioná su estado.</p>
       </div>
       <div class="header-acciones">
-        <a routerLink="/gestion-roles/registrar-rol" class="btn-nuevo">+ Nuevo rol</a>
+        @if (permisoService.tienePermiso('ROL_CREAR')) {
+          <a routerLink="/gestion-roles/registrar-rol" class="btn-nuevo">+ Nuevo rol</a>
+        }
         <a routerLink="/dashboard" class="btn-volver">← Volver</a>
       </div>
     </header>
@@ -51,7 +53,7 @@
               <th>Rol</th>
               <th>Permisos asignados</th>
               <th>Estado</th>
-              <th>Acciones</th>
+              <th *ngIf="permisoService.tienePermiso('ROL_EDITAR', 'ROL_ELIMINAR')">Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -77,16 +79,20 @@
                     {{ rol.activo ? 'Activo' : 'Inactivo' }}
                   </span>
                 </td>
-                <td data-label="Acciones">
+                <td
+                  *ngIf="permisoService.tienePermiso('ROL_EDITAR', 'ROL_ELIMINAR')"
+                  data-label="Acciones">
                   <div class="acciones">
-                    <button
-                      type="button"
-                      class="btn-editar"
-                      (click)="editarRol(rol)"
-                      [disabled]="esRolPredeterminado(rol)"
-                      [title]="esRolPredeterminado(rol) ? 'Este rol está protegido y no se puede editar.' : ''">
-                      Editar
-                    </button>
+                    @if (permisoService.tienePermiso('ROL_EDITAR')) {
+                      <button
+                        type="button"
+                        class="btn-editar"
+                        (click)="editarRol(rol)"
+                        [disabled]="esRolPredeterminado(rol)"
+                        [title]="esRolPredeterminado(rol) ? 'Este rol está protegido y no se puede editar.' : ''">
+                        Editar
+                      </button>
+                    }
                     @if (esRolPredeterminado(rol)) {
                       <button
                         type="button"
@@ -95,7 +101,7 @@
                         title="Este rol está protegido y no se puede eliminar.">
                         Protegido
                       </button>
-                    } @else {
+                    } @else if (permisoService.tienePermiso('ROL_ELIMINAR')) {
                       <button
                         type="button"
                         class="btn-eliminar"
@@ -181,9 +187,11 @@
           <button type="button" class="btn-cancelar" (click)="cancelarEdicion()" [disabled]="guardando">
             Cancelar
           </button>
-          <button type="button" class="btn-guardar" (click)="guardarEdicion()" [disabled]="guardando">
-            {{ guardando ? 'Guardando...' : 'Guardar cambios' }}
-          </button>
+          @if (permisoService.tienePermiso('ROL_EDITAR')) {
+            <button type="button" class="btn-guardar" (click)="guardarEdicion()" [disabled]="guardando">
+              {{ guardando ? 'Guardando...' : 'Guardar cambios' }}
+            </button>
+          }
         </div>
       </section>
     }
@@ -267,13 +275,15 @@
           [disabled]="eliminandoRol">
           Cancelar
         </button>
-        <button
-          type="button"
-          class="btn-eliminar"
-          (click)="confirmarEliminacion()"
-          [disabled]="eliminandoRol">
-          {{ eliminandoRol ? 'Eliminando...' : 'Eliminar definitivamente' }}
-        </button>
+        @if (permisoService.tienePermiso('ROL_ELIMINAR')) {
+          <button
+            type="button"
+            class="btn-eliminar"
+            (click)="confirmarEliminacion()"
+            [disabled]="eliminandoRol">
+            {{ eliminandoRol ? 'Eliminando...' : 'Eliminar definitivamente' }}
+          </button>
+        }
       </footer>
     </section>
   </div>

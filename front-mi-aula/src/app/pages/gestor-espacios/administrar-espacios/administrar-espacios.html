@@ -7,7 +7,9 @@
         <p>Consultá, modificá y administrá los espacios educativos.</p>
       </div>
       <div class="header-actions">
-        <button routerLink="/espacios/registrar" class="btn-nuevo">+ Nuevo espacio</button>
+        @if (permisoService.tienePermiso('ESPACIO_CREAR')) {
+          <button routerLink="/espacios/registrar" class="btn-nuevo">+ Nuevo espacio</button>
+        }
         <button routerLink="/dashboard" class="btn-volver">← Volver</button>
       </div>
     </div>
@@ -40,48 +42,58 @@
             <th>Capacidad</th>
             <th>Piso</th>
             <th>Estado</th>
-            <th>Acciones</th>
+            @if (permisoService.tienePermiso('ESPACIO_EDITAR', 'ESPACIO_ELIMINAR')) {
+              <th>Acciones</th>
+            }
           </tr>
         </thead>
         <tbody>
           @for (espacio of listaEspacios(); track espacio.id) {
-            <tr>
             @if (espacioEditando()?.id === espacio.id) {
-
-              <td class="edicion-datos"><input [(ngModel)]="codigoEditado" maxlength="6" pattern="[A-Za-z0-9]{6}" aria-label="Editar código" /></td>
-              <td><input [(ngModel)]="nombreEditado" aria-label="Editar nombre" /></td>
-              <td><input [(ngModel)]="capacidadEditado" type="number" min="1" aria-label="Editar capacidad" /></td>
-              <td><input [(ngModel)]="pisoEditado" type="number" aria-label="Editar piso" /></td>
-
-              <td><span class="estado" [class.inactivo]="!estaHabilitado(espacio)">{{ espacio.activo ? 'Activo' : 'Eliminado' }}</span></td>
-              <td class="acciones">
-                <button type="button" class="btn-guardar" (click)="guardarEdicion()">Guardar</button>
-                <button type="button" class="btn-cancelar" (click)="cancelarEdicion()">Cancelar</button>
-              </td>
+              <tr>
+                <td class="edicion-datos"><input [(ngModel)]="codigoEditado" maxlength="6" pattern="[A-Za-z0-9]{6}" aria-label="Editar código" /></td>
+                <td><input [(ngModel)]="nombreEditado" aria-label="Editar nombre" /></td>
+                <td><input [(ngModel)]="capacidadEditado" type="number" min="1" aria-label="Editar capacidad" /></td>
+                <td><input [(ngModel)]="pisoEditado" type="number" aria-label="Editar piso" /></td>
+                <td><span class="estado" [class.inactivo]="!estaHabilitado(espacio)">{{ espacio.activo ? 'Activo' : 'Eliminado' }}</span></td>
+                @if (permisoService.tienePermiso('ESPACIO_EDITAR', 'ESPACIO_ELIMINAR')) {
+                  <td class="acciones">
+                    @if (permisoService.tienePermiso('ESPACIO_EDITAR')) {
+                      <button type="button" class="btn-guardar" (click)="guardarEdicion()">Guardar</button>
+                    }
+                    <button type="button" class="btn-cancelar" (click)="cancelarEdicion()">Cancelar</button>
+                  </td>
+                  }
+              </tr>
             } @else {
-                            <td><strong>{{ espacio.codigo }}</strong></td>
-              <td>{{ espacio.nombre }}</td>
-              <td>{{ espacio.capacidad }} personas</td>
-              <td>{{ espacio.nroPiso }}</td>
-              <td>
-                <span class="estado" [class.inactivo]="!estaHabilitado(espacio)">
-                  {{ estaHabilitado(espacio) ? 'Habilitado' : 'Deshabilitado' }}
-                </span>
-              </td>
-              <td class="acciones">
-                <button type="button" class="btn-editar" (click)="editarEspacio(espacio)">Editar</button>
-                @if (estaHabilitado(espacio)) {
-                  <button type="button" class="btn-eliminar" (click)="abrirConfirmacionEstado(espacio)">
-                    Deshabilitar
-                  </button>
-                } @else {
-                  <button type="button" class="btn-reactivar" (click)="abrirConfirmacionEstado(espacio)">
-                    Habilitar
-                  </button>
+              <tr>
+                <td><strong>{{ espacio.codigo }}</strong></td>
+                <td>{{ espacio.nombre }}</td>
+                <td>{{ espacio.capacidad }} personas</td>
+                <td>{{ espacio.nroPiso }}</td>
+                <td>
+                  <span class="estado" [class.inactivo]="!estaHabilitado(espacio)">
+                    {{ estaHabilitado(espacio) ? 'Habilitado' : 'Deshabilitado' }}
+                  </span>
+                </td>
+                @if (permisoService.tienePermiso('ESPACIO_EDITAR', 'ESPACIO_ELIMINAR')) {
+                  <td class="acciones">
+                    @if (permisoService.tienePermiso('ESPACIO_EDITAR')) {
+                      <button type="button" class="btn-editar" (click)="editarEspacio(espacio)">Editar</button>
+                    }
+                    @if (estaHabilitado(espacio) && permisoService.tienePermiso('ESPACIO_ELIMINAR')) {
+                      <button type="button" class="btn-eliminar" (click)="abrirConfirmacionEstado(espacio)">
+                        Deshabilitar
+                      </button>
+                    } @else if (permisoService.tienePermiso('ESPACIO_ELIMINAR')) {
+                      <button type="button" class="btn-reactivar" (click)="abrirConfirmacionEstado(espacio)">
+                        Habilitar
+                      </button>
+                    }
+                  </td>
                 }
-              </td>
+              </tr>
             }
-            </tr>
           }
         </tbody>
       </table>
@@ -143,16 +155,18 @@
             [disabled]="actualizandoEstado()">
             Cancelar
           </button>
-          <button
-            type="button"
-            class="modal-btn-eliminar"
-            [class.modal-btn-habilitar]="!espacioSeleccionado()!.activo"
-            (click)="confirmarCambioEstado()"
-            [disabled]="actualizandoEstado()">
-            {{ actualizandoEstado()
-              ? 'Actualizando...'
-              : (espacioSeleccionado()!.activo ? 'Deshabilitar' : 'Habilitar') }}
-          </button>
+          @if (permisoService.tienePermiso('ESPACIO_ELIMINAR')) {
+            <button
+              type="button"
+              class="modal-btn-eliminar"
+              [class.modal-btn-habilitar]="!espacioSeleccionado()!.activo"
+              (click)="confirmarCambioEstado()"
+              [disabled]="actualizandoEstado()">
+              {{ actualizandoEstado()
+                ? 'Actualizando...'
+                : (espacioSeleccionado()!.activo ? 'Deshabilitar' : 'Habilitar') }}
+            </button>
+          }
         </div>
       </div>
     </div>

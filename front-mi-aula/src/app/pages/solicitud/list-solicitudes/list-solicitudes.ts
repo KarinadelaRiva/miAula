@@ -4,6 +4,7 @@ import { Solicitud as SolicitudService } from '../../../services/solicitud';
 import type { SolicitudData as SolicitudModel } from '../../../services/solicitud';
 import { UsuarioService } from '../../../services/usuario-service/usuario-service';
 import { RouterLink } from "@angular/router";
+import { PermisoService } from '../../../services/permiso-service';
 
 
 @Component({
@@ -15,6 +16,7 @@ import { RouterLink } from "@angular/router";
 export class ListSolicitudes implements OnInit {
   private solicitudService = inject(SolicitudService);
   private usuarioService = inject(UsuarioService);
+  readonly permisoService = inject(PermisoService);
   private esAdministrador = signal(false);
   errorMensaje = signal<string | null>(null);
   cargando = signal(false);
@@ -77,6 +79,7 @@ export class ListSolicitudes implements OnInit {
   }
 
   setComentarioEditing(v: string): void {
+    if (!this.permisoService.tienePermiso('SOLICITUD_PROCESAR')) return;
     this._comentarioEditing.set(v);
   }
 
@@ -85,6 +88,7 @@ export class ListSolicitudes implements OnInit {
   }
 
   saveComentarioEstado(): void {
+    if (!this.permisoService.tienePermiso('SOLICITUD_PROCESAR')) return;
     const s = this._selected();
     if (!s || s.id == null) return;
     const idStr = String(s.id);

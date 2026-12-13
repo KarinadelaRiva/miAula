@@ -116,6 +116,10 @@ export class ReservaService {
     return this.http.delete<void>(`${this.api}/${id}`);
   }
 
+  eliminarMiReserva(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/mi-reserva/${id}`);
+  }
+
   private obtenerReservasPorEstado(url: string): Observable<Reserva[]> {
     return this.http.get<ReservaApiResponse[]>(url).pipe(
       map(reservas => reservas.map(reserva => this.reservaApiToReserva(reserva)))

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Recurso } from '../../../models/recurso';
 import { RecursoService } from '../../../services/recurso-service/recurso-service';
 import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
+import { PermisoService } from '../../../services/permiso-service';
 
 @Component({
   selector: 'app-administrar-recursos',
@@ -13,6 +14,7 @@ import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
 })
 export class AdministrarRecursos {
   recursoService = inject(RecursoService);
+  readonly permisoService = inject(PermisoService);
 
   paginaActual = signal(1);
   limite = 8;

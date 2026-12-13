@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
@@ -22,6 +23,8 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     List<Reserva> findBySolicitante_EmailAndActivoTrue(String email);
 
     List<Reserva> findBySolicitante_EmailAndActivoFalse(String email);
+
+    Optional<Reserva> findByIdAndSolicitante_Email(Long id, String email);
 
     @Query("SELECT r FROM Reserva r WHERE r.activo = true AND (r.diaDeFin > :fecha "
             + "OR (r.diaDeFin = :fecha AND r.horaDeFin >= :hora))")

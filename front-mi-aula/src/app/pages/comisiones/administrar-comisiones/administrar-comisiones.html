@@ -13,6 +13,7 @@
       <div class="header-actions">
 
         <button
+          *ngIf="permisoService.tienePermiso('COMISION_CREAR')"
           type="button"
           routerLink="/gestion-comisiones/registrar-comision"
           class="btn-nuevo">
@@ -58,7 +59,7 @@
             <th>Carrera</th>
             <th>Profesor</th>
             <th>Estado</th>
-            <th>Acciones</th>
+            <th *ngIf="permisoService.tienePermiso('COMISION_EDITAR', 'COMISION_ELIMINAR')">Acciones</th>
           </tr>
         </thead>
 
@@ -92,9 +93,13 @@
                 {{ comision.activo ? 'Activa' : 'Deshabilitada' }}
               </td>
 
-              <td data-label="Acciones" class="acciones">
+              <td
+                *ngIf="permisoService.tienePermiso('COMISION_EDITAR', 'COMISION_ELIMINAR')"
+                data-label="Acciones"
+                class="acciones">
 
                 <button
+                  *ngIf="permisoService.tienePermiso('COMISION_EDITAR')"
                   type="button"
                   class="btn-editar"
                   [disabled]="!comision.activo"
@@ -103,7 +108,7 @@
                 </button>
 
                 <button
-                  *ngIf="comision.activo"
+                  *ngIf="comision.activo && permisoService.tienePermiso('COMISION_ELIMINAR')"
                   type="button"
                   class="btn-eliminar"
                   (click)="abrirConfirmacionEstado(comision)">
@@ -111,7 +116,7 @@
                 </button>
 
                 <button
-                  *ngIf="!comision.activo"
+                  *ngIf="!comision.activo && permisoService.tienePermiso('COMISION_ELIMINAR')"
                   type="button"
                   class="btn-editar"
                   (click)="abrirConfirmacionEstado(comision)">
@@ -180,11 +185,15 @@
                 Activa
               </td>
 
-              <td data-label="Acciones" class="acciones">
+              <td
+                *ngIf="permisoService.tienePermiso('COMISION_EDITAR', 'COMISION_ELIMINAR')"
+                data-label="Acciones"
+                class="acciones">
 
                 <button
                   type="button"
                   class="btn-guardar"
+                  *ngIf="permisoService.tienePermiso('COMISION_EDITAR')"
                   (click)="guardarEdicion()">
                   Guardar
                 </button>
@@ -280,6 +289,7 @@
       <button
         type="button"
         class="modal-btn-eliminar"
+        *ngIf="permisoService.tienePermiso('COMISION_ELIMINAR')"
         [class.modal-btn-habilitar]="!comisionSeleccionada?.activo"
         (click)="confirmarCambioEstado()"
         [disabled]="actualizandoEstado">

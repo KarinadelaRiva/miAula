@@ -96,12 +96,17 @@ public class ReservaController {
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('RESERVA_ELIMINAR')")
-    public ResponseEntity<Void> desactivarReserva(
+    public ResponseEntity<Void> desactivarReserva(@PathVariable Long id) {
+        reservaService.desactivarReserva(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("mi-reserva/{id}")
+    @PreAuthorize("hasAuthority('SOLICITUD_CREAR')")
+    public ResponseEntity<Void> desactivarMiReserva(
             @PathVariable Long id,
             Authentication authentication) {
-        boolean esAdministrador = authentication.getAuthorities().stream()
-                .anyMatch(authority -> "ROLE_ADMINISTRADOR".equals(authority.getAuthority()));
-        reservaService.desactivarReserva(id, authentication.getName(), esAdministrador);
+        reservaService.desactivarReserva(id, authentication.getName());
         return ResponseEntity.noContent().build();
     }
 

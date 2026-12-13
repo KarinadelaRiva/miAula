@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectorRef,
   Component,
+  inject,
   OnInit
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -14,6 +15,7 @@ import {
   MateriaService,
   MateriaUpdateDTO
 } from '../../../services/materia-service/materia-service';
+import { PermisoService } from '../../../services/permiso-service';
 
 
 @Component({
@@ -28,6 +30,7 @@ import {
   styleUrls: ['./administrar-materias.css']
 })
 export class AdministrarMaterias implements OnInit {
+  readonly permisoService = inject(PermisoService);
 
   // ============================================================
   // MATERIAS

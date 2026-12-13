@@ -11,6 +11,13 @@ export class PermisoService {
 
   permisosUsuario = signal<string[]>([]);
 
+  tienePermiso(...permisosRequeridos: string[]): boolean {
+    const permisosUsuario = this.permisosUsuario();
+    return permisosRequeridos.some((permiso) =>
+      permisosUsuario.includes(permiso)
+    );
+  }
+
   obtenerPermisosUsuario(): Observable<string[]> {
     return this.http.get<string[]>(this.apiUrl).pipe(
       tap((permisos) => this.permisosUsuario.set(permisos))
