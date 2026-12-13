@@ -234,12 +234,22 @@ public class ReservaService {
         if (dto.getFechaInicio().isBefore(LocalDate.now())) {
             throw new EntityValidationException("La fecha de inicio no puede ser anterior a hoy.");
         }
-        if (!dto.getFechaFin().isAfter(dto.getFechaInicio())) {
-            throw new EntityValidationException("La fecha de fin debe ser posterior a la de inicio.");
+        if (dto.getFechaFin().isBefore(dto.getFechaInicio())) {
+            throw new EntityValidationException("La fecha de fin no puede ser anterior a la de inicio.");
+        }
+        if (!incluyeDiaSemana(dto.getFechaInicio(), dto.getFechaFin(), dto.getDiaSemana())) {
+            throw new EntityValidationException("El rango de fechas no incluye el día de la semana seleccionado.");
         }
         if (!dto.getHoraFin().isAfter(dto.getHoraInicio())) {
             throw new EntityValidationException("La hora de fin debe ser posterior a la de inicio.");
         }
+    }
+
+    private boolean incluyeDiaSemana(LocalDate inicio, LocalDate fin, DiaSemana diaSemana) {
+        int diaInicio = inicio.getDayOfWeek().getValue();
+        int diaObjetivo = diaSemana.ordinal() + 1;
+        int diasHastaDiaObjetivo = Math.floorMod(diaObjetivo - diaInicio, 7);
+        return !inicio.plusDays(diasHastaDiaObjetivo).isAfter(fin);
     }
 
     private void validarEspacioYComision(Espacio espacio, Comision comision) {

@@ -176,11 +176,18 @@
             <span *ngIf="form.get('fecha_fin')?.touched && form.get('fecha_fin')?.hasError('required')" class="error-message">
               La fecha de fin es requerida.
             </span>
-            <span *ngIf="form.get('fecha_fin')?.touched && form.get('fecha_fin')?.hasError('fechaNoPosteriorAHoy')" class="error-message">
-              La fecha de fin debe ser posterior a hoy.
+            <span *ngIf="form.get('fecha_fin')?.touched && form.get('fecha_fin')?.hasError('fechaAnteriorAHoy')" class="error-message">
+              La fecha de fin no puede ser anterior a hoy.
             </span>
             <span *ngIf="form.get('fecha_fin')?.touched && form.hasError('rangoFechasInvalido')" class="error-message">
-              La fecha de fin debe ser posterior a la fecha de inicio.
+              La fecha de fin no puede ser anterior a la fecha de inicio.
+            </span>
+            <span
+              *ngIf="(form.get('fecha_inicio')?.touched || form.get('fecha_fin')?.touched || form.get('dia_semana')?.touched)
+                && form.hasError('diaSemanaFueraDeRango')"
+              class="error-message"
+            >
+              El rango de fechas no incluye el día de la semana seleccionado.
             </span>
           </div>
         </div>

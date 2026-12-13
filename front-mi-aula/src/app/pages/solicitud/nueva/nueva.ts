@@ -65,8 +65,7 @@ export class Nueva implements OnInit {
     const hoy = new Date();
     this.fechaMinima = this.toDateInputValue(hoy);
     this.fechaMinimaNueva = this.fechaMinima;
-    hoy.setDate(hoy.getDate() + 1);
-    this.fechaFinMinima = this.toDateInputValue(hoy);
+    this.fechaFinMinima = this.fechaMinima;
     this.fechaFinMinimaNueva = this.fechaFinMinima;
 
     this.form = this.fb.group({
@@ -80,7 +79,7 @@ export class Nueva implements OnInit {
       nuevo_espacio_id: [null, [Validators.required]],
       comision_id: [null, [Validators.required]]
     }, {
-      validators: [this.rangoFechasValido, this.rangoHorasValido],
+      validators: [this.rangoFechasValido, this.rangoHorasValido, this.diaSemanaIncluidoEnRango],
     });
 
     this.usuarioService.me().subscribe({
@@ -102,12 +101,36 @@ export class Nueva implements OnInit {
     control.value && control.value < this.fechaMinima ? { fechaAnteriorAHoy: true } : null;
 
   private readonly fechaPosteriorAHoy: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
-    control.value && control.value <= this.fechaMinimaNueva ? { fechaNoPosteriorAHoy: true } : null;
+    control.value && control.value < this.fechaMinimaNueva ? { fechaAnteriorAHoy: true } : null;
 
   private readonly rangoFechasValido: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
     const fechaInicio = control.get('fecha_inicio')?.value;
     const fechaFin = control.get('fecha_fin')?.value;
-    return fechaInicio && fechaFin && fechaInicio >= fechaFin ? { rangoFechasInvalido: true } : null;
+    return fechaInicio && fechaFin && fechaInicio > fechaFin ? { rangoFechasInvalido: true } : null;
+  };
+
+  private readonly diaSemanaIncluidoEnRango: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+    const fechaInicio = control.get('fecha_inicio')?.value;
+    const fechaFin = control.get('fecha_fin')?.value;
+    const diaSemana = control.get('dia_semana')?.value;
+    if (!fechaInicio || !fechaFin || !diaSemana || fechaInicio > fechaFin) return null;
+
+    const diasSemana: Record<string, number> = {
+      DOMINGO: 0,
+      LUNES: 1,
+      MARTES: 2,
+      MIERCOLES: 3,
+      JUEVES: 4,
+      VIERNES: 5,
+      SABADO: 6,
+    };
+    const inicioUTC = Date.parse(`${fechaInicio}T00:00:00Z`);
+    const finUTC = Date.parse(`${fechaFin}T00:00:00Z`);
+    const duracionDias = (finUTC - inicioUTC) / 86_400_000;
+    const diaInicio = new Date(inicioUTC).getUTCDay();
+    const diasHastaDiaElegido = (diasSemana[diaSemana] - diaInicio + 7) % 7;
+
+    return diasHastaDiaElegido <= duracionDias ? null : { diaSemanaFueraDeRango: true };
   };
 
   private readonly rangoHorasValido: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
@@ -135,7 +158,7 @@ export class Nueva implements OnInit {
   actualizarFechaFinMinima(): void {
     const fechaInicio = this.form.get('fecha_inicio')?.value;
     this.fechaFinMinima = fechaInicio
-      ? this.maxFecha(this.fechaFinMinimaNueva, this.sumarDias(fechaInicio, 1))
+      ? this.maxFecha(this.fechaFinMinimaNueva, fechaInicio)
       : this.fechaFinMinimaNueva;
   }
 
@@ -166,7 +189,7 @@ export class Nueva implements OnInit {
     const fechaInicioReserva = this.maxFecha(reserva.fechaInicio, fechaInicio);
     this.fechaFinMinima = this.maxFecha(
       this.fechaFinMinimaNueva,
-      this.sumarDias(fechaInicioReserva, 1)
+      fechaInicioReserva
     );
     const fechaFin = this.maxFecha(reserva.fechaFin, this.fechaFinMinima);
 
@@ -196,7 +219,7 @@ export class Nueva implements OnInit {
   cargarRecursosDisponibles(): void {
     const { fecha_inicio, fecha_fin, dia_semana, hora_inicio, hora_fin } = this.form.getRawValue();
     if (!fecha_inicio || !fecha_fin || !dia_semana || !hora_inicio || !hora_fin
-      || fecha_inicio > fecha_fin || hora_inicio >= hora_fin) {
+      || fecha_inicio > fecha_fin || hora_inicio >= hora_fin || this.form.hasError('diaSemanaFueraDeRango')) {
       this.consultaDisponibilidadId++;
       this.recursosDisponibles = [];
       this.disponibilidadConsultada = false;
