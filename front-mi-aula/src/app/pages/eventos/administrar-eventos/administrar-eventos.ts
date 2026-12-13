@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectorRef,
   Component,
+  inject,
   OnInit
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -22,6 +23,7 @@ import {
   Usuario
 } from '../../../models/usuario';
 import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
+import { PermisoService } from '../../../services/permiso-service';
 
 
 @Component({
@@ -36,6 +38,7 @@ import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
   styleUrls: ['./administrar-eventos.css']
 })
 export class AdministrarEventos implements OnInit {
+  readonly permisoService = inject(PermisoService);
 
   // ============================================================
   // EVENTOS

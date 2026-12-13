@@ -117,16 +117,26 @@
                 <div class="comentario-edit">
                     <label for="comentario_estado"><strong>Comentario estado:</strong></label>
                     <hr />
-                    <textarea id="comentario_estado" rows="3" maxlength="1000" class="form-control" [value]="comentarioEditing()" (input)="setComentarioEditing($any($event.target).value)"></textarea>
-                    <div class="actions">
-                        <button class="btn" (click)="saveComentarioEstado()" [disabled]="isSavingComment()">Guardar comentario</button>
-                    </div>
+                    <textarea
+                        id="comentario_estado"
+                        rows="3"
+                        maxlength="1000"
+                        class="form-control"
+                        [value]="comentarioEditing()"
+                        [disabled]="!permisoService.tienePermiso('SOLICITUD_PROCESAR')"
+                        (input)="setComentarioEditing($any($event.target).value)">
+                    </textarea>
+                    @if (permisoService.tienePermiso('SOLICITUD_PROCESAR')) {
+                        <div class="actions">
+                            <button class="btn" (click)="saveComentarioEstado()" [disabled]="isSavingComment()">Guardar comentario</button>
+                        </div>
+                    }
                 </div>
                 
             </div>
 
             <footer class="modal-footer">
-                    @if (isAdmin() && selectedSolicitud()?.estado === 'PENDIENTE') {
+                    @if (permisoService.tienePermiso('SOLICITUD_PROCESAR') && selectedSolicitud()?.estado === 'PENDIENTE') {
                     <div class="admin-actions">
                         <button class="btn primary" (click)="confirmApprove()" [disabled]="isSavingComment() || validandoAprobacion()">
                             {{ validandoAprobacion() ? 'Verificando...' : 'Aceptar Solicitud' }}
@@ -171,14 +181,16 @@
                     <button type="button" class="btn secondary" (click)="cancelarConfirmacion()">
                         Cancelar
                     </button>
-                    <button
-                        type="button"
-                        class="btn"
-                        [class.primary]="confirmacionAccion() === 'aprobar'"
-                        [class.danger]="confirmacionAccion() === 'rechazar'"
-                        (click)="confirmarAccion()">
-                        {{ confirmacionAccion() === 'aprobar' ? 'Aceptar solicitud' : 'Rechazar solicitud' }}
-                    </button>
+                    @if (permisoService.tienePermiso('SOLICITUD_PROCESAR')) {
+                        <button
+                            type="button"
+                            class="btn"
+                            [class.primary]="confirmacionAccion() === 'aprobar'"
+                            [class.danger]="confirmacionAccion() === 'rechazar'"
+                            (click)="confirmarAccion()">
+                            {{ confirmacionAccion() === 'aprobar' ? 'Aceptar solicitud' : 'Rechazar solicitud' }}
+                        </button>
+                    }
                 </footer>
             </section>
         </div>

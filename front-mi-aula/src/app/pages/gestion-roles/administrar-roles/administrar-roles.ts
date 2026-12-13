@@ -5,6 +5,7 @@ import { RouterModule } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Rol, RolRequest } from '../../../models/rol';
 import { RolService } from '../../../services/rol-service/rol-service';
+import { PermisoService } from '../../../services/permiso-service';
 
 interface GrupoPermisos {
   entidad: string;
@@ -19,6 +20,7 @@ interface GrupoPermisos {
   styleUrl: './administrar-roles.css',
 })
 export class AdministrarRoles implements OnInit {
+  readonly permisoService = inject(PermisoService);
   private readonly rolService = inject(RolService);
   private readonly cdr = inject(ChangeDetectorRef);
 

@@ -7,7 +7,9 @@
         <p>Consultá, modificá y administrá las cuentas del sistema.</p>
       </div>
       <div class="header-actions">
-        <button routerLink="/gestionUsuarios/registrarUsuario" class="btn-nuevo">+ Nuevo usuario</button>
+        @if (permisoService.tienePermiso('USUARIO_CREAR')) {
+          <button routerLink="/gestionUsuarios/registrarUsuario" class="btn-nuevo">+ Nuevo usuario</button>
+        }
         <button routerLink="/dashboard" class="btn-volver">← Volver</button>
       </div>
     </div>
@@ -49,7 +51,9 @@
             <th>Email</th>
             <th>Rol</th>
             <th>Estado</th>
-            <th>Acciones</th>
+            @if (permisoService.tienePermiso('USUARIO_EDITAR', 'USUARIO_ELIMINAR')) {
+              <th>Acciones</th>
+            }
           </tr>
         </thead>
         <tbody>
@@ -93,10 +97,14 @@
                   }
                 </td>
                 <td><span class="estado" [class.inactivo]="!u.activo">{{ u.activo ? 'Activo' : 'Eliminado' }}</span></td>
-                <td class="acciones">
-                  <button type="button" class="btn-guardar" (click)="guardarEdicion()">Guardar</button>
-                  <button type="button" class="btn-cancelar" (click)="cancelarEdicion()">Cancelar</button>
-                </td>
+                @if (permisoService.tienePermiso('USUARIO_EDITAR', 'USUARIO_ELIMINAR')) {
+                  <td class="acciones">
+                    @if (permisoService.tienePermiso('USUARIO_EDITAR')) {
+                      <button type="button" class="btn-guardar" (click)="guardarEdicion()">Guardar</button>
+                    }
+                    <button type="button" class="btn-cancelar" (click)="cancelarEdicion()">Cancelar</button>
+                  </td>
+                }
               </tr>
               @if (errorEdicion() || errorRoles()) {
                 <tr class="error-edicion-fila">
@@ -123,16 +131,18 @@
                 <td>{{ u.roles.join(', ') }}</td>
                 <td><span class="estado" [class.inactivo]="!u.activo">{{ u.activo ? 'Activo' : 'Eliminado' }}</span></td>
                 <td class="acciones">
-                  <button type="button" class="btn-editar" (click)="editarUsuario(u)">Editar</button>
-                  <button
-                    type="button"
-                    class="btn-cancelar"
-                    (click)="abrirConfirmacionRestablecimiento(u)"
-                    [disabled]="restableciendoUsuarioId() === u.id"
-                    [attr.aria-label]="'Restablecer contraseña de ' + u.nombre + ' ' + u.apellido">
-                    {{ restableciendoUsuarioId() === u.id ? 'Enviando...' : 'Restablecer clave' }}
-                  </button>
-                  @if (u.activo) {
+                  @if (permisoService.tienePermiso('USUARIO_EDITAR')) {
+                    <button type="button" class="btn-editar" (click)="editarUsuario(u)">Editar</button>
+                    <button
+                      type="button"
+                      class="btn-cancelar"
+                      (click)="abrirConfirmacionRestablecimiento(u)"
+                      [disabled]="restableciendoUsuarioId() === u.id"
+                      [attr.aria-label]="'Restablecer contraseña de ' + u.nombre + ' ' + u.apellido">
+                      {{ restableciendoUsuarioId() === u.id ? 'Enviando...' : 'Restablecer clave' }}
+                    </button>
+                  }
+                  @if (u.activo && permisoService.tienePermiso('USUARIO_ELIMINAR')) {
                     <button
                       type="button"
                       class="btn-eliminar"
@@ -141,7 +151,7 @@
                       [title]="esUsuarioLogueado(u) ? 'No podés eliminar tu propio usuario.' : esUsuarioProtegido(u) ? 'Esta cuenta está protegida y no se puede eliminar.' : ''">
                       {{ esUsuarioProtegido(u) ? 'Protegido' : 'Eliminar' }}
                     </button>
-                  } @else {
+                  } @else if (permisoService.tienePermiso('USUARIO_ELIMINAR')) {
                     <button type="button" class="btn-reactivar" (click)="abrirModal(u)">Reactivar</button>
                   }
                 </td>
@@ -213,7 +223,7 @@
         <p class="modal-error" role="alert">{{ mensaje() }}</p>
       }
 
-      @if (usuarioSeleccionado()!.activo) {
+      @if (usuarioSeleccionado()!.activo && permisoService.tienePermiso('USUARIO_ELIMINAR')) {
       <button
         (click)="eliminar()"
         [disabled]="seleccionadoIgualLogueado() || esUsuarioProtegido(usuarioSeleccionado()!)"
@@ -221,7 +231,7 @@
         class="btn-eliminar-usuario">
         Eliminar usuario
       </button>
-      } @else {
+      } @else if (permisoService.tienePermiso('USUARIO_ELIMINAR')) {
       <button (click)="reactivar()" class="btn-reactivar-usuario">Reactivar usuario</button>
       }
     </div>

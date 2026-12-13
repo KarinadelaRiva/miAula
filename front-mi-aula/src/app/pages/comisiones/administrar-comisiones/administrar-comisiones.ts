@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -6,6 +6,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
 import { ComisionService } from '../../../services/comision-service/comision-service';
 import { UsuarioService } from '../../../services/usuario-service/usuario-service';
+import { PermisoService } from '../../../services/permiso-service';
 
 interface Usuario {
   id: string | number;
@@ -38,6 +39,7 @@ interface Comision {
   styleUrl: './administrar-comisiones.css'
 })
 export class AdministrarComisiones implements OnInit {
+  readonly permisoService = inject(PermisoService);
 
   comisiones: Comision[] = [];
   comisionesFiltradas: Comision[] = [];

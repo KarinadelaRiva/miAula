@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ReservaService } from '../../services/reserva.service';
 import type { Reserva } from '../../models/reserva';
+import { PermisoService } from '../../services/permiso-service';
 
 interface ReservaProgramada {
   id: string;
@@ -27,6 +28,7 @@ interface ReservaProgramada {
 })
 export class GestorReservasComponent implements OnInit {
   private reservaService = inject(ReservaService);
+  readonly permisoService = inject(PermisoService);
 
   reservas = signal<ReservaProgramada[]>([]);
   filtroBusqueda = signal('');

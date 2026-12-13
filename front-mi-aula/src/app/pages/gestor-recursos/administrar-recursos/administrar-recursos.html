@@ -7,7 +7,9 @@
         <p>Consultá, modificá y administrá los recursos del sistema.</p>
       </div>
       <div class="header-actions">
-        <button routerLink="/recursos/registrar" class="btn-nuevo">+ Nuevo recurso</button>
+        @if (permisoService.tienePermiso('RECURSO_CREAR')) {
+          <button routerLink="/recursos/registrar" class="btn-nuevo">+ Nuevo recurso</button>
+        }
         <button routerLink="/dashboard" class="btn-volver">← Volver</button>
       </div>
     </div>
@@ -40,7 +42,9 @@
             <th>Descripción</th>
             <th>Cantidad</th>
             <th>Estado</th>
-            <th>Acciones</th>
+            @if (permisoService.tienePermiso('RECURSO_EDITAR', 'RECURSO_ELIMINAR')) {
+              <th>Acciones</th>
+            }
           </tr>
         </thead>
         <tbody>
@@ -56,10 +60,14 @@
                     {{ estaHabilitado(recurso) ? 'Habilitado' : 'Deshabilitado' }}
                   </span>
                 </td>
-                <td class="acciones">
-                  <button type="button" class="btn-guardar" (click)="guardarEdicion()">Guardar</button>
-                  <button type="button" class="btn-cancelar" (click)="cancelarEdicion()">Cancelar</button>
-                </td>
+                @if (permisoService.tienePermiso('RECURSO_EDITAR', 'RECURSO_ELIMINAR')) {
+                  <td class="acciones">
+                    @if (permisoService.tienePermiso('RECURSO_EDITAR')) {
+                      <button type="button" class="btn-guardar" (click)="guardarEdicion()">Guardar</button>
+                    }
+                    <button type="button" class="btn-cancelar" (click)="cancelarEdicion()">Cancelar</button>
+                  </td>
+                }
               } @else {
                 <td><strong>{{ recurso.name }}</strong></td>
                 <td>{{ recurso.code }}</td>
@@ -71,10 +79,12 @@
                   </span>
                 </td>
                 <td class="acciones">
-                  <button type="button" class="btn-editar" (click)="editarRecurso(recurso)">Editar</button>
-                  @if (estaHabilitado(recurso)) {
+                  @if (permisoService.tienePermiso('RECURSO_EDITAR')) {
+                    <button type="button" class="btn-editar" (click)="editarRecurso(recurso)">Editar</button>
+                  }
+                  @if (estaHabilitado(recurso) && permisoService.tienePermiso('RECURSO_ELIMINAR')) {
                     <button type="button" class="btn-eliminar" (click)="abrirModal(recurso)">Deshabilitar</button>
-                  } @else {
+                  } @else if (permisoService.tienePermiso('RECURSO_ELIMINAR')) {
                     <button type="button" class="btn-reactivar" (click)="abrirModal(recurso)">Reactivar</button>
                   }
                 </td>
@@ -141,9 +151,9 @@
           <p>{{ estaHabilitado(recursoSeleccionado()!) ? 'Habilitado' : 'Deshabilitado' }}</p>
         </div>
 
-        @if (estaHabilitado(recursoSeleccionado()!)) {
+        @if (estaHabilitado(recursoSeleccionado()!) && permisoService.tienePermiso('RECURSO_ELIMINAR')) {
           <button (click)="deshabilitar()" class="btn-eliminar-usuario">Deshabilitar Recurso</button>
-        } @else {
+        } @else if (permisoService.tienePermiso('RECURSO_ELIMINAR')) {
           <button (click)="reactivar()" class="btn-reactivar-usuario">Reactivar Recurso</button>
         }
       </div>

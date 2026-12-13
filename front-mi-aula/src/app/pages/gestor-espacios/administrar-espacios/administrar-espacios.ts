@@ -6,6 +6,7 @@ import { map } from 'rxjs';
 import { Espacio } from '../../../models/espacio';
 import { EspacioService } from '../../../services/espacio-service/espacio-service';
 import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
+import { PermisoService } from '../../../services/permiso-service';
 
 @Component({
   selector: 'app-administrar-espacios',
@@ -15,6 +16,7 @@ import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
 })
 export class AdministrarEspacios {
   espacioService = inject(EspacioService);
+  readonly permisoService = inject(PermisoService);
 
   paginaActual = signal(1);
   limite = 8;

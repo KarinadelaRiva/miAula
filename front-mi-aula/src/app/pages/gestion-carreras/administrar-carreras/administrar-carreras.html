@@ -28,6 +28,7 @@
       <div class="header-acciones">
 
         <a
+          *ngIf="permisoService.tienePermiso('CARRERA_CREAR')"
           routerLink="/gestion-carreras/registrar-carrera"
           class="btn-nuevo">
 
@@ -138,7 +139,7 @@
             <th>Código</th>
             <th>Carrera</th>
             <th>Estado</th>
-            <th>Acciones</th>
+            <th *ngIf="permisoService.tienePermiso('CARRERA_EDITAR', 'CARRERA_ELIMINAR')">Acciones</th>
           </tr>
 
         </thead>
@@ -170,12 +171,14 @@
               </span>
             </td>
 
-            <td data-label="Acciones">
+            <td
+              *ngIf="permisoService.tienePermiso('CARRERA_EDITAR', 'CARRERA_ELIMINAR')"
+              data-label="Acciones">
 
               <div class="acciones">
 
                 <button
-                  *ngIf="carrera.activo"
+                  *ngIf="carrera.activo && permisoService.tienePermiso('CARRERA_EDITAR')"
                   type="button"
                   class="btn-materias"
                   (click)="abrirGestionMaterias(carrera)">
@@ -186,6 +189,7 @@
 
 
                 <button
+                  *ngIf="permisoService.tienePermiso('CARRERA_EDITAR')"
                   type="button"
                   class="btn-editar"
                   (click)="editarCarrera(carrera)">
@@ -196,6 +200,7 @@
 
 
                 <button
+                  *ngIf="permisoService.tienePermiso('CARRERA_ELIMINAR')"
                   type="button"
                   [class.btn-eliminar]="carrera.activo"
                   [class.btn-reactivar]="!carrera.activo"
@@ -311,6 +316,7 @@
         <button
           type="button"
           class="btn-guardar"
+          *ngIf="permisoService.tienePermiso('CARRERA_EDITAR')"
           (click)="guardarEdicion()">
 
           Guardar cambios
@@ -548,6 +554,7 @@
       <button
         type="button"
         class="modal-btn-guardar"
+        *ngIf="permisoService.tienePermiso('CARRERA_EDITAR')"
         (click)="guardarMaterias()"
         [disabled]="
           guardandoMaterias ||
@@ -630,6 +637,7 @@
       <button
         type="button"
         class="modal-btn-eliminar"
+        *ngIf="permisoService.tienePermiso('CARRERA_ELIMINAR')"
         [class.modal-btn-habilitar]="!carreraSeleccionada?.activo"
         (click)="confirmarCambioEstado()"
         [disabled]="actualizandoEstado">

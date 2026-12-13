@@ -7,9 +7,11 @@
         <p>Consultá el estado y los detalles de las reservas de Mi Aula.</p>
       </div>
       <div class="header-actions">
-        <button type="button" routerLink="/reservas-todas/nueva" class="btn-nuevo">
-          Crear reserva
-        </button>
+        @if (permisoService.tienePermiso('RESERVA_CREAR')) {
+          <button type="button" routerLink="/reservas-todas/nueva" class="btn-nuevo">
+            Crear reserva
+          </button>
+        }
         <button
           type="button"
           class="btn-nuevo"
@@ -57,7 +59,11 @@
               <th>Horario</th>
               <th>Aula</th>
               <th>Responsable</th>
-              <th>{{ mostrarDesactivadas() ? 'Estado' : 'Acciones' }}</th>
+              @if (!mostrarDesactivadas() && permisoService.tienePermiso('RESERVA_ELIMINAR')) {
+                <th>Acciones</th>
+              } @else if (mostrarDesactivadas()) {
+                <th>Estado</th>
+              }
             </tr>
           </thead>
           <tbody>
@@ -73,7 +79,9 @@
                 <td>{{ formatHora(reserva.hora_inicio) }} – {{ formatHora(reserva.hora_fin) }}</td>
                 <td>{{ reserva.espacio }}</td>
                 <td>{{ reserva.profesor }}</td>
-                <td class="acciones">
+                <td
+                  *ngIf="!mostrarDesactivadas() && permisoService.tienePermiso('RESERVA_ELIMINAR')"
+                  class="acciones">
                   @if (mostrarDesactivadas()) {
                     <span>Finalizada</span>
                   } @else {
@@ -169,14 +177,16 @@
           >
             Cancelar
           </button>
-          <button
-            type="button"
-            class="btn-eliminar"
-            [disabled]="eliminando()"
-            (click)="desactivarReserva()"
-          >
-            {{ eliminando() ? 'Finalizando...' : 'Finalizar reserva' }}
-          </button>
+          @if (permisoService.tienePermiso('RESERVA_ELIMINAR')) {
+            <button
+              type="button"
+              class="btn-eliminar"
+              [disabled]="eliminando()"
+              (click)="desactivarReserva()"
+            >
+              {{ eliminando() ? 'Finalizando...' : 'Finalizar reserva' }}
+            </button>
+          }
         </footer>
       </section>
     </div>

@@ -26,6 +26,7 @@
       <div class="header-acciones">
 
         <a
+          *ngIf="permisoService.tienePermiso('MATERIA_CREAR')"
           routerLink="/gestion-materia/registrar-materia"
           class="btn-nuevo">
 
@@ -157,7 +158,7 @@
               Estado
             </th>
 
-            <th>
+            <th *ngIf="permisoService.tienePermiso('MATERIA_EDITAR', 'MATERIA_ELIMINAR')">
               Acciones
             </th>
 
@@ -194,11 +195,14 @@
               </span>
             </td>
 
-            <td data-label="Acciones">
+            <td
+              *ngIf="permisoService.tienePermiso('MATERIA_EDITAR', 'MATERIA_ELIMINAR')"
+              data-label="Acciones">
 
               <div class="acciones">
 
                 <button
+                  *ngIf="permisoService.tienePermiso('MATERIA_EDITAR')"
                   type="button"
                   class="btn-editar"
                   (click)="editarMateria(materia)">
@@ -209,6 +213,7 @@
 
 
                 <button
+                  *ngIf="permisoService.tienePermiso('MATERIA_ELIMINAR')"
                   type="button"
                   [class.btn-eliminar]="materia.activo"
                   [class.btn-reactivar]="!materia.activo"
@@ -323,6 +328,7 @@
         <button
           type="button"
           class="btn-guardar"
+          *ngIf="permisoService.tienePermiso('MATERIA_EDITAR')"
           (click)="guardarCambios()"
           [disabled]="guardando">
 
@@ -402,6 +408,7 @@
       <button
         type="button"
         class="modal-btn-eliminar"
+        *ngIf="permisoService.tienePermiso('MATERIA_ELIMINAR')"
         [class.modal-btn-habilitar]="!materiaSeleccionada?.activo"
         (click)="confirmarCambioEstado()"
         [disabled]="actualizandoEstado">

@@ -7,7 +7,9 @@
         <p>Consultá, modificá y administrá los espacios educativos.</p>
       </div>
       <div class="header-actions">
-        <button routerLink="/espacios/registrar" class="btn-nuevo">+ Nuevo espacio</button>
+        @if (permisoService.tienePermiso('ESPACIO_CREAR')) {
+          <button routerLink="/espacios/registrar" class="btn-nuevo">+ Nuevo espacio</button>
+        }
         <button routerLink="/dashboard" class="btn-volver">← Volver</button>
       </div>
     </div>
@@ -40,7 +42,9 @@
             <th>Capacidad</th>
             <th>Piso</th>
             <th>Estado</th>
-            <th>Acciones</th>
+            @if (permisoService.tienePermiso('ESPACIO_EDITAR', 'ESPACIO_ELIMINAR')) {
+              <th>Acciones</th>
+            }
           </tr>
         </thead>
         <tbody>
@@ -54,10 +58,14 @@
               <td><input [(ngModel)]="pisoEditado" type="number" aria-label="Editar piso" /></td>
 
               <td><span class="estado" [class.inactivo]="!estaHabilitado(espacio)">{{ espacio.activo ? 'Activo' : 'Eliminado' }}</span></td>
-              <td class="acciones">
-                <button type="button" class="btn-guardar" (click)="guardarEdicion()">Guardar</button>
-                <button type="button" class="btn-cancelar" (click)="cancelarEdicion()">Cancelar</button>
-              </td>
+              @if (permisoService.tienePermiso('ESPACIO_EDITAR', 'ESPACIO_ELIMINAR')) {
+                <td class="acciones">
+                  @if (permisoService.tienePermiso('ESPACIO_EDITAR')) {
+                    <button type="button" class="btn-guardar" (click)="guardarEdicion()">Guardar</button>
+                  }
+                  <button type="button" class="btn-cancelar" (click)="cancelarEdicion()">Cancelar</button>
+                </td>
+              }
             } @else {
                             <td><strong>{{ espacio.codigo }}</strong></td>
               <td>{{ espacio.nombre }}</td>
@@ -69,12 +77,14 @@
                 </span>
               </td>
               <td class="acciones">
-                <button type="button" class="btn-editar" (click)="editarEspacio(espacio)">Editar</button>
-                @if (estaHabilitado(espacio)) {
+                @if (permisoService.tienePermiso('ESPACIO_EDITAR')) {
+                  <button type="button" class="btn-editar" (click)="editarEspacio(espacio)">Editar</button>
+                }
+                @if (estaHabilitado(espacio) && permisoService.tienePermiso('ESPACIO_ELIMINAR')) {
                   <button type="button" class="btn-eliminar" (click)="abrirConfirmacionEstado(espacio)">
                     Deshabilitar
                   </button>
-                } @else {
+                } @else if (permisoService.tienePermiso('ESPACIO_ELIMINAR')) {
                   <button type="button" class="btn-reactivar" (click)="abrirConfirmacionEstado(espacio)">
                     Habilitar
                   </button>
@@ -143,16 +153,18 @@
             [disabled]="actualizandoEstado()">
             Cancelar
           </button>
-          <button
-            type="button"
-            class="modal-btn-eliminar"
-            [class.modal-btn-habilitar]="!espacioSeleccionado()!.activo"
-            (click)="confirmarCambioEstado()"
-            [disabled]="actualizandoEstado()">
-            {{ actualizandoEstado()
-              ? 'Actualizando...'
-              : (espacioSeleccionado()!.activo ? 'Deshabilitar' : 'Habilitar') }}
-          </button>
+          @if (permisoService.tienePermiso('ESPACIO_ELIMINAR')) {
+            <button
+              type="button"
+              class="modal-btn-eliminar"
+              [class.modal-btn-habilitar]="!espacioSeleccionado()!.activo"
+              (click)="confirmarCambioEstado()"
+              [disabled]="actualizandoEstado()">
+              {{ actualizandoEstado()
+                ? 'Actualizando...'
+                : (espacioSeleccionado()!.activo ? 'Deshabilitar' : 'Habilitar') }}
+            </button>
+          }
         </div>
       </div>
     </div>

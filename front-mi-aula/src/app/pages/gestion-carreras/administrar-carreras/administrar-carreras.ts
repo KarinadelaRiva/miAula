@@ -1,6 +1,7 @@
 import {
   ChangeDetectorRef,
   Component,
+  inject,
   OnInit
 } from '@angular/core';
 
@@ -10,6 +11,7 @@ import { RouterModule } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
 import { Carrera, CarreraService } from '../../../services/carrera-service';
+import { PermisoService } from '../../../services/permiso-service';
 import {
   Materia,
   MateriaService
@@ -33,6 +35,7 @@ import {
   styleUrl: './administrar-carreras.css'
 })
 export class AdministrarCarreras implements OnInit {
+  readonly permisoService = inject(PermisoService);
 
   // ============================================================
   // CARRERAS

@@ -6,6 +6,7 @@ import { UsuarioService } from '../../../services/usuario-service/usuario-servic
 import { Usuario } from '../../../models/usuario';
 import { Rol } from '../../../models/rol';
 import { RolService } from '../../../services/rol-service/rol-service';
+import { PermisoService } from '../../../services/permiso-service';
 
 @Component({
   selector: 'app-administrar-usuario',
@@ -17,6 +18,7 @@ export class AdministrarUsuario implements OnInit {
   private readonly correosProtegidos = new Set(['admin@gmail.com', 'profe@gmail.com']);
 
   usuarioService = inject(UsuarioService);
+  readonly permisoService = inject(PermisoService);
   private rolService = inject(RolService);
   usuarioLogueadoId = signal<number | null>(null);
   paginaActual = signal(1);
