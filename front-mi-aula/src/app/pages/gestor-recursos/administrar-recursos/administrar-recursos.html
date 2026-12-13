@@ -49,8 +49,8 @@
         </thead>
         <tbody>
           @for (recurso of listaRecursos(); track recurso.id) {
-            <tr>
-              @if (recursoEditando()?.id === recurso.id) {
+            @if (recursoEditando()?.id === recurso.id) {
+              <tr>
                 <td><input [(ngModel)]="nombreEditado" aria-label="Editar nombre" /></td>
                 <td><input [(ngModel)]="codigoEditado" maxlength="6" pattern="[A-Za-z0-9]{6}" aria-label="Editar código" /></td>
                 <td><input [(ngModel)]="descripcionEditada" aria-label="Editar descripción" /></td>
@@ -68,7 +68,9 @@
                     <button type="button" class="btn-cancelar" (click)="cancelarEdicion()">Cancelar</button>
                   </td>
                 }
-              } @else {
+              </tr>
+            } @else {
+              <tr>
                 <td><strong>{{ recurso.name }}</strong></td>
                 <td>{{ recurso.code }}</td>
                 <td>{{ recurso.description }}</td>
@@ -78,18 +80,20 @@
                     {{ estaHabilitado(recurso) ? 'Habilitado' : 'Deshabilitado' }}
                   </span>
                 </td>
-                <td class="acciones">
-                  @if (permisoService.tienePermiso('RECURSO_EDITAR')) {
-                    <button type="button" class="btn-editar" (click)="editarRecurso(recurso)">Editar</button>
-                  }
-                  @if (estaHabilitado(recurso) && permisoService.tienePermiso('RECURSO_ELIMINAR')) {
-                    <button type="button" class="btn-eliminar" (click)="abrirModal(recurso)">Deshabilitar</button>
-                  } @else if (permisoService.tienePermiso('RECURSO_ELIMINAR')) {
-                    <button type="button" class="btn-reactivar" (click)="abrirModal(recurso)">Reactivar</button>
-                  }
-                </td>
-              }
-            </tr>
+                @if (permisoService.tienePermiso('RECURSO_EDITAR', 'RECURSO_ELIMINAR')) {
+                  <td class="acciones">
+                    @if (permisoService.tienePermiso('RECURSO_EDITAR')) {
+                      <button type="button" class="btn-editar" (click)="editarRecurso(recurso)">Editar</button>
+                    }
+                    @if (estaHabilitado(recurso) && permisoService.tienePermiso('RECURSO_ELIMINAR')) {
+                      <button type="button" class="btn-eliminar" (click)="abrirModal(recurso)">Deshabilitar</button>
+                    } @else if (permisoService.tienePermiso('RECURSO_ELIMINAR')) {
+                      <button type="button" class="btn-reactivar" (click)="abrirModal(recurso)">Reactivar</button>
+                    }
+                  </td>
+                }
+              </tr>
+            }
           }
         </tbody>
       </table>

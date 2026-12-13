@@ -49,49 +49,51 @@
         </thead>
         <tbody>
           @for (espacio of listaEspacios(); track espacio.id) {
-            <tr>
             @if (espacioEditando()?.id === espacio.id) {
-
-              <td class="edicion-datos"><input [(ngModel)]="codigoEditado" maxlength="6" pattern="[A-Za-z0-9]{6}" aria-label="Editar código" /></td>
-              <td><input [(ngModel)]="nombreEditado" aria-label="Editar nombre" /></td>
-              <td><input [(ngModel)]="capacidadEditado" type="number" min="1" aria-label="Editar capacidad" /></td>
-              <td><input [(ngModel)]="pisoEditado" type="number" aria-label="Editar piso" /></td>
-
-              <td><span class="estado" [class.inactivo]="!estaHabilitado(espacio)">{{ espacio.activo ? 'Activo' : 'Eliminado' }}</span></td>
-              @if (permisoService.tienePermiso('ESPACIO_EDITAR', 'ESPACIO_ELIMINAR')) {
-                <td class="acciones">
-                  @if (permisoService.tienePermiso('ESPACIO_EDITAR')) {
-                    <button type="button" class="btn-guardar" (click)="guardarEdicion()">Guardar</button>
+              <tr>
+                <td class="edicion-datos"><input [(ngModel)]="codigoEditado" maxlength="6" pattern="[A-Za-z0-9]{6}" aria-label="Editar código" /></td>
+                <td><input [(ngModel)]="nombreEditado" aria-label="Editar nombre" /></td>
+                <td><input [(ngModel)]="capacidadEditado" type="number" min="1" aria-label="Editar capacidad" /></td>
+                <td><input [(ngModel)]="pisoEditado" type="number" aria-label="Editar piso" /></td>
+                <td><span class="estado" [class.inactivo]="!estaHabilitado(espacio)">{{ espacio.activo ? 'Activo' : 'Eliminado' }}</span></td>
+                @if (permisoService.tienePermiso('ESPACIO_EDITAR', 'ESPACIO_ELIMINAR')) {
+                  <td class="acciones">
+                    @if (permisoService.tienePermiso('ESPACIO_EDITAR')) {
+                      <button type="button" class="btn-guardar" (click)="guardarEdicion()">Guardar</button>
+                    }
+                    <button type="button" class="btn-cancelar" (click)="cancelarEdicion()">Cancelar</button>
+                  </td>
                   }
-                  <button type="button" class="btn-cancelar" (click)="cancelarEdicion()">Cancelar</button>
-                </td>
-              }
+              </tr>
             } @else {
-                            <td><strong>{{ espacio.codigo }}</strong></td>
-              <td>{{ espacio.nombre }}</td>
-              <td>{{ espacio.capacidad }} personas</td>
-              <td>{{ espacio.nroPiso }}</td>
-              <td>
-                <span class="estado" [class.inactivo]="!estaHabilitado(espacio)">
-                  {{ estaHabilitado(espacio) ? 'Habilitado' : 'Deshabilitado' }}
-                </span>
-              </td>
-              <td class="acciones">
-                @if (permisoService.tienePermiso('ESPACIO_EDITAR')) {
-                  <button type="button" class="btn-editar" (click)="editarEspacio(espacio)">Editar</button>
+              <tr>
+                <td><strong>{{ espacio.codigo }}</strong></td>
+                <td>{{ espacio.nombre }}</td>
+                <td>{{ espacio.capacidad }} personas</td>
+                <td>{{ espacio.nroPiso }}</td>
+                <td>
+                  <span class="estado" [class.inactivo]="!estaHabilitado(espacio)">
+                    {{ estaHabilitado(espacio) ? 'Habilitado' : 'Deshabilitado' }}
+                  </span>
+                </td>
+                @if (permisoService.tienePermiso('ESPACIO_EDITAR', 'ESPACIO_ELIMINAR')) {
+                  <td class="acciones">
+                    @if (permisoService.tienePermiso('ESPACIO_EDITAR')) {
+                      <button type="button" class="btn-editar" (click)="editarEspacio(espacio)">Editar</button>
+                    }
+                    @if (estaHabilitado(espacio) && permisoService.tienePermiso('ESPACIO_ELIMINAR')) {
+                      <button type="button" class="btn-eliminar" (click)="abrirConfirmacionEstado(espacio)">
+                        Deshabilitar
+                      </button>
+                    } @else if (permisoService.tienePermiso('ESPACIO_ELIMINAR')) {
+                      <button type="button" class="btn-reactivar" (click)="abrirConfirmacionEstado(espacio)">
+                        Habilitar
+                      </button>
+                    }
+                  </td>
                 }
-                @if (estaHabilitado(espacio) && permisoService.tienePermiso('ESPACIO_ELIMINAR')) {
-                  <button type="button" class="btn-eliminar" (click)="abrirConfirmacionEstado(espacio)">
-                    Deshabilitar
-                  </button>
-                } @else if (permisoService.tienePermiso('ESPACIO_ELIMINAR')) {
-                  <button type="button" class="btn-reactivar" (click)="abrirConfirmacionEstado(espacio)">
-                    Habilitar
-                  </button>
-                }
-              </td>
+              </tr>
             }
-            </tr>
           }
         </tbody>
       </table>
