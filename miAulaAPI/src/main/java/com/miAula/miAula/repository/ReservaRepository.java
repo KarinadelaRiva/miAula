@@ -6,21 +6,36 @@ import com.miAula.miAula.entities.enums.Permiso;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
+    @Override
+    @EntityGraph(attributePaths = {"solicitante", "espacio", "comision", "comision.materia",
+            "comision.carrera", "comision.profesor", "evento", "recursos", "recursos.recurso"})
+    Optional<Reserva> findById(Long id);
+
+    @EntityGraph(attributePaths = {"solicitante", "espacio", "comision", "comision.materia",
+            "comision.carrera", "comision.profesor", "evento", "recursos", "recursos.recurso"})
     List<Reserva> findByActivoTrue();
 
+    @EntityGraph(attributePaths = {"solicitante", "espacio", "comision", "comision.materia",
+            "comision.carrera", "comision.profesor", "evento", "recursos", "recursos.recurso"})
     List<Reserva> findByActivoFalse();
 
+    @EntityGraph(attributePaths = {"solicitante", "espacio", "comision", "comision.materia",
+            "comision.carrera", "comision.profesor", "evento", "recursos", "recursos.recurso"})
     List<Reserva> findBySolicitante_EmailAndActivoTrue(String email);
 
+    @EntityGraph(attributePaths = {"solicitante", "espacio", "comision", "comision.materia",
+            "comision.carrera", "comision.profesor", "evento", "recursos", "recursos.recurso"})
     List<Reserva> findBySolicitante_EmailAndActivoFalse(String email);
 
     @Query("SELECT r FROM Reserva r WHERE r.activo = true AND (r.diaDeFin > :fecha "

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   AbstractControl,
@@ -18,6 +18,7 @@ import { Evento, EventoService } from '../../../services/evento-service/evento-s
 import { Espacio } from '../../../models/espacio';
 import { RecursoDisponible, RecursoService } from '../../../services/recurso-service/recurso-service';
 import { ReservaModificable, ReservaService as ReservaApiService } from '../../../services/reserva.service';
+import { Subject, debounceTime, Subscription } from 'rxjs';
 
 interface RecursoSeleccionable extends RecursoDisponible {
   seleccionado: boolean;
@@ -31,7 +32,7 @@ interface RecursoSeleccionable extends RecursoDisponible {
   templateUrl: './nueva.html',
   styleUrl: './nueva.css',
 })
-export class Nueva implements OnInit {
+export class Nueva implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private cdr = inject(ChangeDetectorRef);
   private route = inject(ActivatedRoute);
@@ -65,6 +66,8 @@ export class Nueva implements OnInit {
   mensaje: string | null = null;
   error: string | null = null;
   reservaInicialNoDisponible = false;
+  private readonly disponibilidadSubject = new Subject<void>();
+  private disponibilidadSubscription?: Subscription;
 
   ngOnInit() {
     const hoy = new Date();
@@ -88,6 +91,10 @@ export class Nueva implements OnInit {
     }, {
       validators: [this.rangoFechasValido, this.rangoHorasValido, this.diaSemanaIncluidoEnRango],
     });
+
+    this.disponibilidadSubscription = this.disponibilidadSubject
+      .pipe(debounceTime(350))
+      .subscribe(() => this.cargarRecursosDisponibles());
 
     this.usuarioService.me().subscribe({
       next: () => {
@@ -201,7 +208,7 @@ export class Nueva implements OnInit {
         hora_inicio: '',
         hora_fin: '',
       });
-      this.cargarRecursosDisponibles();
+      this.programarConsultaRecursos();
       return;
     }
 
@@ -230,7 +237,18 @@ export class Nueva implements OnInit {
       hora_inicio: reserva.horaInicio,
       hora_fin: reserva.horaFin,
     });
-    this.cargarRecursosDisponibles();
+    this.programarConsultaRecursos();
+  }
+
+  ngOnDestroy(): void {
+    this.disponibilidadSubscription?.unsubscribe();
+    this.disponibilidadSubject.complete();
+  }
+
+  programarConsultaRecursos(): void {
+    this.consultaDisponibilidadId++;
+    this.cargandoRecursos = true;
+    this.disponibilidadSubject.next();
   }
 
   onTipoReservaChange(): void {

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   AbstractControl,
@@ -18,6 +18,7 @@ import { Profesor } from '../../../models/usuario';
 import { UsuarioService } from '../../../services/usuario-service/usuario-service';
 import { ReservaDirectaCreateRequest, ReservaService } from '../../../services/reserva.service';
 import { Evento, EventoService } from '../../../services/evento-service/evento-service';
+import { Subject, debounceTime, Subscription } from 'rxjs';
 
 interface RecursoSeleccionable extends RecursoDisponible {
   seleccionado: boolean;
@@ -31,7 +32,7 @@ interface RecursoSeleccionable extends RecursoDisponible {
   templateUrl: './nueva-reserva.component.html',
   styleUrl: '../../solicitud/nueva/nueva.css'
 })
-export class NuevaReservaComponent implements OnInit {
+export class NuevaReservaComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly router = inject(Router);
@@ -60,6 +61,8 @@ export class NuevaReservaComponent implements OnInit {
   fechaFinMinima = '';
   private fechaMinimaNueva = '';
   private fechaFinMinimaNueva = '';
+  private readonly disponibilidadSubject = new Subject<void>();
+  private disponibilidadSubscription?: Subscription;
 
   ngOnInit(): void {
     const hoy = new Date();
@@ -84,11 +87,26 @@ export class NuevaReservaComponent implements OnInit {
       validators: [this.rangoFechasValido, this.rangoHorasValido, this.diaSemanaIncluidoEnRango]
     });
 
+    this.disponibilidadSubscription = this.disponibilidadSubject
+      .pipe(debounceTime(350))
+      .subscribe(() => this.cargarRecursosDisponibles());
+
     this.onTipoReservaChange();
     this.cargarProfesores();
     this.cargarComisiones();
     this.cargarEventos();
     this.cargarEspacios();
+  }
+
+  ngOnDestroy(): void {
+    this.disponibilidadSubscription?.unsubscribe();
+    this.disponibilidadSubject.complete();
+  }
+
+  programarConsultaRecursos(): void {
+    this.consultaDisponibilidadId++;
+    this.cargandoRecursos = true;
+    this.disponibilidadSubject.next();
   }
 
   get comisionesDisponibles(): Comision[] {
