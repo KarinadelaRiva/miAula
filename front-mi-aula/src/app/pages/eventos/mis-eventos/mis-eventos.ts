@@ -10,12 +10,15 @@ import { Evento, EventoService } from '../../../services/evento-service/evento-s
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './mis-eventos.html',
-  styleUrls: ['./mis-eventos.css']
+  styleUrl: './mis-eventos.css'
 })
 export class MisEventos implements OnInit {
   eventos: Evento[] = [];
   eventosFiltrados: Evento[] = [];
+  eventosPaginados: Evento[] = [];
   textoBusqueda = '';
+  paginaActual = 1;
+  readonly limite = 8;
   cargando = true;
   mensajeError = '';
 
@@ -43,6 +46,34 @@ export class MisEventos implements OnInit {
         organizador.includes(texto) ||
         evento.organizadorEmail.toLowerCase().includes(texto);
     });
+    this.paginaActual = 1;
+    this.actualizarEventosPaginados();
+  }
+
+  get totalPaginas(): number {
+    return Math.ceil(this.eventosFiltrados.length / this.limite);
+  }
+
+  siguientePagina(): void {
+    if (this.paginaActual < this.totalPaginas) {
+      this.paginaActual += 1;
+      this.actualizarEventosPaginados();
+    }
+  }
+
+  anteriorPagina(): void {
+    if (this.paginaActual > 1) {
+      this.paginaActual -= 1;
+      this.actualizarEventosPaginados();
+    }
+  }
+
+  private actualizarEventosPaginados(): void {
+    const inicio = (this.paginaActual - 1) * this.limite;
+    this.eventosPaginados = this.eventosFiltrados.slice(
+      inicio,
+      inicio + this.limite
+    );
   }
 
   private cargarMisEventos(): void {
@@ -60,6 +91,8 @@ export class MisEventos implements OnInit {
         console.error('Error cargando los eventos del profesor:', error);
         this.eventos = [];
         this.eventosFiltrados = [];
+        this.eventosPaginados = [];
+        this.paginaActual = 1;
         this.mensajeError = 'No se pudieron cargar tus eventos.';
         this.cargando = false;
         this.cdr.detectChanges();

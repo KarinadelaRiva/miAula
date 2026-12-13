@@ -1,14 +1,13 @@
-<div class="gestion-container">
+<div class="administrar-container">
 
-  <div class="gestion-card">
+  <div class="administrar-card">
 
     <!-- ======================================================
          HEADER
          ====================================================== -->
 
-    <div class="gestion-header">
-
-      <div class="header-texto">
+    <div class="administrar-header">
+      <div>
 
         <span class="eyebrow">
           Panel administrativo
@@ -25,7 +24,7 @@
       </div>
 
 
-      <div class="header-acciones">
+      <div class="header-actions">
 
         <a
           routerLink="/gestion-evento/registrar-evento"
@@ -55,7 +54,9 @@
 
     <div
       *ngIf="mensajeExito"
-      class="mensaje-exito">
+      class="mensaje mensaje-exito"
+      role="status"
+      aria-live="polite">
 
       {{ mensajeExito }}
 
@@ -64,7 +65,9 @@
 
     <div
       *ngIf="mensajeError"
-      class="mensaje-error">
+      class="mensaje mensaje-error"
+      role="alert"
+      aria-live="assertive">
 
       {{ mensajeError }}
 
@@ -75,53 +78,40 @@
          FILTROS
          ====================================================== -->
 
-    <div class="panel-filtros">
-
-
-      <div class="campo-filtro">
-
-        <label for="buscarEvento">
-          Buscar
-        </label>
-
+    <div class="filtros-section">
+      <div class="busqueda-wrapper">
         <input
           id="buscarEvento"
           type="text"
+          class="input-buscar"
           [(ngModel)]="textoBusqueda"
           (input)="aplicarFiltros()"
-          placeholder="Código, evento, organizador o correo electrónico...">
+          placeholder="Buscar por evento, organizador o correo..."
+          aria-label="Buscar eventos">
 
-      </div>
-
-
-      <div
-        class="campo-filtro estado">
-
-        <label for="filtroEstado">
-          Estado
-        </label>
-
-        <select
-          id="filtroEstado"
-          [(ngModel)]="filtroEstado"
-          (change)="aplicarFiltros()">
-
+        <div class="filtros-inline">
+          <select
+            id="filtroEstado"
+            class="input-estado"
+            [(ngModel)]="filtroEstado"
+            (change)="aplicarFiltros()"
+            aria-label="Filtrar eventos por estado">
           <option value="todos">
             Todos
           </option>
-
           <option value="activos">
             Activos
           </option>
-
           <option value="inactivos">
             Inactivos
           </option>
-
-        </select>
-
+          </select>
+          <span class="total-eventos">
+            {{ eventosFiltrados.length }}
+            {{ eventosFiltrados.length === 1 ? 'evento' : 'eventos' }}
+          </span>
+        </div>
       </div>
-
     </div>
 
 
@@ -131,26 +121,9 @@
 
     <div
       *ngIf="cargando"
-      class="estado-mensaje">
+      class="sin-resultados">
 
       Cargando eventos...
-
-    </div>
-
-
-    <!-- ======================================================
-         SIN RESULTADOS
-         ====================================================== -->
-
-    <div
-      *ngIf="
-        !cargando &&
-        eventosFiltrados.length === 0 &&
-        !mensajeError
-      "
-      class="estado-mensaje">
-
-      No se encontraron eventos.
 
     </div>
 
@@ -160,11 +133,8 @@
          ====================================================== -->
 
     <div
-      *ngIf="
-        !cargando &&
-        eventosFiltrados.length > 0
-      "
-      class="tabla-contenedor">
+      *ngIf="!cargando"
+      class="tabla-container">
 
       <table>
 
@@ -204,7 +174,7 @@
         <tbody>
 
           <tr
-            *ngFor="let evento of eventosFiltrados">
+            *ngFor="let evento of eventosPaginados">
 
 
             <td data-label="Código">
@@ -258,18 +228,7 @@
 
             <td data-label="Estado">
 
-              <span
-                class="badge"
-                [class.activo]="evento.activo"
-                [class.inactivo]="!evento.activo">
-
-                {{
-                  evento.activo
-                    ? 'Activo'
-                    : 'Inactivo'
-                }}
-
-              </span>
+              {{ evento.activo ? 'Activa' : 'Deshabilitada' }}
 
             </td>
 
@@ -319,6 +278,36 @@
 
       </table>
 
+      <div
+        *ngIf="eventosFiltrados.length === 0 && !mensajeError"
+        class="sin-resultados">
+        No se encontraron eventos.
+      </div>
+
+    </div>
+
+    <div
+      *ngIf="eventosFiltrados.length > 0 && !cargando"
+      class="paginacion">
+      <button
+        type="button"
+        class="btn-paginacion"
+        [disabled]="paginaActual === 1"
+        (click)="anteriorPagina()">
+        ← Anterior
+      </button>
+
+      <span class="pagina-info">
+        Página {{ paginaActual }} de {{ totalPaginas }}
+      </span>
+
+      <button
+        type="button"
+        class="btn-paginacion"
+        [disabled]="paginaActual >= totalPaginas"
+        (click)="siguientePagina()">
+        Siguiente →
+      </button>
     </div>
 
 

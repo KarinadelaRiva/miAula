@@ -43,8 +43,11 @@ export class AdministrarEventos implements OnInit {
 
   eventos: Evento[] = [];
   eventosFiltrados: Evento[] = [];
+  eventosPaginados: Evento[] = [];
 
   cargando: boolean = true;
+  paginaActual = 1;
+  readonly limite = 8;
 
 
   // ============================================================
@@ -174,6 +177,12 @@ export class AdministrarEventos implements OnInit {
           this.eventosFiltrados =
             [];
 
+          this.eventosPaginados =
+            [];
+
+          this.paginaActual =
+            1;
+
           this.cargando =
             false;
 
@@ -230,69 +239,62 @@ export class AdministrarEventos implements OnInit {
   // ============================================================
 
   aplicarFiltros(): void {
+    const texto = this.textoBusqueda.trim().toLowerCase();
 
-    const texto =
-      this.textoBusqueda
-        .trim()
-        .toLowerCase();
+    this.eventosFiltrados = this.eventos.filter(evento => {
+      const organizador =
+        `${evento.organizadorNombre ?? ''} ${evento.organizadorApellido ?? ''}`
+          .trim()
+          .toLowerCase();
 
+      const coincideTexto =
+        !texto ||
+        evento.codigo.toLowerCase().includes(texto) ||
+        evento.nombre.toLowerCase().includes(texto) ||
+        (evento.descripcion ?? '').toLowerCase().includes(texto) ||
+        organizador.includes(texto) ||
+        (evento.organizadorEmail ?? '').toLowerCase().includes(texto);
 
-    this.eventosFiltrados =
-      this.eventos.filter(
-        evento => {
+      const coincideEstado =
+        this.filtroEstado === 'todos' ||
+        (this.filtroEstado === 'activos' && evento.activo) ||
+        (this.filtroEstado === 'inactivos' && !evento.activo);
 
-          const organizador =
-            `${evento.organizadorNombre ?? ''} ${evento.organizadorApellido ?? ''}`
-              .trim()
-              .toLowerCase();
+      return coincideTexto && coincideEstado;
+    });
 
-
-          const coincideTexto =
-            !texto ||
-
-            evento.codigo
-              .toLowerCase()
-              .includes(texto) ||
-
-            evento.nombre
-              .toLowerCase()
-              .includes(texto) ||
-
-            (evento.descripcion ?? '')
-              .toLowerCase()
-              .includes(texto) ||
-
-            organizador
-              .includes(texto) ||
-
-            (evento.organizadorEmail ?? '')
-              .toLowerCase()
-              .includes(texto);
+    this.paginaActual = 1;
+    this.actualizarEventosPaginados();
+  }
 
 
-          const coincideEstado =
-            this.filtroEstado ===
-              'todos' ||
-
-            (
-              this.filtroEstado ===
-                'activos' &&
-              evento.activo
-            ) ||
-
-            (
-              this.filtroEstado ===
-                'inactivos' &&
-              !evento.activo
-            );
+  get totalPaginas(): number {
+    return Math.ceil(this.eventosFiltrados.length / this.limite);
+  }
 
 
-          return (
-            coincideTexto &&
-            coincideEstado
-          );
-        }
-      );
+  siguientePagina(): void {
+    if (this.paginaActual < this.totalPaginas) {
+      this.paginaActual += 1;
+      this.actualizarEventosPaginados();
+    }
+  }
+
+
+  anteriorPagina(): void {
+    if (this.paginaActual > 1) {
+      this.paginaActual -= 1;
+      this.actualizarEventosPaginados();
+    }
+  }
+
+
+  private actualizarEventosPaginados(): void {
+    const inicio = (this.paginaActual - 1) * this.limite;
+    this.eventosPaginados = this.eventosFiltrados.slice(
+      inicio,
+      inicio + this.limite
+    );
   }
 
 
