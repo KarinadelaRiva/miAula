@@ -9,26 +9,53 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface SolicitudRepository extends JpaRepository<Solicitud, Long> {
 
+    @Override
+    @EntityGraph(attributePaths = {"solicitante", "espacio", "comision", "comision.materia",
+            "comision.carrera", "comision.profesor", "evento", "reservaOriginal",
+            "recursos", "recursos.recurso"})
+    Optional<Solicitud> findById(Long id);
+
+    @EntityGraph(attributePaths = {"solicitante", "espacio", "comision", "comision.materia",
+            "comision.carrera", "comision.profesor", "evento", "reservaOriginal",
+            "recursos", "recursos.recurso"})
     List<Solicitud> findBySolicitante_Id(Long solicitanteId);
+
+    @EntityGraph(attributePaths = {"solicitante", "espacio", "comision", "comision.materia",
+            "comision.carrera", "comision.profesor", "evento", "reservaOriginal",
+            })
     Page<Solicitud> findBySolicitante_Id(Long solicitanteId, Pageable pageable);
 
-
+    @EntityGraph(attributePaths = {"solicitante", "espacio", "comision", "comision.materia",
+            "comision.carrera", "comision.profesor", "evento", "reservaOriginal",
+            "recursos", "recursos.recurso"})
     List<Solicitud> findByEstado(EstadoSolicitud estado);
+
+    @EntityGraph(attributePaths = {"solicitante", "espacio", "comision", "comision.materia",
+            "comision.carrera", "comision.profesor", "evento", "reservaOriginal",
+            })
     Page<Solicitud> findByEstado(EstadoSolicitud estado, Pageable pageable);
 
+    @EntityGraph(attributePaths = {"solicitante", "espacio", "comision", "comision.materia",
+            "comision.carrera", "comision.profesor", "evento", "reservaOriginal",
+            "recursos", "recursos.recurso"})
     List<Solicitud> findByEstadoAndSolicitante_Id(EstadoSolicitud estado, Long solicitanteId);
 
     boolean existsByEstadoAndSolicitante_IdAndActivoTrue(
             EstadoSolicitud estado, Long solicitanteId);
 
+    @EntityGraph(attributePaths = {"solicitante", "espacio", "comision", "comision.materia",
+            "comision.carrera", "comision.profesor", "evento", "reservaOriginal",
+            "recursos", "recursos.recurso"})
     List<Solicitud> findAllByOrderByFechaHoraSolicitudDesc();
 
     List<Solicitud> findByEstadoAndDiaDeLaSemanaAndDiaDeInicioLessThanEqualAndDiaDeFinGreaterThanEqual(

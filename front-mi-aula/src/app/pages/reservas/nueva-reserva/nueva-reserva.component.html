@@ -174,7 +174,7 @@
               id="dia"
               class="form-control"
               formControlName="dia_semana"
-              (change)="cargarRecursosDisponibles()"
+              (change)="programarConsultaRecursos()"
             >
               <option value="LUNES">LUNES</option>
               <option value="MARTES">MARTES</option>
@@ -199,7 +199,7 @@
               type="date"
               [min]="fechaMinima"
               formControlName="fecha_inicio"
-              (change)="actualizarFechaFinMinima(); cargarRecursosDisponibles()"
+              (change)="actualizarFechaFinMinima(); programarConsultaRecursos()"
             />
             <span
               *ngIf="form.get('fecha_inicio')?.touched && form.get('fecha_inicio')?.hasError('required')"
@@ -223,7 +223,7 @@
               type="date"
               [min]="fechaFinMinima"
               formControlName="fecha_fin"
-              (change)="actualizarFechaFinMinima(); cargarRecursosDisponibles()"
+              (change)="actualizarFechaFinMinima(); programarConsultaRecursos()"
             />
             <span *ngIf="form.get('fecha_fin')?.touched && form.get('fecha_fin')?.hasError('required')" class="error-message">
               La fecha de fin es requerida.
@@ -252,7 +252,7 @@
               class="form-control"
               type="time"
               formControlName="hora_inicio"
-              (change)="cargarRecursosDisponibles()"
+              (change)="programarConsultaRecursos()"
             />
             <span *ngIf="form.get('hora_inicio')?.touched && form.get('hora_inicio')?.hasError('required')" class="error-message">
               La hora de inicio es requerida.
@@ -266,7 +266,7 @@
               class="form-control"
               type="time"
               formControlName="hora_fin"
-              (change)="cargarRecursosDisponibles()"
+              (change)="programarConsultaRecursos()"
             />
             <span *ngIf="form.get('hora_fin')?.touched && form.get('hora_fin')?.hasError('required')" class="error-message">
               La hora de fin es requerida.
