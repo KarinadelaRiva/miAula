@@ -40,6 +40,7 @@ public class SolicitudService {
     private final UsuarioService usuarioService;
     private final EspacioService espacioService;
     private final ComisionService comisionService;
+    private final EventoService eventoService;
     private final RecursoService recursoService;
     private final ApplicationEventPublisher eventPublisher;
 
@@ -50,6 +51,7 @@ public class SolicitudService {
             UsuarioService usuarioService,
             EspacioService espacioService,
             ComisionService comisionService,
+            EventoService eventoService,
             RecursoService recursoService,
             ApplicationEventPublisher eventPublisher) {
         this.solicitudRepository = solicitudRepository;
@@ -57,6 +59,7 @@ public class SolicitudService {
         this.usuarioService = usuarioService;
         this.espacioService = espacioService;
         this.comisionService = comisionService;
+        this.eventoService = eventoService;
         this.recursoService = recursoService;
         this.eventPublisher = eventPublisher;
     }
@@ -69,16 +72,48 @@ public class SolicitudService {
 
         Usuario solicitante = usuarioService.obtenerPorId(dto.getSolicitanteId());
         Espacio espacio = espacioService.obtenerPorId(dto.getNuevoEspacioId());
-        Comision comision = comisionService.obtenerComisionPorId(dto.getComisionId());
-        validarEspacioYComision(espacio, comision);
+        Reserva reservaOriginal = dto.getReservaOriginalId() == null
+                ? null
+                : reservaService.obtenerReserva(dto.getReservaOriginalId());
+        Comision comision = null;
+        Evento evento = null;
+        if (dto.getEventoId() != null) {
+            evento = eventoService.obtenerPorId(dto.getEventoId());
+            if (!Boolean.TRUE.equals(evento.getActivo())) {
+                throw new EntityValidationException("No se puede solicitar una reserva para un evento inactivo.");
+            }
+            if (evento.getOrganizador() == null
+                    || !Boolean.TRUE.equals(evento.getOrganizador().getActivo())) {
+                throw new EntityValidationException("El organizador del evento no está activo.");
+            }
+            if (!Objects.equals(evento.getOrganizador().getId(), solicitante.getId())) {
+                throw new EntityValidationException(
+                        "Solo la persona organizadora puede solicitar una reserva para el evento.");
+            }
+            validarEspacioYEvento(espacio, evento);
+        } else {
+            comision = comisionService.obtenerComisionPorId(dto.getComisionId());
+            validarEspacioYComision(espacio, comision);
+        }
+        if (reservaOriginal != null) {
+            Evento eventoOriginal = reservaOriginal.getEvento();
+            if (eventoOriginal != null
+                    && (evento == null || !Objects.equals(eventoOriginal.getId(), evento.getId()))) {
+                throw new EntityValidationException(
+                        "La solicitud debe conservar el evento de la reserva original.");
+            }
+            if (eventoOriginal == null && evento != null) {
+                throw new EntityValidationException(
+                        "No se puede cambiar una reserva de comisión por una reserva de evento.");
+            }
+        }
 
         return Solicitud.builder()
                 .solicitante(solicitante)
                 .espacio(espacio)
                 .comision(comision)
-                .reservaOriginal(dto.getReservaOriginalId() == null
-                        ? null
-                        : reservaService.obtenerReserva(dto.getReservaOriginalId()))
+                .evento(evento)
+                .reservaOriginal(reservaOriginal)
                 .diaDeLaSemana(dto.getDiaSemana() == null
                         ? convertirDiaSemana(dto.getFechaInicio().getDayOfWeek())
                         : dto.getDiaSemana())
@@ -115,6 +150,7 @@ public class SolicitudService {
                 .comentarioSolicitante(solicitud.getComentarioSolicitante())
                 .fechaHoraSolicitud(solicitud.getFechaHoraSolicitud())
                 .nombreComision(comision == null ? null : comision.getNombre())
+                .nombreEvento(solicitud.getEvento() == null ? null : solicitud.getEvento().getNombre())
                 .nombreMateria(comision == null || comision.getMateria() == null
                         ? null
                         : comision.getMateria().getNombre())
@@ -156,7 +192,7 @@ public class SolicitudService {
         }
         dto.setSolicitanteId(idSolicitante);
         Solicitud solicitud = solicitudDTOtoSolicitud(dto);
-        validarSolicitanteDeComision(solicitud.getSolicitante(), solicitud.getComision());
+        validarSolicitanteDeSolicitud(solicitud);
         recursoService.agregarRecursosASolicitud(solicitud, dto.getRecursos());
         Solicitud guardada = solicitudRepository.save(solicitud);
 
@@ -186,7 +222,7 @@ public class SolicitudService {
             throw new EntityValidationException(
                     "Ya existe una solicitud pendiente para modificar esta reserva.");
         }
-        validarSolicitanteDeComision(solicitud.getSolicitante(), solicitud.getComision());
+        validarSolicitanteDeSolicitud(solicitud);
         recursoService.agregarRecursosASolicitud(solicitud, dto.getRecursos());
         Solicitud guardada = solicitudRepository.save(solicitud);
 
@@ -248,9 +284,15 @@ public class SolicitudService {
             throw new EntityValidationException(
                     "No se puede aprobar la solicitud porque la comisión asociada ya no está activa.");
         }
-        if (evento != null && !Boolean.TRUE.equals(evento.getActivo())) {
-            throw new EntityValidationException(
-                    "No se puede aprobar la solicitud porque el evento asociado ya no está activo.");
+        if (evento != null) {
+            if (!Boolean.TRUE.equals(evento.getActivo())) {
+                throw new EntityValidationException(
+                        "No se puede aprobar la solicitud porque el evento asociado ya no está activo.");
+            }
+            if (solicitud.getEspacio().getCapacidad() < evento.getParticipantesMaximos()) {
+                throw new EntityValidationException(
+                        "No se puede aprobar la solicitud porque el espacio ya no tiene capacidad suficiente para el evento.");
+            }
         }
     }
 
@@ -405,9 +447,12 @@ public class SolicitudService {
                 || dto.getFechaFin() == null
                 || dto.getHoraInicio() == null
                 || dto.getHoraFin() == null
-                || dto.getNuevoEspacioId() == null
-                || dto.getComisionId() == null) {
+                || dto.getNuevoEspacioId() == null) {
             throw new EntityValidationException("Faltan datos obligatorios para crear la solicitud.");
+        }
+        if ((dto.getEventoId() == null) == (dto.getComisionId() == null)) {
+            throw new EntityValidationException(
+                    "Debe seleccionar una comisión o un evento para la solicitud.");
         }
         if (dto.getFechaInicio().isBefore(LocalDate.now())) {
             throw new EntityValidationException("La fecha de inicio no puede ser anterior a hoy.");
@@ -446,9 +491,30 @@ public class SolicitudService {
         }
     }
 
-    private void validarSolicitanteDeComision(Usuario solicitante, Comision comision) {
-        if (comision.getProfesor() == null
-                || !Objects.equals(comision.getProfesor().getId(), solicitante.getId())) {
+    private void validarEspacioYEvento(Espacio espacio, Evento evento) {
+        if (Boolean.FALSE.equals(espacio.getActivo())) {
+            throw new EntityValidationException("No se puede solicitar un espacio inactivo.");
+        }
+        if (espacio.getCapacidad() < evento.getParticipantesMaximos()) {
+            throw new EntityValidationException(
+                    "La cantidad de participantes no puede ser mayor a la capacidad del espacio solicitado.");
+        }
+    }
+
+    private void validarSolicitanteDeSolicitud(Solicitud solicitud) {
+        if (solicitud.getEvento() != null) {
+            if (solicitud.getEvento().getOrganizador() == null
+                    || !Objects.equals(solicitud.getEvento().getOrganizador().getId(),
+                    solicitud.getSolicitante().getId())) {
+                throw new EntityValidationException(
+                        "Solo la persona organizadora puede solicitar una reserva para el evento.");
+            }
+            return;
+        }
+
+        Comision comision = solicitud.getComision();
+        if (comision == null || comision.getProfesor() == null
+                || !Objects.equals(comision.getProfesor().getId(), solicitud.getSolicitante().getId())) {
             throw new EntityValidationException("Solo el profesor asignado a la comisión puede solicitar una reserva.");
         }
     }
@@ -548,8 +614,10 @@ public class SolicitudService {
         String mensaje = esModificacion
                 ? nombreSolicitante
                 + " realizó una solicitud para modificar una reserva."
-                : nombreSolicitante
-                + " realizó una nueva solicitud de reserva.";
+                : solicitud.getEvento() != null
+                ? nombreSolicitante + " solicitó una reserva para el evento "
+                + solicitud.getEvento().getNombre() + "."
+                : nombreSolicitante + " realizó una nueva solicitud de reserva.";
 
         for (Usuario administrador : administradores) {
 

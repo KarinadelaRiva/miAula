@@ -40,7 +40,17 @@
 				</div>
 			</div>
 
-			<div class="form-row">
+			<div class="form-row single" *ngIf="!form.get('reserva_original_id')?.value">
+				<div class="form-group">
+					<label for="tipo_reserva">Solicitar reserva para</label>
+					<select id="tipo_reserva" class="form-control" formControlName="tipo_reserva" (change)="onTipoReservaChange()">
+						<option value="COMISION">Una comisión</option>
+						<option value="EVENTO">Un evento</option>
+					</select>
+				</div>
+			</div>
+
+			<div class="form-row" *ngIf="form.get('tipo_reserva')?.value === 'COMISION'">
 				<div class="form-group">
 					<label for="comision">Comisión</label>
 					<select id="comision" class="form-control" formControlName="comision_id">
@@ -62,12 +72,51 @@
 				</div>
 			</div>
 
+			<div class="form-row" *ngIf="form.get('tipo_reserva')?.value === 'EVENTO'">
+				<div class="form-group">
+					<label for="evento">Evento</label>
+					<select
+						*ngIf="!form.get('reserva_original_id')?.value"
+						id="evento"
+						class="form-control"
+						formControlName="evento_id">
+						<option [ngValue]="null">-- Seleccione --</option>
+						<option *ngFor="let evento of eventos" [value]="evento.id">
+							{{ evento.nombre }} — hasta {{ evento.participantesMaximos }} participantes
+						</option>
+					</select>
+					<input
+						*ngIf="form.get('reserva_original_id')?.value"
+						id="evento"
+						class="form-control"
+						type="text"
+						[value]="nombreEventoSeleccionado"
+						readonly>
+					<span *ngIf="cargandoEventos" class="small-note">Cargando tus eventos activos...</span>
+					<span *ngIf="!form.get('reserva_original_id')?.value && errorEventos" class="error-message" role="alert">{{ errorEventos }}</span>
+					<span *ngIf="!form.get('reserva_original_id')?.value && !cargandoEventos && !errorEventos && eventos.length === 0" class="small-note">
+						No tenés eventos activos para solicitar reservas.
+					</span>
+					<span *ngIf="!form.get('reserva_original_id')?.value && form.get('evento_id')?.touched && form.get('evento_id')?.hasError('required')" class="error-message">
+						Seleccioná un evento.
+					</span>
+				</div>
+
+				<div class="form-group">
+					<label for="evento_nombre">Evento seleccionado</label>
+					<input id="evento_nombre" class="form-control" type="text" [value]="nombreEventoSeleccionado"
+						placeholder="Se completa al seleccionar un evento" readonly>
+				</div>
+			</div>
+
 			<div class="form-row">
 				<div class="form-group">
 					<label for="espacio">Espacio solicitado</label>
 					<select id="espacio" class="form-control" formControlName="nuevo_espacio_id">
 						<option [ngValue]="null">-- Seleccione --</option>
-						<option *ngFor="let e of espacios" [value]="e.id">{{e.nombre}}</option>
+						<option *ngFor="let e of espacios" [value]="e.id">
+							{{ e.nombre }} (capacidad: {{ e.capacidad }} personas)
+						</option>
 					</select>
 					<span *ngIf="form.get('nuevo_espacio_id')?.touched && form.get('nuevo_espacio_id')?.hasError('required')" class="error-message">El espacio es requerido.</span>
 				</div>
@@ -164,7 +213,12 @@
 		</form>
 
 		<div *ngIf="mensaje" class="mensaje">{{mensaje}}</div>
-		<div *ngIf="error" class="error" role="alert" aria-live="assertive">{{error}}</div>
+		<div *ngIf="error" class="error" role="alert" aria-live="assertive">
+			{{error}}
+			<span *ngIf="errorEspacioReservado">
+				Revise los espacios disponibles <a href="/agenda" target="_blank" rel="noopener noreferrer">aquí</a>.
+			</span>
+		</div>
 		</section>
 	</div>
 </main>

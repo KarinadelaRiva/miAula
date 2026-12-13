@@ -4,6 +4,7 @@ import com.miAula.miAula.dtos.reserva.ReservaModificableDTO;
 import com.miAula.miAula.dtos.reserva.ReservaCalendarioDTO;
 import com.miAula.miAula.dtos.reserva.ReservaCreateDTO;
 import com.miAula.miAula.entities.Comision;
+import com.miAula.miAula.entities.Evento;
 import com.miAula.miAula.entities.Espacio;
 import com.miAula.miAula.entities.Reserva;
 import com.miAula.miAula.entities.Solicitud;
@@ -37,6 +38,7 @@ public class ReservaService {
     private final UsuarioService usuarioService;
     private final EspacioService espacioService;
     private final ComisionService comisionService;
+    private final EventoService eventoService;
     private final RecursoService recursoService;
     private final ApplicationEventPublisher eventPublisher;
 
@@ -45,12 +47,14 @@ public class ReservaService {
             UsuarioService usuarioService,
             EspacioService espacioService,
             ComisionService comisionService,
+            EventoService eventoService,
             RecursoService recursoService,
             ApplicationEventPublisher eventPublisher) {
         this.reservaRepository = reservaRepository;
         this.usuarioService = usuarioService;
         this.espacioService = espacioService;
         this.comisionService = comisionService;
+        this.eventoService = eventoService;
         this.recursoService = recursoService;
         this.eventPublisher = eventPublisher;
     }
@@ -74,8 +78,10 @@ public class ReservaService {
                         .horaFin(reserva.getHoraDeFin())
                         .espacioId(reserva.getEspacio().getId())
                         .nombreEspacio(reserva.getEspacio().getNombre())
-                        .comisionId(reserva.getComision().getId())
-                        .nombreComision(reserva.getComision().getNombre())
+                        .comisionId(reserva.getComision() == null ? null : reserva.getComision().getId())
+                        .nombreComision(reserva.getComision() == null ? null : reserva.getComision().getNombre())
+                        .eventoId(reserva.getEvento() == null ? null : reserva.getEvento().getId())
+                        .nombreEvento(reserva.getEvento() == null ? null : reserva.getEvento().getNombre())
                         .recursos(reserva.getRecursos().stream()
                                 .map(recurso -> ReservaModificableDTO.RecursoDTO.builder()
                                         .recursoId(recurso.getRecurso().getId())
@@ -99,6 +105,8 @@ public class ReservaService {
     }
 
     private ReservaCalendarioDTO reservaAReservaCalendarioDTO(Reserva reserva) {
+        Comision comision = reserva.getComision();
+        Evento evento = reserva.getEvento();
         return ReservaCalendarioDTO.builder()
                 .id(reserva.getId())
                 .activo(reserva.getActivo())
@@ -107,15 +115,19 @@ public class ReservaService {
                 .fechaFin(reserva.getDiaDeFin())
                 .horaInicio(reserva.getHoraDeInicio())
                 .horaFin(reserva.getHoraDeFin())
-                .comisionId(reserva.getComision().getId())
+                .comisionId(comision == null ? null : comision.getId())
+                .eventoId(evento == null ? null : evento.getId())
                 .aulaId(reserva.getEspacio().getId())
-                .comisionNombre(reserva.getComision().getNombre())
-                .materiaNombre(reserva.getComision().getMateria().getNombre())
-                .carreraId(reserva.getComision().getCarrera().getId())
-                .carreraNombre(reserva.getComision().getCarrera().getNombre())
-                .profesorId(reserva.getComision().getProfesor().getId())
-                .profesorNombre(reserva.getComision().getProfesor().getNombre()
-                        + " " + reserva.getComision().getProfesor().getApellido())
+                .comisionNombre(comision == null ? null : comision.getNombre())
+                .eventoNombre(evento == null ? null : evento.getNombre())
+                .materiaNombre(comision == null ? null : comision.getMateria().getNombre())
+                .carreraId(comision == null ? null : comision.getCarrera().getId())
+                .carreraNombre(comision == null ? null : comision.getCarrera().getNombre())
+                .profesorId(comision == null ? null : comision.getProfesor().getId())
+                .profesorNombre(comision == null ? null : comision.getProfesor().getNombre()
+                        + " " + comision.getProfesor().getApellido())
+                .responsableNombre(reserva.getSolicitante().getNombre()
+                        + " " + reserva.getSolicitante().getApellido())
                 .espacioNombre(reserva.getEspacio().getNombre())
                 .capacidad(reserva.getEspacio().getCapacidad())
                 .build();
@@ -167,26 +179,41 @@ public class ReservaService {
     public ReservaCalendarioDTO crearDirectamente(ReservaCreateDTO dto) {
         validarDatosReservaDirecta(dto);
 
-        Usuario profesor = usuarioService.obtenerPorId(dto.getProfesorId());
-        if (!Boolean.TRUE.equals(profesor.getActivo())
-                || profesor.getAuthorities().stream()
-                .noneMatch(authority -> "ROLE_PROFESOR".equals(authority.getAuthority()))) {
-            throw new EntityValidationException("El usuario seleccionado no es un profesor activo.");
-        }
-
         Espacio espacio = espacioService.obtenerPorId(dto.getEspacioId());
-        Comision comision = comisionService.obtenerComisionPorId(dto.getComisionId());
-        validarEspacioYComision(espacio, comision);
-        if (comision.getProfesor() == null
-                || !Objects.equals(comision.getProfesor().getId(), profesor.getId())) {
-            throw new EntityValidationException(
-                    "El profesor seleccionado no es el profesor asignado a la comisión.");
+        Comision comision = null;
+        Evento evento = null;
+        Usuario responsable;
+        if (dto.getEventoId() != null) {
+            evento = eventoService.obtenerPorId(dto.getEventoId());
+            if (!Boolean.TRUE.equals(evento.getActivo())) {
+                throw new EntityValidationException("No se puede utilizar un evento inactivo.");
+            }
+            responsable = evento.getOrganizador();
+            if (responsable == null || !Boolean.TRUE.equals(responsable.getActivo())) {
+                throw new EntityValidationException("El organizador del evento no está activo.");
+            }
+            validarEspacioYEvento(espacio, evento);
+        } else {
+            responsable = usuarioService.obtenerPorId(dto.getProfesorId());
+            if (!Boolean.TRUE.equals(responsable.getActivo())
+                    || responsable.getAuthorities().stream()
+                    .noneMatch(authority -> "ROLE_PROFESOR".equals(authority.getAuthority()))) {
+                throw new EntityValidationException("El usuario seleccionado no es un profesor activo.");
+            }
+            comision = comisionService.obtenerComisionPorId(dto.getComisionId());
+            validarEspacioYComision(espacio, comision);
+            if (comision.getProfesor() == null
+                    || !Objects.equals(comision.getProfesor().getId(), responsable.getId())) {
+                throw new EntityValidationException(
+                        "El profesor seleccionado no es el profesor asignado a la comisión.");
+            }
         }
 
         Solicitud datosReserva = Solicitud.builder()
-                .solicitante(profesor)
+                .solicitante(responsable)
                 .espacio(espacio)
                 .comision(comision)
+                .evento(evento)
                 .diaDeLaSemana(dto.getDiaSemana())
                 .diaDeInicio(dto.getFechaInicio())
                 .diaDeFin(dto.getFechaFin())
@@ -203,9 +230,10 @@ public class ReservaService {
                 .diaDeFin(dto.getFechaFin())
                 .horaDeInicio(dto.getHoraInicio())
                 .horaDeFin(dto.getHoraFin())
-                .solicitante(profesor)
+                .solicitante(responsable)
                 .espacio(espacio)
                 .comision(comision)
+                .evento(evento)
                 .comentario(dto.getComentario())
                 .build();
 
@@ -226,10 +254,17 @@ public class ReservaService {
     }
 
     private void validarDatosReservaDirecta(ReservaCreateDTO dto) {
-        if (dto.getProfesorId() == null || dto.getEspacioId() == null || dto.getComisionId() == null
+        if (dto == null || dto.getEspacioId() == null
                 || dto.getDiaSemana() == null || dto.getFechaInicio() == null || dto.getFechaFin() == null
                 || dto.getHoraInicio() == null || dto.getHoraFin() == null) {
             throw new EntityValidationException("Faltan datos obligatorios para crear la reserva.");
+        }
+        boolean reservaDeEvento = dto.getEventoId() != null;
+        if (reservaDeEvento
+                ? dto.getProfesorId() != null || dto.getComisionId() != null
+                : dto.getProfesorId() == null || dto.getComisionId() == null) {
+            throw new EntityValidationException(
+                    "Debe seleccionar un evento o una comisión con su profesor, pero no ambos.");
         }
         if (dto.getFechaInicio().isBefore(LocalDate.now())) {
             throw new EntityValidationException("La fecha de inicio no puede ser anterior a hoy.");
@@ -262,6 +297,16 @@ public class ReservaService {
         if (espacio.getCapacidad() < comision.getCantidadEstudiantes()) {
             throw new EntityValidationException(
                     "La cantidad de estudiantes no puede ser mayor a la capacidad del espacio seleccionado.");
+        }
+    }
+
+    private void validarEspacioYEvento(Espacio espacio, Evento evento) {
+        if (Boolean.FALSE.equals(espacio.getActivo())) {
+            throw new EntityValidationException("No se puede utilizar un espacio inactivo.");
+        }
+        if (espacio.getCapacidad() < evento.getParticipantesMaximos()) {
+            throw new EntityValidationException(
+                    "La cantidad de participantes no puede ser mayor a la capacidad del espacio seleccionado.");
         }
     }
 
@@ -370,8 +415,8 @@ public class ReservaService {
         String titulo = "Nueva reserva asignada";
 
         String mensaje =
-                "Se te asignó una nueva reserva para la comisión "
-                        + reserva.getComision().getNombre()
+                "Se te asignó una nueva reserva para "
+                        + descripcionDestino(reserva)
                         + ", en el espacio "
                         + reserva.getEspacio().getNombre()
                         + ", desde el "
@@ -419,8 +464,8 @@ public class ReservaService {
         String titulo = "Reserva finalizada anticipadamente";
 
         String mensaje =
-                "La reserva de la comisión "
-                        + reserva.getComision().getNombre()
+                "La reserva para "
+                        + descripcionDestino(reserva)
                         + " en el espacio "
                         + reserva.getEspacio().getNombre()
                         + " fue finalizada anticipadamente por administración. "
@@ -446,5 +491,11 @@ public class ReservaService {
                         claveUnica
                 )
         );
+    }
+
+    private String descripcionDestino(Reserva reserva) {
+        return reserva.getEvento() != null
+                ? "el evento " + reserva.getEvento().getNombre()
+                : "la comisión " + reserva.getComision().getNombre();
     }
 }

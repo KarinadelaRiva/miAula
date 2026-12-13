@@ -59,6 +59,9 @@ public class SolicitudResponseDTO {
     @Schema(description = "Nombre de la comisión asociada", example = "Comisión 8")
     private String nombreComision;
 
+    @Schema(description = "Nombre del evento asociado", example = "Acto de colación")
+    private String nombreEvento;
+
     @Schema(description = "Nombre de la materia asociada", example = "Matemática I")
     private String nombreMateria;
 

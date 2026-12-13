@@ -3,7 +3,6 @@ package com.miAula.miAula.dtos.reserva;
 import com.miAula.miAula.dtos.solicitud.RecursoSolicitadoDTO;
 import com.miAula.miAula.entities.enums.DiaSemana;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -22,8 +21,9 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ReservaCreateDTO {
-    @NotNull(message = "Debe seleccionar un profesor.")
     private Long profesorId;
+
+    private Long eventoId;
 
     @NotNull(message = "Debe especificar el espacio.")
     private Long espacioId;
@@ -33,7 +33,7 @@ public class ReservaCreateDTO {
     private LocalDate fechaInicio;
 
     @NotNull(message = "La fecha de fin es obligatoria.")
-    @Future(message = "La fecha de fin debe ser en el futuro.")
+    @FutureOrPresent(message = "La fecha de fin debe ser hoy o en el futuro.")
     private LocalDate fechaFin;
 
     @NotNull(message = "La hora de inicio es obligatoria.")
@@ -45,7 +45,6 @@ public class ReservaCreateDTO {
     @Size(max = 1000, message = "El comentario no puede superar los 1000 caracteres.")
     private String comentario;
 
-    @NotNull(message = "Debe seleccionar una comisión.")
     private Long comisionId;
 
     @NotNull(message = "Debe seleccionar un día de la semana.")

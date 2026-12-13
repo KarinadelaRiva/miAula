@@ -58,7 +58,7 @@ public class Reserva {
     private Espacio espacio;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "comision_id", nullable = false)
+    @JoinColumn(name = "comision_id")
     private Comision comision;
 
     @ManyToOne(fetch = FetchType.LAZY)

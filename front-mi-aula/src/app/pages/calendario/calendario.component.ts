@@ -167,7 +167,7 @@ export class CalendarioComponent implements OnInit {
   }
 
   getMateria(reserva: Reserva): string {
-    return reserva.materia_nombre || 'Materia sin nombre';
+    return reserva.evento_nombre || reserva.materia_nombre || 'Materia sin nombre';
   }
 
   getCarreraId(reserva: Reserva): number {
@@ -175,6 +175,10 @@ export class CalendarioComponent implements OnInit {
   }
 
   getCarrera(reserva: Reserva): string {
+    if (reserva.evento_nombre) {
+      return 'Evento';
+    }
+
     const carreraId = this.getCarreraId(reserva);
     return reserva.carrera_nombre
       || this.carreras.find(carrera => Number(carrera.id) === carreraId)?.nombre

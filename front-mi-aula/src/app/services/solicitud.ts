@@ -28,6 +28,7 @@ export interface SolicitudData {
   usuario_id?: number;
   solicitante_nombre?: string;
   comision_nombre?: string;
+  evento_nombre?: string;
   espacio_nombre?: string;
   recursos_solicitados?: RecursoSolicitudData[];
 }
@@ -51,7 +52,8 @@ export interface SolicitudCreateRequest {
   horaInicio: string;
   horaFin: string;
   comentarioSolicitante: string | null;
-  comisionId: number;
+  comisionId: number | null;
+  eventoId: number | null;
   diaSemana: DiaSemanaSolicitud;
   recursos: RecursoSolicitadoCreate[];
 }
@@ -62,6 +64,7 @@ interface SolicitudResponseDTO {
   nombreSolicitante: string | null;
   nombreNuevoEspacio: string | null;
   nombreComision: string | null;
+  nombreEvento: string | null;
   recursos: Array<{
     recursoId: number;
     nombre: string;
@@ -163,6 +166,7 @@ export class Solicitud {
       hora_fin: solicitud.horaFin,
       solicitante_nombre: solicitud.nombreSolicitante ?? '',
       comision_nombre: solicitud.nombreComision ?? '',
+      evento_nombre: solicitud.nombreEvento ?? '',
       espacio_nombre: solicitud.nombreNuevoEspacio ?? '',
       recursos_solicitados: (solicitud.recursos ?? []).map((recurso) => ({
         recurso_id: recurso.recursoId,

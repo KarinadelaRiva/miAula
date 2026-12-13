@@ -14,7 +14,8 @@ export interface ReservaCalendario {
     capacidad?: number;
     tipoEspacio?: string;
     profesorId?: number | null;
-    comisionId?: number;
+    comisionId?: number | null;
+    eventoId?: number | null;
     estado?: string;
   };
 }

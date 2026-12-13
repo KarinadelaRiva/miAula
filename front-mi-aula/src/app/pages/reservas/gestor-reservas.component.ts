@@ -91,10 +91,10 @@ export class GestorReservasComponent implements OnInit {
       fecha_fin: reserva.fecha_fin,
       hora_inicio: reserva.hora_inicio,
       hora_fin: reserva.hora_fin,
-      comision: reserva.comision_nombre || 'Sin comisión',
+      comision: reserva.evento_nombre ? 'Evento' : reserva.comision_nombre || 'Sin comisión',
       espacio: reserva.espacio_nombre || 'Sin espacio',
-      profesor: reserva.profesor_nombre || 'Sin profesor',
-      asignatura: reserva.materia_nombre || 'Sin asignatura'
+      profesor: reserva.responsable_nombre || reserva.profesor_nombre || 'Sin responsable',
+      asignatura: reserva.evento_nombre || reserva.materia_nombre || 'Sin asignatura'
     };
   }
 

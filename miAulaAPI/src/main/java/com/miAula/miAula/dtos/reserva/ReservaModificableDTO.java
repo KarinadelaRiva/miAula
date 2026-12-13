@@ -22,6 +22,8 @@ public class ReservaModificableDTO {
     private String nombreEspacio;
     private Long comisionId;
     private String nombreComision;
+    private Long eventoId;
+    private String nombreEvento;
     private List<RecursoDTO> recursos;
 
     @Data

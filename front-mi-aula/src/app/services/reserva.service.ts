@@ -17,14 +17,17 @@ interface ReservaApiResponse {
   fechaFin: string;
   horaInicio: string;
   horaFin: string;
-  comisionId: number;
+  comisionId: number | null;
+  eventoId: number | null;
   aulaId: number;
-  comisionNombre: string;
-  materiaNombre: string;
-  carreraId: number;
-  carreraNombre: string;
-  profesorId: number;
-  profesorNombre: string;
+  comisionNombre: string | null;
+  eventoNombre: string | null;
+  materiaNombre: string | null;
+  carreraId: number | null;
+  carreraNombre: string | null;
+  profesorId: number | null;
+  profesorNombre: string | null;
+  responsableNombre: string | null;
   espacioNombre: string;
   capacidad: number;
 }
@@ -38,8 +41,10 @@ export interface ReservaModificable {
   horaFin: string;
   espacioId: number;
   nombreEspacio: string;
-  comisionId: number;
-  nombreComision: string;
+  comisionId: number | null;
+  nombreComision: string | null;
+  eventoId: number | null;
+  nombreEvento: string | null;
   recursos: Array<{
     recursoId: number;
     cantidad: number;
@@ -47,14 +52,15 @@ export interface ReservaModificable {
 }
 
 export interface ReservaDirectaCreateRequest {
-  profesorId: number;
+  profesorId: number | null;
+  eventoId: number | null;
   espacioId: number;
   fechaInicio: string;
   fechaFin: string;
   horaInicio: string;
   horaFin: string;
   comentario: string | null;
-  comisionId: number;
+  comisionId: number | null;
   diaSemana: DiaSemanaSolicitud;
   recursos: RecursoSolicitadoCreate[];
 }
@@ -132,21 +138,22 @@ export class ReservaService {
     return this.http.get<ReservaApiResponse[]>(this.api).pipe(
       map(reservas => reservas.map(reserva => ({
         id: reserva.id,
-        title: `${reserva.materiaNombre || 'Sin asignatura'} - ${reserva.espacioNombre || 'Sin aula'}`,
+        title: `${reserva.eventoNombre || reserva.materiaNombre || 'Sin asignatura'} - ${reserva.espacioNombre || 'Sin aula'}`,
         start: `${reserva.fechaInicio}T${reserva.horaInicio}`,
         end: `${reserva.fechaInicio}T${reserva.horaFin}`,
-        color: this.getColorPorAsignatura(reserva.materiaNombre || ''),
+        color: this.getColorPorAsignatura(reserva.eventoNombre || reserva.materiaNombre || ''),
         resourceId: reserva.espacioNombre || 'sin-aula',
         extendedProps: {
-          asignatura: reserva.materiaNombre || 'Sin asignatura',
+          asignatura: reserva.eventoNombre || reserva.materiaNombre || 'Sin asignatura',
           aula: reserva.espacioNombre || 'Sin aula',
-          comision: reserva.comisionNombre || 'Sin comisión',
-          profesor: reserva.profesorNombre || 'Sin profesor',
+          comision: reserva.eventoNombre ? 'Evento' : reserva.comisionNombre || 'Sin comisión',
+          profesor: reserva.profesorNombre || reserva.responsableNombre || 'Sin responsable',
           dia: reserva.dia,
           capacidad: reserva.capacidad || 0,
           tipoEspacio: 'AULA',
-          profesorId: reserva.profesorId || null,
+          profesorId: reserva.profesorId ?? null,
           comisionId: reserva.comisionId,
+          eventoId: reserva.eventoId,
           estado: 'ACTIVA'
         }
       })))
@@ -169,13 +176,16 @@ export class ReservaService {
       hora_inicio: reserva.horaInicio,
       hora_fin: reserva.horaFin,
       comision_id: reserva.comisionId,
+      evento_id: reserva.eventoId,
       aula_id: reserva.aulaId,
       comision_nombre: reserva.comisionNombre,
+      evento_nombre: reserva.eventoNombre,
       materia_nombre: reserva.materiaNombre,
       carrera_id: reserva.carreraId,
       carrera_nombre: reserva.carreraNombre,
       profesor_id: reserva.profesorId,
       profesor_nombre: reserva.profesorNombre,
+      responsable_nombre: reserva.responsableNombre,
       espacio_nombre: reserva.espacioNombre,
       capacidad: reserva.capacidad
     };

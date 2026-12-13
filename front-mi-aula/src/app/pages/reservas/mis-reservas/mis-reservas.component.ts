@@ -14,8 +14,8 @@ interface ReservaProgramada {
   hora_fin: string;
   comision: string;
   espacio: string;
-  profesor: string;
   asignatura: string;
+  modificable: boolean;
 }
 
 @Component({
@@ -34,11 +34,14 @@ export class MisReservasComponent implements OnInit {
   readonly limite = 8;
   cargando = signal(false);
   error = signal('');
+  mensaje = signal('');
+  finalizando = signal(false);
+  reservaSeleccionada = signal<ReservaProgramada | null>(null);
   totalPaginas = computed(() => Math.ceil(this.reservasFiltradas().length / this.limite));
   reservasFiltradas = computed(() => {
     const termino = this.filtroBusqueda().trim().toLocaleLowerCase();
     return this.reservas().filter(reserva =>
-      `${reserva.asignatura} ${reserva.comision} ${reserva.espacio} ${reserva.profesor} ${reserva.dia}`
+      `${reserva.asignatura} ${reserva.comision} ${reserva.espacio} ${reserva.dia}`
         .toLocaleLowerCase()
         .includes(termino)
     );
@@ -55,6 +58,7 @@ export class MisReservasComponent implements OnInit {
   private cargarReservas(): void {
     this.cargando.set(true);
     this.error.set('');
+    this.mensaje.set('');
 
     this.reservaService.getMisReservasActivas().subscribe({
       next: reservas => {
@@ -77,6 +81,8 @@ export class MisReservasComponent implements OnInit {
   }
 
   private aReservaProgramada(reserva: Reserva): ReservaProgramada {
+    const hoy = new Date();
+    const fechaHoy = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
     return {
       id: reserva.id,
       dia: reserva.dia,
@@ -84,11 +90,45 @@ export class MisReservasComponent implements OnInit {
       fecha_fin: reserva.fecha_fin,
       hora_inicio: reserva.hora_inicio,
       hora_fin: reserva.hora_fin,
-      comision: reserva.comision_nombre || 'Sin comisión',
+      comision: reserva.evento_nombre ? 'Evento' : reserva.comision_nombre || 'Sin comisión',
       espacio: reserva.espacio_nombre || 'Sin espacio',
-      profesor: reserva.profesor_nombre || 'Sin profesor',
-      asignatura: reserva.materia_nombre || 'Sin asignatura'
+      asignatura: reserva.evento_nombre || reserva.materia_nombre || 'Sin asignatura',
+      modificable: (reserva.evento_id != null || reserva.comision_id != null)
+        && reserva.fecha_fin >= fechaHoy
     };
+  }
+
+  abrirConfirmacion(reserva: ReservaProgramada): void {
+    this.error.set('');
+    this.reservaSeleccionada.set(reserva);
+  }
+
+  cerrarConfirmacion(): void {
+    if (!this.finalizando()) {
+      this.reservaSeleccionada.set(null);
+    }
+  }
+
+  finalizarReserva(): void {
+    const reserva = this.reservaSeleccionada();
+    if (!reserva || this.finalizando()) return;
+
+    this.finalizando.set(true);
+    this.error.set('');
+    this.reservaService.eliminarReserva(reserva.id).subscribe({
+      next: () => {
+        this.reservas.update(reservas => reservas.filter(item => item.id !== reserva.id));
+        this.reservaSeleccionada.set(null);
+        this.finalizando.set(false);
+        this.mensaje.set('La reserva se finalizó correctamente.');
+        this.paginaActual.set(1);
+      },
+      error: (error: HttpErrorResponse) => {
+        console.error('Error finalizando la reserva propia:', error);
+        this.error.set(error.error?.mensaje ?? 'No se pudo finalizar la reserva.');
+        this.finalizando.set(false);
+      }
+    });
   }
 
   aplicarFiltro(termino: string): void {

@@ -1,6 +1,6 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { catchError, map, Observable, throwError } from 'rxjs';
 import { Recurso } from '../../models/recurso';
 import { RecursoCreateDto } from '../../models/recursoCreateDto';
 
@@ -79,7 +79,15 @@ export class RecursoService {
             }),
             available: recurso.disponible,
           }))
-        )
+        ),
+        catchError((error: HttpErrorResponse) => {
+          if (error.status === 404) {
+            return throwError(() => new Error(
+              'No se pudieron consultar los recursos disponibles. Podés enviar la reserva sin agregarlos o intentarlo más tarde.'
+            ));
+          }
+          return throwError(() => error);
+        })
       );
   }
 

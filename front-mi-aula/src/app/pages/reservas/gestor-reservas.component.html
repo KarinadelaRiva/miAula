@@ -50,13 +50,13 @@
         <table>
           <thead>
             <tr>
-              <th>Asignatura</th>
-              <th>Comisión</th>
+              <th>Materia / Evento</th>
+              <th>Comisión / Evento</th>
               <th>Día</th>
               <th>Fecha</th>
               <th>Horario</th>
               <th>Aula</th>
-              <th>Profesor</th>
+              <th>Responsable</th>
               <th>{{ mostrarDesactivadas() ? 'Estado' : 'Acciones' }}</th>
             </tr>
           </thead>
@@ -149,12 +149,12 @@
         <div class="modal-body">
           <p>¿Querés finalizar esta reserva? No se podrá revertir esta acción.</p>
           <dl class="detalle-reserva">
-            <div><dt>Asignatura</dt><dd>{{ reserva.asignatura }}</dd></div>
-            <div><dt>Comisión</dt><dd>{{ reserva.comision }}</dd></div>
+            <div><dt>Materia / Evento</dt><dd>{{ reserva.asignatura }}</dd></div>
+            <div><dt>Comisión / Evento</dt><dd>{{ reserva.comision }}</dd></div>
             <div><dt>Fecha</dt><dd>{{ formatFecha(reserva.fecha_inicio) }} – {{ formatFecha(reserva.fecha_fin) }}</dd></div>
             <div><dt>Horario</dt><dd>{{ formatHora(reserva.hora_inicio) }} – {{ formatHora(reserva.hora_fin) }}</dd></div>
             <div><dt>Aula</dt><dd>{{ reserva.espacio }}</dd></div>
-            <div><dt>Profesor</dt><dd>{{ reserva.profesor }}</dd></div>
+            <div><dt>Responsable</dt><dd>{{ reserva.profesor }}</dd></div>
           </dl>
           @if (error()) {
             <p class="error-modal" role="alert">{{ error() }}</p>

@@ -6,14 +6,17 @@ export interface Reserva {
   fecha_fin: string;
   hora_inicio: string;
   hora_fin: string;
-  comision_id: number;
+  comision_id: number | null;
+  evento_id?: number | null;
   aula_id: number;
-  comision_nombre?: string;
-  materia_nombre?: string;
-  carrera_id?: number;
-  carrera_nombre?: string;
-  profesor_id?: number;
-  profesor_nombre?: string;
-  espacio_nombre?: string;
+  comision_nombre?: string | null;
+  evento_nombre?: string | null;
+  materia_nombre?: string | null;
+  carrera_id?: number | null;
+  carrera_nombre?: string | null;
+  profesor_id?: number | null;
+  profesor_nombre?: string | null;
+  responsable_nombre?: string | null;
+  espacio_nombre?: string | null;
   capacidad?: number;
 }

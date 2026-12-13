@@ -14,6 +14,7 @@ import { Solicitud as SolicitudService } from '../../../services/solicitud';
 import { UsuarioService } from '../../../services/usuario-service/usuario-service';
 import { EspacioService } from '../../../services/espacio-service/espacio-service';
 import { Comision, ComisionService } from '../../../services/comision-service/comision-service';
+import { Evento, EventoService } from '../../../services/evento-service/evento-service';
 import { Espacio } from '../../../models/espacio';
 import { RecursoDisponible, RecursoService } from '../../../services/recurso-service/recurso-service';
 import { ReservaModificable, ReservaService as ReservaApiService } from '../../../services/reserva.service';
@@ -39,18 +40,22 @@ export class Nueva implements OnInit {
   private usuarioService = inject(UsuarioService);
   private espacioService = inject(EspacioService);
   private comisionService = inject(ComisionService);
+  private eventoService = inject(EventoService);
   private recursoService = inject(RecursoService);
   private reservaApiService = inject(ReservaApiService);
 
   form!: FormGroup;
   espacios: Espacio[] = [];
   comisiones: Comision[] = [];
+  eventos: Evento[] = [];
   reservasModificables: ReservaModificable[] = [];
   recursosDisponibles: RecursoSeleccionable[] = [];
   disponibilidadConsultada = false;
   cargandoRecursos = false;
   cargandoReservas = false;
+  cargandoEventos = false;
   errorRecursos: string | null = null;
+  errorEventos: string | null = null;
   private consultaDisponibilidadId = 0;
   fechaMinima = '';
   fechaFinMinima = '';
@@ -70,6 +75,7 @@ export class Nueva implements OnInit {
 
     this.form = this.fb.group({
       reserva_original_id: [null],
+      tipo_reserva: ['COMISION'],
       comentario_profesor: [''],
       dia_semana: ['LUNES', [Validators.required]],
       fecha_inicio: ['', [Validators.required, this.fechaNoAnteriorAHoy]],
@@ -77,7 +83,8 @@ export class Nueva implements OnInit {
       hora_inicio: ['', [Validators.required]],
       hora_fin: ['', [Validators.required]],
       nuevo_espacio_id: [null, [Validators.required]],
-      comision_id: [null, [Validators.required]]
+      comision_id: [null, [Validators.required]],
+      evento_id: [{ value: null, disabled: true }, [Validators.required]]
     }, {
       validators: [this.rangoFechasValido, this.rangoHorasValido, this.diaSemanaIncluidoEnRango],
     });
@@ -86,6 +93,7 @@ export class Nueva implements OnInit {
       next: () => {
         this.cargarEspacios();
         this.cargarComisionesDelProfesor();
+        this.cargarEventosDelOrganizador();
         this.cargarReservasModificables();
       },
       error: () => this.router.navigate(['/login']),
@@ -95,6 +103,17 @@ export class Nueva implements OnInit {
   get nombreMateriaSeleccionada(): string {
     const comisionId = Number(this.form?.get('comision_id')?.value);
     return this.comisiones.find((comision) => comision.id === comisionId)?.materiaNombre ?? '';
+  }
+
+  get nombreEventoSeleccionado(): string {
+    const eventoId = Number(this.form?.get('evento_id')?.value);
+    return this.eventos.find((evento) => evento.id === eventoId)?.nombre
+      ?? this.reservaOriginalSeleccionada()?.nombreEvento
+      ?? '';
+  }
+
+  get errorEspacioReservado(): boolean {
+    return this.error === 'El espacio ya está reservado en el día y horario solicitado.';
   }
 
   private readonly fechaNoAnteriorAHoy: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
@@ -169,6 +188,8 @@ export class Nueva implements OnInit {
     this.errorRecursos = null;
 
     if (!reserva) {
+      this.form.get('tipo_reserva')?.enable();
+      this.cambiarTipoReserva('COMISION');
       this.fechaMinima = this.fechaMinimaNueva;
       this.fechaFinMinima = this.fechaFinMinimaNueva;
       this.form.patchValue({
@@ -184,6 +205,12 @@ export class Nueva implements OnInit {
       return;
     }
 
+    const tipoReserva = reserva.eventoId != null ? 'EVENTO' : 'COMISION';
+    this.cambiarTipoReserva(tipoReserva);
+    this.form.get('tipo_reserva')?.disable();
+    if (tipoReserva === 'EVENTO') {
+      this.form.get('evento_id')?.disable();
+    }
     this.fechaMinima = this.fechaMinimaNueva;
     const fechaInicio = this.fechaMinima;
     const fechaInicioReserva = this.maxFecha(reserva.fechaInicio, fechaInicio);
@@ -196,6 +223,7 @@ export class Nueva implements OnInit {
     this.form.patchValue({
       nuevo_espacio_id: reserva.espacioId,
       comision_id: reserva.comisionId,
+      evento_id: reserva.eventoId,
       dia_semana: reserva.diaSemana,
       fecha_inicio: fechaInicioReserva,
       fecha_fin: fechaFin,
@@ -205,6 +233,36 @@ export class Nueva implements OnInit {
     this.cargarRecursosDisponibles();
   }
 
+  onTipoReservaChange(): void {
+    const tipo = this.form.get('tipo_reserva')?.value === 'EVENTO' ? 'EVENTO' : 'COMISION';
+    this.cambiarTipoReserva(tipo);
+  }
+
+  private cambiarTipoReserva(tipo: 'COMISION' | 'EVENTO'): void {
+    const comision = this.form.get('comision_id');
+    const evento = this.form.get('evento_id');
+    this.form.patchValue({
+      tipo_reserva: tipo,
+      comision_id: tipo === 'COMISION' ? comision?.value : null,
+      evento_id: tipo === 'EVENTO' ? evento?.value : null,
+    });
+
+    if (tipo === 'EVENTO') {
+      comision?.clearValidators();
+      comision?.disable();
+      evento?.setValidators([Validators.required]);
+      evento?.enable();
+    } else {
+      evento?.clearValidators();
+      evento?.disable();
+      comision?.setValidators([Validators.required]);
+      comision?.enable();
+    }
+
+    comision?.updateValueAndValidity();
+    evento?.updateValueAndValidity();
+  }
+
   private reservaOriginalSeleccionada(): ReservaModificable | null {
     const id = this.form.get('reserva_original_id')?.value;
     if (id == null || String(id).trim() === '') return null;
@@ -212,7 +270,8 @@ export class Nueva implements OnInit {
   }
 
   etiquetaReserva(reserva: ReservaModificable): string {
-    return `${reserva.nombreComision} — ${reserva.nombreEspacio}, ${reserva.diaSemana} `
+    const entidad = reserva.nombreEvento ?? reserva.nombreComision ?? 'Reserva';
+    return `${entidad} — ${reserva.nombreEspacio}, ${reserva.diaSemana} `
       + `${reserva.horaInicio}-${reserva.horaFin} (${reserva.fechaInicio} - ${reserva.fechaFin})`;
   }
 
@@ -307,6 +366,23 @@ export class Nueva implements OnInit {
     });
   }
 
+  private cargarEventosDelOrganizador(): void {
+    this.cargandoEventos = true;
+    this.errorEventos = null;
+    this.eventoService.obtenerMisEventos().subscribe({
+      next: (eventos) => {
+        this.eventos = eventos.filter((evento) => evento.activo);
+        this.cargandoEventos = false;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.errorEventos = 'No se pudieron cargar tus eventos activos. Intentá nuevamente más tarde.';
+        this.cargandoEventos = false;
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
   private cargarReservasModificables(): void {
     this.cargandoReservas = true;
     this.reservaApiService.getMisReservasModificables().subscribe({
@@ -360,6 +436,7 @@ export class Nueva implements OnInit {
       return;
     }
 
+    const esEvento = form.tipo_reserva === 'EVENTO';
     const solicitud = {
       reservaOriginalId: form.reserva_original_id == null || String(form.reserva_original_id).trim() === ''
         ? null
@@ -370,7 +447,8 @@ export class Nueva implements OnInit {
       horaInicio: form.hora_inicio,
       horaFin: form.hora_fin,
       comentarioSolicitante: form.comentario_profesor?.trim() || null,
-      comisionId: Number(form.comision_id),
+      comisionId: esEvento ? null : Number(form.comision_id),
+      eventoId: esEvento ? Number(form.evento_id) : null,
       diaSemana: form.dia_semana,
       recursos: this.recursosDisponibles
         .filter((recurso) => recurso.seleccionado)

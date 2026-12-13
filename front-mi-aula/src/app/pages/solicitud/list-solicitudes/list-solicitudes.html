@@ -45,7 +45,7 @@
                 <div class="tabla-header" aria-hidden="true">
                     <span>Tipo</span>
                     <span>Solicitante</span>
-                    <span>Comisión</span>
+                    <span>Comisión / Evento</span>
                     <span>Espacio</span>
                     <span>Día</span>
                     <span>Fecha/Período</span>
@@ -60,7 +60,7 @@
                 <article class="card" role="button" tabindex="0" (click)="openDetails(s)" (keydown.enter)="openDetails(s)" (keydown.space)="$event.preventDefault(); openDetails(s)">
                     <span class="solicitud-tipo" data-label="Tipo">{{ tipoSolicitud(s) }}</span>
                     <span data-label="Solicitante">{{ s.solicitante_nombre || '-' }}</span>
-                    <span data-label="Comisión">{{ s.comision_nombre || '-' }}</span>
+                    <span data-label="Comisión / Evento">{{ s.evento_nombre || s.comision_nombre || '-' }}</span>
                     <span data-label="Espacio">{{ s.espacio_nombre || '-' }}</span>
                     <span data-label="Día">{{ s.dia_semana }}</span>
                     <span data-label="Fechas">{{ formatFecha(s.fecha_inicio) }} - {{ formatFecha(s.fecha_fin) }}</span>
@@ -102,7 +102,7 @@
                 <p><strong>Fecha/Hora solicitud:</strong> {{ formatFecha(selectedSolicitud()?.fecha_hora_solicitud) }}
                     {{ formatHora(selectedSolicitud()?.fecha_hora_solicitud) }}</p>
                 <p><strong>Solicitante:</strong> {{ selectedSolicitud()?.solicitante_nombre || '-' }}</p>
-                <p><strong>Comisión:</strong> {{ selectedSolicitud()?.comision_nombre || '-' }}</p>
+                <p><strong>Comisión / evento:</strong> {{ selectedSolicitud()?.evento_nombre || selectedSolicitud()?.comision_nombre || '-' }}</p>
                 <p><strong>Espacio:</strong> {{ selectedSolicitud()?.espacio_nombre || '-' }}</p>
                 <p><strong>Comentario profesor:</strong> {{ selectedSolicitud()?.comentario_profesor || '-' }}</p>
                 @if (selectedSolicitud()?.recursos_solicitados?.length) {

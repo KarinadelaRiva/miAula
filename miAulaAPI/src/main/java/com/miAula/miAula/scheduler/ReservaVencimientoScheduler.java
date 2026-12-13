@@ -91,8 +91,8 @@ public class ReservaVencimientoScheduler {
                 "Reserva próxima a vencer";
 
         String mensaje =
-                "Tu reserva para la comisión "
-                        + reserva.getComision().getNombre()
+                "Tu reserva para "
+                        + descripcionDestino(reserva)
                         + " en el espacio "
                         + reserva.getEspacio().getNombre()
                         + " finaliza el "
@@ -122,5 +122,11 @@ public class ReservaVencimientoScheduler {
                         claveUnica
                 )
         );
+    }
+
+    private String descripcionDestino(Reserva reserva) {
+        return reserva.getEvento() != null
+                ? "el evento " + reserva.getEvento().getNombre()
+                : "la comisión " + reserva.getComision().getNombre();
     }
 }

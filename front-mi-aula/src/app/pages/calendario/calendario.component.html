@@ -75,7 +75,9 @@
         [style.grid-row]="getRowIndex(reserva.hora_inicio) + ' / ' + getRowIndex(reserva.hora_fin)"
       >
         <span class="card-subject">{{ getMateria(reserva) }}</span>
-        <span class="card-title">{{ reserva.comision_nombre || 'Sin nombre' }}</span>
+        <span class="card-title">
+          {{ reserva.evento_nombre ? 'Evento' : reserva.comision_nombre || 'Sin comisión' }}
+        </span>
         <span class="card-time">
           {{ reserva.hora_inicio.slice(0, 5) }} - {{ reserva.hora_fin.slice(0, 5) }}
         </span>
@@ -117,8 +119,10 @@
       </header>
 
       <div class="modal-body">
-        <p><strong>Comisión:</strong> {{ reserva.comision_nombre }}</p>
-        <p><strong>Carrera:</strong> {{ getCarrera(reserva) }}</p>
+        <p *ngIf="reserva.evento_nombre"><strong>Evento:</strong> {{ reserva.evento_nombre }}</p>
+        <p *ngIf="!reserva.evento_nombre"><strong>Comisión:</strong> {{ reserva.comision_nombre }}</p>
+        <p *ngIf="!reserva.evento_nombre"><strong>Carrera:</strong> {{ getCarrera(reserva) }}</p>
+        <p><strong>Responsable:</strong> {{ reserva.responsable_nombre || reserva.profesor_nombre || 'Sin responsable' }}</p>
         <p><strong>Espacio:</strong> {{ getEspacio(reserva) }}</p>
         <p><strong>Fecha inicio:</strong> {{ reserva.fecha_inicio }}</p>
         <p><strong>Fecha fin:</strong> {{reserva.fecha_fin}}</p>

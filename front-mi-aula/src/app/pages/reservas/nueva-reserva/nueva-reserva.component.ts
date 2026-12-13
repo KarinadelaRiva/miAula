@@ -17,6 +17,7 @@ import { RecursoDisponible, RecursoService } from '../../../services/recurso-ser
 import { Profesor } from '../../../models/usuario';
 import { UsuarioService } from '../../../services/usuario-service/usuario-service';
 import { ReservaDirectaCreateRequest, ReservaService } from '../../../services/reserva.service';
+import { Evento, EventoService } from '../../../services/evento-service/evento-service';
 
 interface RecursoSeleccionable extends RecursoDisponible {
   seleccionado: boolean;
@@ -39,10 +40,12 @@ export class NuevaReservaComponent implements OnInit {
   private readonly recursoService = inject(RecursoService);
   private readonly usuarioService = inject(UsuarioService);
   private readonly reservaService = inject(ReservaService);
+  private readonly eventoService = inject(EventoService);
 
   form!: FormGroup;
   profesores: Profesor[] = [];
   comisiones: Comision[] = [];
+  eventos: Evento[] = [];
   espacios: Espacio[] = [];
   recursosDisponibles: RecursoSeleccionable[] = [];
   disponibilidadConsultada = false;
@@ -52,6 +55,7 @@ export class NuevaReservaComponent implements OnInit {
   loading = false;
   mostrarConfirmacion = false;
   error: string | null = null;
+  errorEventos: string | null = null;
   fechaMinima = '';
   fechaFinMinima = '';
   private fechaMinimaNueva = '';
@@ -65,8 +69,10 @@ export class NuevaReservaComponent implements OnInit {
     this.fechaFinMinimaNueva = this.fechaFinMinima;
 
     this.form = this.fb.group({
+      tipo_reserva: ['COMISION', [Validators.required]],
       profesor_id: [null, [Validators.required]],
       comision_id: [null, [Validators.required]],
+      evento_id: [{ value: null, disabled: true }, [Validators.required]],
       nuevo_espacio_id: [null, [Validators.required]],
       dia_semana: ['LUNES', [Validators.required]],
       fecha_inicio: ['', [Validators.required, this.fechaNoAnteriorAHoy]],
@@ -78,8 +84,10 @@ export class NuevaReservaComponent implements OnInit {
       validators: [this.rangoFechasValido, this.rangoHorasValido, this.diaSemanaIncluidoEnRango]
     });
 
+    this.onTipoReservaChange();
     this.cargarProfesores();
     this.cargarComisiones();
+    this.cargarEventos();
     this.cargarEspacios();
   }
 
@@ -113,6 +121,15 @@ export class NuevaReservaComponent implements OnInit {
   get espacioSeleccionado(): Espacio | undefined {
     const espacioId = Number(this.form?.get('nuevo_espacio_id')?.value);
     return this.espacios.find(espacio => espacio.id === espacioId);
+  }
+
+  get eventoSeleccionado(): Evento | undefined {
+    const eventoId = Number(this.form?.get('evento_id')?.value);
+    return this.eventos.find(evento => evento.id === eventoId);
+  }
+
+  get errorEspacioReservado(): boolean {
+    return this.error === 'El espacio ya está reservado en el día y horario solicitado.';
   }
 
   private readonly fechaNoAnteriorAHoy: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
@@ -185,6 +202,27 @@ export class NuevaReservaComponent implements OnInit {
     this.form.patchValue({ comision_id: primeraComision?.id ?? null });
   }
 
+  onTipoReservaChange(): void {
+    const esReservaDeEvento = this.form.get('tipo_reserva')?.value === 'EVENTO';
+    const profesorControl = this.form.get('profesor_id');
+    const comisionControl = this.form.get('comision_id');
+    const eventoControl = this.form.get('evento_id');
+
+    if (esReservaDeEvento) {
+      profesorControl?.reset(null);
+      comisionControl?.reset(null);
+      profesorControl?.disable();
+      comisionControl?.disable();
+      eventoControl?.enable();
+      return;
+    }
+
+    eventoControl?.reset(null);
+    eventoControl?.disable();
+    profesorControl?.enable();
+    comisionControl?.enable();
+  }
+
   private cargarProfesores(): void {
     this.usuarioService.getProfesores().subscribe({
       next: profesores => {
@@ -209,6 +247,19 @@ export class NuevaReservaComponent implements OnInit {
       },
       error: () => {
         this.error = 'No se pudieron cargar las comisiones. Intentá nuevamente más tarde.';
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  private cargarEventos(): void {
+    this.eventoService.obtenerActivos().subscribe({
+      next: eventos => {
+        this.eventos = eventos;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.errorEventos = 'No se pudieron cargar los eventos activos.';
         this.cdr.markForCheck();
       }
     });
@@ -311,9 +362,11 @@ export class NuevaReservaComponent implements OnInit {
     }
 
     const form = this.form.getRawValue();
+    const esReservaDeEvento = form.tipo_reserva === 'EVENTO';
     const reserva: ReservaDirectaCreateRequest = {
-      profesorId: Number(form.profesor_id),
-      comisionId: Number(form.comision_id),
+      profesorId: esReservaDeEvento ? null : Number(form.profesor_id),
+      eventoId: esReservaDeEvento ? Number(form.evento_id) : null,
+      comisionId: esReservaDeEvento ? null : Number(form.comision_id),
       espacioId: Number(form.nuevo_espacio_id),
       diaSemana: form.dia_semana,
       fechaInicio: form.fecha_inicio,

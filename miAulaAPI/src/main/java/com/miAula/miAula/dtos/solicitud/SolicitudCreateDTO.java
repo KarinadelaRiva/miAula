@@ -3,7 +3,6 @@ package com.miAula.miAula.dtos.solicitud;
 import com.miAula.miAula.entities.enums.DiaSemana;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
@@ -36,7 +35,7 @@ public class SolicitudCreateDTO {
 
     @Schema(description = "Fecha de fin solicitada", example = "2025-06-20")
     @NotNull(message = "La fecha de fin es obligatoria")
-    @Future(message = "La fecha de fin debe ser en el futuro")
+    @FutureOrPresent(message = "La fecha de fin debe ser hoy o en el futuro")
     private LocalDate fechaFin;
 
     @Schema(description = "Hora de inicio solicitada", example = "08:00")
@@ -47,12 +46,14 @@ public class SolicitudCreateDTO {
     @NotNull(message = "La hora de fin es obligatoria")
     private LocalTime horaFin;
 
-    @Schema(description = "Comentario del profesor solicitante")
+    @Schema(description = "Comentario de la persona solicitante")
     private String comentarioSolicitante;
 
-    @Schema(description = "ID de la comisión asociada", example = "5")
-    @NotNull(message = "Debe especificar la comisión")
+    @Schema(description = "ID de la comisión asociada cuando la solicitud es para una clase", example = "5")
     private Long comisionId;
+
+    @Schema(description = "ID del evento asociado", example = "12")
+    private Long eventoId;
 
     @Schema(description = "Día de la semana solicitado", example = "LUNES")
     private DiaSemana diaSemana;
