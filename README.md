@@ -47,7 +47,6 @@ El proyecto está dividido en dos aplicaciones:
 - RxJS 7.8
 - Angular Router
 - Angular HTTP Interceptor
-- Karma y Jasmine
 
 ### Backend
 
