@@ -2,35 +2,35 @@ import type { Carrera } from '../../services/comision-service/comision-service';
 
 
 export const PALETA_CARRERAS = [
-  '#E63946',
-  '#457B9D',
-  '#2A9D8F',
-  '#F4A261',
-  '#8338EC',
-  '#E9C46A',
-  '#D62828',
-  '#4361EE',
-  '#606C38',
-  '#B7E4C7',
-  '#6D597A',
-  '#FB8500',
-  '#00B4D8',
-  '#588157',
-  '#C77DFF',
-  '#8D0801',
-  '#0077B6',
-  '#BC6C25',
-  '#F72585',
-  '#90BE6D',
-  '#4895A8',
-  '#FFD166',
-  '#577590',
-  '#9B2226',
-  '#ADB5BD',
+  '#F6A6A6',
+  '#A8C7E8',
+  '#91D5C5',
+  '#F7C7A3',
+  '#C9B6E4',
+  '#F2DFA7',
+  '#F2A4A4',
+  '#A9B5EE',
+  '#C6D3A3',
+  '#BDE8D5',
+  '#C9B7C9',
+  '#F8C69A',
+  '#A5DCE8',
+  '#AED1B3',
+  '#DABBEF',
+  '#D9A5A0',
+  '#A3CBE3',
+  '#DFC29F',
+  '#F4AAC6',
+  '#BDD4A7',
+  '#A4C9D8',
+  '#F7DCA4',
+  '#B1C4D8',
+  '#D3A9A9',
+  '#CDD3D8',
 ] as const;
 
 
-export const COLOR_EVENTO = '#FF006E';
+export const COLOR_EVENTO = '#81b9f8';
 export const COLOR_SIN_CARRERA = '#E2E8F0';
 
 export function normalizarNombreCarrera(nombre: string): string {
