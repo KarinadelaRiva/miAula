@@ -96,6 +96,15 @@
         </span>
       </div>
     }
+    @if (mostrarIndicadorHoraActual) {
+      <div
+        class="current-time-indicator"
+        [style.grid-column]="'1 / -1'"
+        [style.grid-row]="filaHoraActual"
+        [style.transform]="'translateY(' + desplazamientoHoraActualPx + 'px)'"
+        aria-hidden="true"
+      ></div>
+    }
     </div>
     }
   </div>

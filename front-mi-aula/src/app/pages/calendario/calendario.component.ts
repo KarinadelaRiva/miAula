@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -25,14 +25,16 @@ interface Aula {
   templateUrl: './calendario.component.html',
   styleUrl: './calendario.component.css'
 })
-export class CalendarioComponent implements OnInit {
+export class CalendarioComponent implements OnInit, OnDestroy {
   @Input() reservas: Reserva[] = [];
   private readonly reservaService = inject(ReservaService);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly usuarioService = inject(UsuarioService);
+  private intervaloHoraActual: number | null = null;
 
   aulas: Aula[] = [];
   fechaSeleccionada = this.obtenerFechaLocal();
+  private horaActual = new Date();
   carreras: Carrera[] = [];
   readonly colorEvento = COLOR_EVENTO;
   private coloresPorCarrera = new Map<string, string>();
@@ -49,10 +51,42 @@ export class CalendarioComponent implements OnInit {
   bloquesHorarios: string[] = [];
 
   ngOnInit() {
+    this.actualizarHoraActual();
+    this.intervaloHoraActual = window.setInterval(() => this.actualizarHoraActual(), 60_000);
     this.generarBloquesHorarios();
     this.cargarEspacios();
     this.cargarCarreras();
     this.cargarUsuario();
+  }
+
+  ngOnDestroy(): void {
+    if (this.intervaloHoraActual !== null) {
+      window.clearInterval(this.intervaloHoraActual);
+    }
+  }
+
+  get mostrarIndicadorHoraActual(): boolean {
+    const minutosActuales = this.horaActual.getHours() * 60 + this.horaActual.getMinutes();
+    return this.fechaSeleccionada === this.formatearFechaInput(this.horaActual)
+      && minutosActuales >= this.HORA_INICIO * 60
+      && minutosActuales <= this.HORA_FIN * 60;
+  }
+
+  get filaHoraActual(): number {
+    return this.getRowIndex(
+      `${this.horaActual.getHours().toString().padStart(2, '0')}:${this.horaActual
+        .getMinutes()
+        .toString()
+        .padStart(2, '0')}`
+    );
+  }
+
+  get desplazamientoHoraActualPx(): number {
+    const minutosDesdeInicio = this.horaActual.getHours() * 60
+      + this.horaActual.getMinutes()
+      - this.HORA_INICIO * 60;
+    const minutosEnBloque = minutosDesdeInicio % this.INTERVALO_MINUTOS;
+    return (minutosEnBloque / this.INTERVALO_MINUTOS) * 22;
   }
 
   get reservasDelDia(): Reserva[] {
@@ -270,6 +304,11 @@ export class CalendarioComponent implements OnInit {
     
     // La fila 1 queda reservada para los encabezados.
     return Math.floor((totalMinutes - startMinutes) / this.INTERVALO_MINUTOS) + 2;
+  }
+
+  private actualizarHoraActual(): void {
+    this.horaActual = new Date();
+    this.changeDetector.markForCheck();
   }
 
   // Mapea la columna basada en la posición del aula en el arreglo
