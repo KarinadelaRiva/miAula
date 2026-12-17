@@ -120,6 +120,10 @@ public class RecursoService {
     }
 
     public RecursoResponseDTO actualizar(RecursoUpdateDTO nuevoRecurso) {
+        return actualizar(nuevoRecurso, false);
+    }
+
+    public RecursoResponseDTO actualizar(RecursoUpdateDTO nuevoRecurso, boolean forzarReduccion) {
         Recurso existente = obtenerPorId(nuevoRecurso.getId());
 
         String codigo = CodigoUtils.normalizar(nuevoRecurso.getCodigo());
@@ -133,7 +137,9 @@ public class RecursoService {
             throw new ResourceConflictException("Ya existe otro recurso con ese nombre");
         }
 
-        if (nuevoRecurso.getCantidad() != null && nuevoRecurso.getCantidad() < existente.getCantidad()) {
+        if (!forzarReduccion
+                && nuevoRecurso.getCantidad() != null
+                && nuevoRecurso.getCantidad() < existente.getCantidad()) {
             validarCantidadReservada(existente.getId(), nuevoRecurso.getCantidad());
         }
 
@@ -169,7 +175,8 @@ public class RecursoService {
 
         if (maximoReservado > cantidadNueva) {
             throw new ResourceConflictException(
-                    "No se puede reducir la cantidad: hay reservas vigentes o futuras que requieren más unidades.");
+                    "No se puede reducir la cantidad: hay reservas vigentes o futuras que requieren más unidades.",
+                    "RECURSO_CANTIDAD_RESERVADA");
         }
     }
 

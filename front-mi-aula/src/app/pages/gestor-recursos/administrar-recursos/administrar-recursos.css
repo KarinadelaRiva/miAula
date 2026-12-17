@@ -255,6 +255,16 @@ tbody tr:hover { background: #edf4fb; }
   background: #a84444;
 }
 
+.modal-btn-volver {
+  border: 1px solid #c8d7e8 !important;
+  color: #52677d !important;
+  background: #fff;
+}
+
+.modal-btn-forzar {
+  background: #a84444;
+}
+
 .modal-btn-habilitar {
   background: #347348;
 }

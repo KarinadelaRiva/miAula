@@ -117,10 +117,11 @@ class RecursoServiceTest {
 
         RecursoService service = crearServicio(recursoRepository, reservaRepository);
 
-        assertThrows(
+        ResourceConflictException exception = assertThrows(
                 ResourceConflictException.class,
                 () -> service.actualizar(actualizacionCantidad(recursoId, 3))
         );
+        assertEquals("RECURSO_CANTIDAD_RESERVADA", exception.getCodigo());
         assertEquals(5, recurso.getCantidad());
         verify(recursoRepository, never()).save(recurso);
     }
@@ -147,6 +148,25 @@ class RecursoServiceTest {
 
         assertEquals(2, actualizado.getCantidad());
         verify(recursoRepository).save(recurso);
+    }
+
+    @Test
+    void allowsExplicitReductionOverrideWhenReservationsWouldBeAffected() {
+        Long recursoId = 7L;
+        Recurso recurso = recursoActual(recursoId, 5);
+        RecursoRepository recursoRepository = mock(RecursoRepository.class);
+        ReservaRepository reservaRepository = mock(ReservaRepository.class);
+        when(recursoRepository.findById(recursoId)).thenReturn(Optional.of(recurso));
+        when(recursoRepository.save(recurso)).thenReturn(recurso);
+
+        RecursoService service = crearServicio(recursoRepository, reservaRepository);
+
+        RecursoResponseDTO actualizado = service.actualizar(actualizacionCantidad(recursoId, 3), true);
+
+        assertEquals(3, actualizado.getCantidad());
+        verify(recursoRepository).save(recurso);
+        verify(reservaRepository, never())
+                .findActivasDesdeConRecursos(any(LocalDate.class), any(LocalTime.class));
     }
 
     @Test

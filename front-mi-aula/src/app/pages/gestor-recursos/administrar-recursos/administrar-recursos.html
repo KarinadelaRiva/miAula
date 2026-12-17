@@ -27,7 +27,7 @@
       </select>
     </div>
 
-    @if (mensaje() && !recursoSeleccionado()) {
+    @if (mensaje() && !recursoSeleccionado() && !mostrarConfirmacionReduccion()) {
       <div
         class="mensaje"
         [class.error]="!mensajeExitoso()"
@@ -54,18 +54,30 @@
           @for (recurso of listaRecursos(); track recurso.id) {
             <tr>
               @if (recursoEditando()?.id === recurso.id) {
-                <td><input [(ngModel)]="nombreEditado" aria-label="Editar nombre" /></td>
-                <td><input [(ngModel)]="codigoEditado" maxlength="6" pattern="[A-Za-z0-9]{6}" aria-label="Editar código" /></td>
-                <td><input [(ngModel)]="descripcionEditada" aria-label="Editar descripción" /></td>
-                <td><input [(ngModel)]="cantidadEditada" type="number" aria-label="Editar cantidad" /></td>
+                <td><input [(ngModel)]="nombreEditado" aria-label="Editar nombre" [disabled]="actualizandoEdicion()" /></td>
+                <td><input [(ngModel)]="codigoEditado" maxlength="6" pattern="[A-Za-z0-9]{6}" aria-label="Editar código" [disabled]="actualizandoEdicion()" /></td>
+                <td><input [(ngModel)]="descripcionEditada" aria-label="Editar descripción" [disabled]="actualizandoEdicion()" /></td>
+                <td><input [(ngModel)]="cantidadEditada" type="number" aria-label="Editar cantidad" [disabled]="actualizandoEdicion()" /></td>
                 <td>
                   <span class="estado" [class.inactivo]="!estaHabilitado(recurso)">
                     {{ estaHabilitado(recurso) ? 'Habilitado' : 'Deshabilitado' }}
                   </span>
                 </td>
                 <td class="acciones">
-                  <button type="button" class="btn-guardar" (click)="guardarEdicion()">Guardar</button>
-                  <button type="button" class="btn-cancelar" (click)="cancelarEdicion()">Cancelar</button>
+                  <button
+                    type="button"
+                    class="btn-guardar"
+                    (click)="guardarEdicion()"
+                    [disabled]="actualizandoEdicion()">
+                    {{ actualizandoEdicion() ? 'Guardando...' : 'Guardar' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-cancelar"
+                    (click)="cancelarEdicion()"
+                    [disabled]="actualizandoEdicion()">
+                    Cancelar
+                  </button>
                 </td>
               } @else {
                 <td><strong>{{ recurso.name }}</strong></td>
@@ -110,6 +122,66 @@
       </button>
     </div>
   </div>
+
+  @if (mostrarConfirmacionReduccion() && recursoEditando()) {
+    <div class="modal-overlay" (click)="cerrarConfirmacionReduccion()">
+      <section
+        class="modal-card modal-estado"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="reduccion-recurso-titulo"
+        aria-describedby="reduccion-recurso-descripcion"
+        (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <div>
+            <span class="modal-eyebrow">Gestión de recursos</span>
+            <h2 id="reduccion-recurso-titulo">Confirmar baja de unidades</h2>
+          </div>
+          <button
+            type="button"
+            class="modal-cerrar"
+            aria-label="Cerrar"
+            [disabled]="actualizandoEdicion()"
+            (click)="cerrarConfirmacionReduccion()">
+            ×
+          </button>
+        </header>
+
+        <div class="modal-body">
+          <p id="reduccion-recurso-descripcion">
+            Reducir <strong>{{ recursoEditando()!.name }}</strong> de
+            <strong>{{ recursoEditando()!.quantity }}</strong> a
+            <strong>{{ cantidadEditada }}</strong> unidades dejaría algunas reservas vigentes o futuras
+            sin cobertura.
+          </p>
+          <p class="modal-ayuda">
+            Si registrás la baja, las reservas existentes no se modificarán y tendrás que resolverlas
+            manualmente. La cantidad nueva se usará para calcular la disponibilidad de futuras reservas.
+          </p>
+          @if (mensajeErrorBajaForzada()) {
+            <p class="modal-error" role="alert">{{ mensajeErrorBajaForzada() }}</p>
+          }
+        </div>
+
+        <footer class="modal-acciones">
+          <button
+            type="button"
+            class="modal-btn-volver"
+            (click)="cerrarConfirmacionReduccion()"
+            [disabled]="actualizandoEdicion()">
+            Volver
+          </button>
+          <button
+            type="button"
+            class="modal-btn-forzar"
+            (click)="guardarEdicion(true)"
+            [disabled]="actualizandoEdicion()">
+            {{ actualizandoEdicion() ? 'Registrando...' : 'Registrar baja igualmente' }}
+          </button>
+        </footer>
+      </section>
+    </div>
+  }
 
   @if (recursoSeleccionado()) {
     <div class="modal-overlay" (click)="cerrarModal()">

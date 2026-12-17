@@ -103,8 +103,11 @@ public class RecursoController {
             description = "Permite actualizar un recurso.")
     public ResponseEntity<RecursoResponseDTO> actualizarRecurso(
             @Parameter(description = "Datos del recurso a actualizar")
-            @Valid @RequestBody RecursoUpdateDTO recurso) {
-        return new ResponseEntity<>(recursoService.actualizar(recurso), HttpStatus.OK);
+            @Valid @RequestBody RecursoUpdateDTO recurso,
+            @RequestParam(defaultValue = "false") boolean forzarReduccion) {
+        return new ResponseEntity<>(
+                recursoService.actualizar(recurso, forzarReduccion),
+                HttpStatus.OK);
     }
 
     @PatchMapping("/{id}")

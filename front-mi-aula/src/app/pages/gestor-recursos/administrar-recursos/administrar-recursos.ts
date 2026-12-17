@@ -26,12 +26,15 @@ export class AdministrarRecursos {
   listaRecursos = signal<Recurso[]>([]);
   recursoEditando = signal<Recurso | null>(null);
   actualizandoEstado = signal(false);
+  actualizandoEdicion = signal(false);
+  mostrarConfirmacionReduccion = signal(false);
   codigoEditado = '';
   nombreEditado = '';
   descripcionEditada = '';
   cantidadEditada = 0;
   mensaje = signal('');
   mensajeExitoso = signal(false);
+  mensajeErrorBajaForzada = signal('');
 
   ngOnInit() {
     this.cargarRecursos();
@@ -186,9 +189,25 @@ export class AdministrarRecursos {
     this.cantidadEditada = recurso.quantity;
     this.mensaje.set('');
     this.mensajeExitoso.set(false);
+    this.mensajeErrorBajaForzada.set('');
   }
 
-  guardarEdicion() {
+  cerrarConfirmacionReduccion() {
+    if (this.actualizandoEdicion()) return;
+    this.mostrarConfirmacionReduccion.set(false);
+    this.mensajeErrorBajaForzada.set('');
+  }
+
+  private esConflictoCantidadReservada(error: HttpErrorResponse): boolean {
+    return error.status === 409
+      && error.error
+      && typeof error.error === 'object'
+      && error.error.codigo === 'RECURSO_CANTIDAD_RESERVADA';
+  }
+
+  guardarEdicion(forzarReduccion = false) {
+    if (this.actualizandoEdicion()) return;
+
     const recurso = this.recursoEditando();
     const code = normalizarCodigo(this.codigoEditado);
     const name = this.nombreEditado.trim();
@@ -207,6 +226,7 @@ export class AdministrarRecursos {
       return;
     }
 
+    this.actualizandoEdicion.set(true);
     this.recursoService
       .actualizarRecurso({
         ...recurso,
@@ -214,16 +234,34 @@ export class AdministrarRecursos {
         name,
         description,
         quantity,
-      })
+      }, forzarReduccion)
       .subscribe({
         next: () => {
+          this.actualizandoEdicion.set(false);
+          this.mostrarConfirmacionReduccion.set(false);
+          this.mensajeErrorBajaForzada.set('');
           this.mensajeExitoso.set(true);
           this.mensaje.set('Recurso actualizado correctamente.');
           this.cancelarEdicion();
           this.cargarRecursos();
         },
         error: (error: HttpErrorResponse) => {
+          this.actualizandoEdicion.set(false);
           console.error('Error actualizando el recurso:', error);
+          if (!forzarReduccion && this.esConflictoCantidadReservada(error)) {
+            this.mensaje.set('');
+            this.mostrarConfirmacionReduccion.set(true);
+            this.mensajeErrorBajaForzada.set('');
+            return;
+          }
+
+          if (forzarReduccion) {
+            this.mensajeErrorBajaForzada.set(
+              this.obtenerMensajeError(error, 'No se pudo registrar la baja de unidades.')
+            );
+            return;
+          }
+
           this.mensajeExitoso.set(false);
           this.mensaje.set(
             this.obtenerMensajeError(error, 'No se pudo actualizar el recurso.')
