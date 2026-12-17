@@ -23,14 +23,17 @@ import com.miAula.miAula.repository.SolicitudRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.temporal.TemporalAdjusters;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 
 @Service
 public class RecursoService {
@@ -116,7 +119,7 @@ public class RecursoService {
         return recursoRepository.save(recursoCreateDTOToRecurso(recursoDTO));
     }
 
-    public Recurso actualizar(RecursoUpdateDTO nuevoRecurso) {
+    public RecursoResponseDTO actualizar(RecursoUpdateDTO nuevoRecurso) {
         Recurso existente = obtenerPorId(nuevoRecurso.getId());
 
         String codigo = CodigoUtils.normalizar(nuevoRecurso.getCodigo());
@@ -130,24 +133,120 @@ public class RecursoService {
             throw new ResourceConflictException("Ya existe otro recurso con ese nombre");
         }
 
+        if (nuevoRecurso.getCantidad() != null && nuevoRecurso.getCantidad() < existente.getCantidad()) {
+            validarCantidadReservada(existente.getId(), nuevoRecurso.getCantidad());
+        }
+
         existente.setCodigo(codigo);
         existente.setNombre(nuevoRecurso.getNombre());
         existente.setDescripcion(nuevoRecurso.getDescripcion());
         existente.setCantidad(nuevoRecurso.getCantidad());
 
-        return recursoRepository.save(existente);
+        return recursoToRecursoResponseDTO(recursoRepository.save(existente));
+    }
+
+    private void validarCantidadReservada(Long recursoId, int cantidadNueva) {
+        LocalDate fechaActual = LocalDate.now();
+        List<Reserva> reservas = reservaRepository.findActivasDesdeConRecursos(
+                fechaActual, LocalTime.now());
+        Set<LocalDate> fechasAValidar = new HashSet<>();
+
+        for (Reserva reserva : reservas) {
+            LocalDate inicio = reserva.getDiaDeInicio().isAfter(fechaActual)
+                    ? reserva.getDiaDeInicio()
+                    : fechaActual;
+            LocalDate fechaDeOcurrencia = inicio.with(
+                    TemporalAdjusters.nextOrSame(convertirDiaSemana(reserva.getDiaDeLaSemana())));
+            if (!fechaDeOcurrencia.isAfter(reserva.getDiaDeFin())) {
+                fechasAValidar.add(fechaDeOcurrencia);
+            }
+        }
+
+        int maximoReservado = fechasAValidar.stream()
+                .mapToInt(fecha -> calcularMaximoReservadoEnFecha(reservas, recursoId, fecha))
+                .max()
+                .orElse(0);
+
+        if (maximoReservado > cantidadNueva) {
+            throw new ResourceConflictException(
+                    "No se puede reducir la cantidad: hay reservas vigentes o futuras que requieren más unidades.");
+        }
+    }
+
+    private int calcularMaximoReservadoEnFecha(List<Reserva> reservas, Long recursoId, LocalDate fecha) {
+        DiaSemana diaSemana = convertirDiaSemana(fecha.getDayOfWeek());
+        TreeMap<LocalTime, Integer> cambiosPorHorario = new TreeMap<>();
+
+        for (Reserva reserva : reservas) {
+            if (reserva.getDiaDeLaSemana() != diaSemana
+                    || fecha.isBefore(reserva.getDiaDeInicio())
+                    || fecha.isAfter(reserva.getDiaDeFin())) {
+                continue;
+            }
+
+            for (RecursoReserva recursoReserva : reserva.getRecursos()) {
+                if (!Objects.equals(recursoReserva.getRecurso().getId(), recursoId)) {
+                    continue;
+                }
+
+                int cantidad = recursoReserva.getCantidadReservada();
+                cambiosPorHorario.merge(reserva.getHoraDeInicio(), cantidad, Integer::sum);
+                cambiosPorHorario.merge(reserva.getHoraDeFin(), -cantidad, Integer::sum);
+            }
+        }
+
+        int ocupacionActual = 0;
+        int maximoReservado = 0;
+        for (int cambio : cambiosPorHorario.values()) {
+            ocupacionActual += cambio;
+            maximoReservado = Math.max(maximoReservado, ocupacionActual);
+        }
+        return maximoReservado;
+    }
+
+    private DayOfWeek convertirDiaSemana(DiaSemana diaSemana) {
+        return switch (diaSemana) {
+            case LUNES -> DayOfWeek.MONDAY;
+            case MARTES -> DayOfWeek.TUESDAY;
+            case MIERCOLES -> DayOfWeek.WEDNESDAY;
+            case JUEVES -> DayOfWeek.THURSDAY;
+            case VIERNES -> DayOfWeek.FRIDAY;
+            case SABADO -> DayOfWeek.SATURDAY;
+            case DOMINGO -> DayOfWeek.SUNDAY;
+        };
+    }
+
+    private DiaSemana convertirDiaSemana(DayOfWeek diaSemana) {
+        return switch (diaSemana) {
+            case MONDAY -> DiaSemana.LUNES;
+            case TUESDAY -> DiaSemana.MARTES;
+            case WEDNESDAY -> DiaSemana.MIERCOLES;
+            case THURSDAY -> DiaSemana.JUEVES;
+            case FRIDAY -> DiaSemana.VIERNES;
+            case SATURDAY -> DiaSemana.SABADO;
+            case SUNDAY -> DiaSemana.DOMINGO;
+        };
     }
 
     public void deshabilitar(Long id) {
-        Recurso recurso = obtenerPorId(id);
-        recurso.setActivo(false);
-        recursoRepository.save(recurso);
+        actualizarEstado(id, false);
     }
 
-    public Recurso actualizarEstado(Long id, Boolean activo) {
+    public RecursoResponseDTO actualizarEstado(Long id, Boolean activo) {
         Recurso recurso = obtenerPorId(id);
+        if (Boolean.FALSE.equals(activo)) {
+            validarReservasVigentes(id);
+        }
         recurso.setActivo(activo);
-        return recursoRepository.save(recurso);
+        return recursoToRecursoResponseDTO(recursoRepository.save(recurso));
+    }
+
+    private void validarReservasVigentes(Long recursoId) {
+        if (reservaRepository.existsByRecursos_Recurso_IdAndActivoTrueAndDiaDeFinGreaterThanEqual(
+                recursoId, LocalDate.now())) {
+            throw new ResourceConflictException(
+                    "No se puede deshabilitar el recurso porque está asociado a reservas vigentes o futuras");
+        }
     }
 
     @Transactional(readOnly = true)

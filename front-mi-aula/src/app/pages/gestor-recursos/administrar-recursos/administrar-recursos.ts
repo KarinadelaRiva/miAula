@@ -31,6 +31,7 @@ export class AdministrarRecursos {
   descripcionEditada = '';
   cantidadEditada = 0;
   mensaje = signal('');
+  mensajeExitoso = signal(false);
 
   ngOnInit() {
     this.cargarRecursos();
@@ -72,6 +73,7 @@ export class AdministrarRecursos {
 
   abrirModal(recurso: Recurso) {
     this.mensaje.set('');
+    this.mensajeExitoso.set(false);
     this.recursoSeleccionado.set(recurso);
   }
 
@@ -79,6 +81,7 @@ export class AdministrarRecursos {
     if (this.actualizandoEstado()) return;
     this.recursoSeleccionado.set(null);
     this.mensaje.set('');
+    this.mensajeExitoso.set(false);
   }
 
   deshabilitar() {
@@ -95,6 +98,7 @@ export class AdministrarRecursos {
       error: (error: HttpErrorResponse) => {
         console.error('Error deshabilitando el recurso:', error);
         this.actualizandoEstado.set(false);
+        this.mensajeExitoso.set(false);
         this.mensaje.set(this.obtenerMensajeError(error, 'No se pudo deshabilitar el recurso.'));
       },
     });
@@ -114,6 +118,7 @@ export class AdministrarRecursos {
       error: (error: HttpErrorResponse) => {
         console.error('Error reactivando el recurso:', error);
         this.actualizandoEstado.set(false);
+        this.mensajeExitoso.set(false);
         this.mensaje.set(this.obtenerMensajeError(error, 'No se pudo reactivar el recurso.'));
       },
     });
@@ -131,6 +136,21 @@ export class AdministrarRecursos {
         if (typeof valor === 'string' && valor.trim()) {
           return valor;
         }
+      }
+
+      const mensajes = Object.values(cuerpo).flatMap((valor) => {
+        if (typeof valor === 'string' && valor.trim()) {
+          return [valor];
+        }
+        if (Array.isArray(valor)) {
+          return valor.filter(
+            (elemento): elemento is string => typeof elemento === 'string' && elemento.trim().length > 0
+          );
+        }
+        return [];
+      });
+      if (mensajes.length > 0) {
+        return mensajes.join(' ');
       }
     }
 
@@ -165,6 +185,7 @@ export class AdministrarRecursos {
     this.descripcionEditada = recurso.description;
     this.cantidadEditada = recurso.quantity;
     this.mensaje.set('');
+    this.mensajeExitoso.set(false);
   }
 
   guardarEdicion() {
@@ -175,11 +196,13 @@ export class AdministrarRecursos {
     const quantity = this.cantidadEditada;
 
     if (!recurso || !code || !name || !description || quantity < 0) {
+      this.mensajeExitoso.set(false);
       this.mensaje.set('Completá todos los campos para poder guardar.');
       return;
     }
 
     if (!esCodigoValido(this.codigoEditado)) {
+      this.mensajeExitoso.set(false);
       this.mensaje.set('El código debe tener exactamente 6 caracteres alfanuméricos, sin espacios.');
       return;
     }
@@ -194,11 +217,18 @@ export class AdministrarRecursos {
       })
       .subscribe({
         next: () => {
+          this.mensajeExitoso.set(true);
           this.mensaje.set('Recurso actualizado correctamente.');
           this.cancelarEdicion();
           this.cargarRecursos();
         },
-        error: () => this.mensaje.set('No se pudo actualizar el recurso.'),
+        error: (error: HttpErrorResponse) => {
+          console.error('Error actualizando el recurso:', error);
+          this.mensajeExitoso.set(false);
+          this.mensaje.set(
+            this.obtenerMensajeError(error, 'No se pudo actualizar el recurso.')
+          );
+        },
       });
   }
 

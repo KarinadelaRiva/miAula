@@ -28,7 +28,14 @@
     </div>
 
     @if (mensaje() && !recursoSeleccionado()) {
-      <div class="mensaje">{{ mensaje() }}</div>
+      <div
+        class="mensaje"
+        [class.error]="!mensajeExitoso()"
+        [class.exito]="mensajeExitoso()"
+        [attr.role]="mensajeExitoso() ? 'status' : 'alert'"
+        [attr.aria-live]="mensajeExitoso() ? 'polite' : 'assertive'">
+        {{ mensaje() }}
+      </div>
     }
 
     <div class="tabla-container">
