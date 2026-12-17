@@ -5,6 +5,7 @@ import { publicOnlyGuard } from './guards/publicOnly.guard';
 
 import { Login } from './pages/login/login';
 import { Home } from './pages/home/home';
+import { AccesoDenegado } from './pages/acceso-denegado/acceso-denegado';
 
 import { Nueva } from './pages/solicitud/nueva/nueva';
 import { MisSolicitudes } from './pages/solicitud/mis-solicitudes/mis-solicitudes';
@@ -53,6 +54,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/dashboard/dashboard.component')
         .then(m => m.DashboardComponent),
+    canActivate: [authGuard]
+  },
+
+  {
+    path: 'acceso-denegado',
+    component: AccesoDenegado,
     canActivate: [authGuard]
   },
 

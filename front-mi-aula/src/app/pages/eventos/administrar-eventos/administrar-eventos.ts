@@ -732,6 +732,9 @@ export class AdministrarEventos implements OnInit {
     this.modalVisible =
       true;
 
+    this.mensajeExito =
+      '';
+
     this.mensajeError =
       '';
   }
@@ -753,6 +756,9 @@ export class AdministrarEventos implements OnInit {
 
     this.modalVisible =
       true;
+
+    this.mensajeExito =
+      '';
 
     this.mensajeError =
       '';
@@ -780,6 +786,9 @@ export class AdministrarEventos implements OnInit {
 
     this.accionModal =
       null;
+
+    this.mensajeError =
+      '';
   }
 
 

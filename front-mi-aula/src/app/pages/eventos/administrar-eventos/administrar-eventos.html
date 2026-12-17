@@ -65,7 +65,7 @@
 
 
     <div
-      *ngIf="mensajeError"
+      *ngIf="mensajeError && !modalVisible"
       class="mensaje mensaje-error"
       role="alert"
       aria-live="assertive">
@@ -107,10 +107,6 @@
             Inactivos
           </option>
           </select>
-          <span class="total-eventos">
-            {{ eventosFiltrados.length }}
-            {{ eventosFiltrados.length === 1 ? 'evento' : 'eventos' }}
-          </span>
         </div>
       </div>
     </div>
@@ -494,32 +490,49 @@
 
 <div
   *ngIf="modalVisible"
-  class="modal-overlay">
+  class="modal-overlay"
+  (click)="cerrarModal()">
 
-  <div class="modal-card">
+  <section
+    class="modal-card modal-estado"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="confirmacion-estado-titulo"
+    aria-describedby="confirmacion-estado-descripcion"
+    (click)="$event.stopPropagation()">
 
-    <div class="modal-header">
+    <header class="modal-header">
 
-      <span class="modal-eyebrow">
-        Gestión de eventos
-      </span>
+      <div>
+        <span class="modal-eyebrow">
+          Gestión de eventos
+        </span>
 
-      <h2>
+        <h2 id="confirmacion-estado-titulo">
 
-        {{
-          accionModal === 'deshabilitar'
-            ? 'Deshabilitar evento'
-            : 'Activar evento'
-        }}
+          {{
+            accionModal === 'deshabilitar'
+              ? 'Deshabilitar evento'
+              : 'Activar evento'
+          }}
 
-      </h2>
+        </h2>
+      </div>
 
-    </div>
+      <button
+        type="button"
+        class="modal-cerrar"
+        aria-label="Cerrar"
+        (click)="cerrarModal()"
+        [disabled]="procesandoEstado">
+        ×
+      </button>
+    </header>
 
 
     <div class="modal-body">
 
-      <p *ngIf="accionModal === 'deshabilitar'">
+      <p *ngIf="accionModal === 'deshabilitar'" id="confirmacion-estado-descripcion">
 
         ¿Querés deshabilitar el evento
 
@@ -530,7 +543,7 @@
       </p>
 
 
-      <p *ngIf="accionModal === 'activar'">
+      <p *ngIf="accionModal === 'activar'" id="confirmacion-estado-descripcion">
 
         ¿Querés volver a activar el evento
 
@@ -556,19 +569,7 @@
     </div>
 
 
-    <div class="modal-acciones">
-
-      <button
-        type="button"
-        class="modal-btn-cancelar"
-        (click)="cerrarModal()"
-        [disabled]="procesandoEstado">
-
-        Cancelar
-
-      </button>
-
-
+    <footer class="modal-acciones">
       <button
         type="button"
         [class.modal-btn-deshabilitar]="accionModal === 'deshabilitar'"
@@ -588,9 +589,8 @@
         }}
 
       </button>
+    </footer>
 
-    </div>
-
-  </div>
+  </section>
 
 </div>

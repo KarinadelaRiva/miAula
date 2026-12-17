@@ -29,8 +29,15 @@
       </select>
     </div>
 
-    @if (mensaje()) {
-      <div class="mensaje">{{ mensaje() }}</div>
+    @if (mensaje() && !recursoSeleccionado() && !mostrarConfirmacionReduccion()) {
+      <div
+        class="mensaje"
+        [class.error]="!mensajeExitoso()"
+        [class.exito]="mensajeExitoso()"
+        [attr.role]="mensajeExitoso() ? 'status' : 'alert'"
+        [attr.aria-live]="mensajeExitoso() ? 'polite' : 'assertive'">
+        {{ mensaje() }}
+      </div>
     }
 
     <div class="tabla-container">
@@ -49,12 +56,12 @@
         </thead>
         <tbody>
           @for (recurso of listaRecursos(); track recurso.id) {
-            @if (recursoEditando()?.id === recurso.id) {
-              <tr>
-                <td><input [(ngModel)]="nombreEditado" aria-label="Editar nombre" /></td>
-                <td><input [(ngModel)]="codigoEditado" maxlength="6" pattern="[A-Za-z0-9]{6}" aria-label="Editar código" /></td>
-                <td><input [(ngModel)]="descripcionEditada" aria-label="Editar descripción" /></td>
-                <td><input [(ngModel)]="cantidadEditada" type="number" aria-label="Editar cantidad" /></td>
+            <tr>
+              @if (recursoEditando()?.id === recurso.id) {
+                <td><input [(ngModel)]="nombreEditado" aria-label="Editar nombre" [disabled]="actualizandoEdicion()" /></td>
+                <td><input [(ngModel)]="codigoEditado" maxlength="6" pattern="[A-Za-z0-9]{6}" aria-label="Editar código" [disabled]="actualizandoEdicion()" /></td>
+                <td><input [(ngModel)]="descripcionEditada" aria-label="Editar descripción" [disabled]="actualizandoEdicion()" /></td>
+                <td><input [(ngModel)]="cantidadEditada" type="number" aria-label="Editar cantidad" [disabled]="actualizandoEdicion()" /></td>
                 <td>
                   <span class="estado" [class.inactivo]="!estaHabilitado(recurso)">
                     {{ estaHabilitado(recurso) ? 'Habilitado' : 'Deshabilitado' }}
@@ -63,14 +70,24 @@
                 @if (permisoService.tienePermiso('RECURSO_EDITAR', 'RECURSO_ELIMINAR')) {
                   <td class="acciones">
                     @if (permisoService.tienePermiso('RECURSO_EDITAR')) {
-                      <button type="button" class="btn-guardar" (click)="guardarEdicion()">Guardar</button>
+                      <button
+                        type="button"
+                        class="btn-guardar"
+                        (click)="guardarEdicion()"
+                        [disabled]="actualizandoEdicion()">
+                        {{ actualizandoEdicion() ? 'Guardando...' : 'Guardar' }}
+                      </button>
                     }
-                    <button type="button" class="btn-cancelar" (click)="cancelarEdicion()">Cancelar</button>
+                    <button
+                      type="button"
+                      class="btn-cancelar"
+                      (click)="cancelarEdicion()"
+                      [disabled]="actualizandoEdicion()">
+                      Cancelar
+                    </button>
                   </td>
                 }
-              </tr>
-            } @else {
-              <tr>
+              } @else {
                 <td><strong>{{ recurso.name }}</strong></td>
                 <td>{{ recurso.code }}</td>
                 <td>{{ recurso.description }}</td>
@@ -92,8 +109,8 @@
                     }
                   </td>
                 }
-              </tr>
-            }
+              }
+            </tr>
           }
         </tbody>
       </table>
@@ -118,49 +135,126 @@
     </div>
   </div>
 
+  @if (mostrarConfirmacionReduccion() && recursoEditando()) {
+    <div class="modal-overlay" (click)="cerrarConfirmacionReduccion()">
+      <section
+        class="modal-card modal-estado"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="reduccion-recurso-titulo"
+        aria-describedby="reduccion-recurso-descripcion"
+        (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <div>
+            <span class="modal-eyebrow">Gestión de recursos</span>
+            <h2 id="reduccion-recurso-titulo">Confirmar baja de unidades</h2>
+          </div>
+          <button
+            type="button"
+            class="modal-cerrar"
+            aria-label="Cerrar"
+            [disabled]="actualizandoEdicion()"
+            (click)="cerrarConfirmacionReduccion()">
+            ×
+          </button>
+        </header>
+
+        <div class="modal-body">
+          <p id="reduccion-recurso-descripcion">
+            Reducir <strong>{{ recursoEditando()!.name }}</strong> de
+            <strong>{{ recursoEditando()!.quantity }}</strong> a
+            <strong>{{ cantidadEditada }}</strong> unidades dejaría algunas reservas vigentes o futuras
+            sin cobertura.
+          </p>
+          <p class="modal-ayuda">
+            Si registrás la baja, las reservas existentes no se modificarán y tendrás que resolverlas
+            manualmente. La cantidad nueva se usará para calcular la disponibilidad de futuras reservas.
+          </p>
+          @if (mensajeErrorBajaForzada()) {
+            <p class="modal-error" role="alert">{{ mensajeErrorBajaForzada() }}</p>
+          }
+        </div>
+
+        <footer class="modal-acciones">
+          <button
+            type="button"
+            class="modal-btn-volver"
+            (click)="cerrarConfirmacionReduccion()"
+            [disabled]="actualizandoEdicion()">
+            Volver
+          </button>
+          <button
+            type="button"
+            class="modal-btn-forzar"
+            (click)="guardarEdicion(true)"
+            [disabled]="actualizandoEdicion()">
+            {{ actualizandoEdicion() ? 'Registrando...' : 'Registrar baja igualmente' }}
+          </button>
+        </footer>
+      </section>
+    </div>
+  }
+
   @if (recursoSeleccionado()) {
     <div class="modal-overlay" (click)="cerrarModal()">
-      <div class="modal-content" (click)="$event.stopPropagation()">
-        <button class="btn-cerrar" (click)="cerrarModal()">✕</button>
+      <section
+        class="modal-card modal-estado"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="recurso-modal-titulo"
+        aria-describedby="recurso-modal-descripcion"
+        (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <div>
+            <span class="modal-eyebrow">Gestión de recursos</span>
+            <h2 id="recurso-modal-titulo">
+              {{ estaHabilitado(recursoSeleccionado()!) ? 'Deshabilitar recurso' : 'Habilitar recurso' }}
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="modal-cerrar"
+            aria-label="Cerrar"
+            [disabled]="actualizandoEstado()"
+            (click)="cerrarModal()">
+            ×
+          </button>
+        </header>
 
-        <h2>Detalles del Recurso</h2>
+        <div class="modal-body">
+          <p class="modal-confirmacion" id="recurso-modal-descripcion">
+            ¿Querés {{ estaHabilitado(recursoSeleccionado()!) ? 'deshabilitar' : 'reactivar' }}
+            el recurso <strong>{{ recursoSeleccionado()!.name }}</strong>?
+          </p>
+          <p class="modal-ayuda">
+            El recurso se conservará en el sistema y podrás cambiar su estado nuevamente.
+          </p>
 
-        <div class="detalle-grupo">
-          <label>ID:</label>
-          <p>{{ recursoSeleccionado()!.id }}</p>
+          @if (mensaje()) {
+            <p class="modal-error" role="alert">{{ mensaje() }}</p>
+          }
         </div>
 
-        <div class="detalle-grupo">
-          <label>Nombre:</label>
-          <p>{{ recursoSeleccionado()!.name }}</p>
-        </div>
-
-        <div class="detalle-grupo">
-          <label>Código:</label>
-          <p>{{ recursoSeleccionado()!.code }}</p>
-        </div>
-
-        <div class="detalle-grupo">
-          <label>Descripción:</label>
-          <p>{{ recursoSeleccionado()!.description }}</p>
-        </div>
-
-        <div class="detalle-grupo">
-          <label>Cantidad:</label>
-          <p>{{ recursoSeleccionado()!.quantity }}</p>
-        </div>
-
-        <div class="detalle-grupo">
-          <label>Estado:</label>
-          <p>{{ estaHabilitado(recursoSeleccionado()!) ? 'Habilitado' : 'Deshabilitado' }}</p>
-        </div>
-
-        @if (estaHabilitado(recursoSeleccionado()!) && permisoService.tienePermiso('RECURSO_ELIMINAR')) {
-          <button (click)="deshabilitar()" class="btn-eliminar-usuario">Deshabilitar Recurso</button>
-        } @else if (permisoService.tienePermiso('RECURSO_ELIMINAR')) {
-          <button (click)="reactivar()" class="btn-reactivar-usuario">Reactivar Recurso</button>
-        }
-      </div>
+        <footer class="modal-acciones">
+          @if (estaHabilitado(recursoSeleccionado()!) && permisoService.tienePermiso('RECURSO_ELIMINAR')) {
+            <button
+              type="button"
+              (click)="deshabilitar()"
+              [disabled]="actualizandoEstado()"
+              class="modal-btn-eliminar">
+              {{ actualizandoEstado() ? 'Deshabilitando...' : 'Deshabilitar' }}
+            </button>
+          } @else if (permisoService.tienePermiso('RECURSO_ELIMINAR')) {
+            <button
+              type="button"
+              (click)="reactivar()"
+              [disabled]="actualizandoEstado()"
+              class="modal-btn-eliminar modal-btn-habilitar">
+              {{ actualizandoEstado() ? 'Reactivando...' : 'Habilitar' }}
+            </button>
+          }
+        </footer>
+      </section>
     </div>
   }
 </div>

@@ -101,10 +101,13 @@ public class RecursoController {
     @PreAuthorize("hasAuthority('RECURSO_EDITAR')")
     @Operation(summary = "Actualizar recurso.",
             description = "Permite actualizar un recurso.")
-    public ResponseEntity<Recurso> actualizarRecurso(
+    public ResponseEntity<RecursoResponseDTO> actualizarRecurso(
             @Parameter(description = "Datos del recurso a actualizar")
-            @Valid @RequestBody RecursoUpdateDTO recurso) {
-        return new ResponseEntity<>(recursoService.actualizar(recurso), HttpStatus.OK);
+            @Valid @RequestBody RecursoUpdateDTO recurso,
+            @RequestParam(defaultValue = "false") boolean forzarReduccion) {
+        return new ResponseEntity<>(
+                recursoService.actualizar(recurso, forzarReduccion),
+                HttpStatus.OK);
     }
 
     @PatchMapping("/{id}")
@@ -122,7 +125,7 @@ public class RecursoController {
     @PreAuthorize("hasAuthority('RECURSO_ELIMINAR')")
     @Operation(summary = "Actualizar estado de un recurso.",
             description = "Permite habilitar o deshabilitar un recurso.")
-    public ResponseEntity<Recurso> actualizarEstado(
+    public ResponseEntity<RecursoResponseDTO> actualizarEstado(
             @Parameter(description = "ID del recurso", example = "1")
             @PathVariable Long id,
             @Valid @RequestBody RecursoEstadoDTO estado) {

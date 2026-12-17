@@ -5,8 +5,8 @@ import { RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { Espacio } from '../../../models/espacio';
 import { EspacioService } from '../../../services/espacio-service/espacio-service';
-import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
 import { PermisoService } from '../../../services/permiso-service';
+import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
 
 @Component({
   selector: 'app-administrar-espacios',
@@ -86,6 +86,7 @@ export class AdministrarEspacios {
 
     this.mostrarConfirmacionEstado.set(false);
     this.espacioSeleccionado.set(null);
+    this.mensaje.set('');
   }
 
   confirmarCambioEstado() {

@@ -46,6 +46,13 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
             @Param("fecha") LocalDate fecha,
             @Param("hora") LocalTime hora);
 
+    @EntityGraph(attributePaths = {"recursos", "recursos.recurso"})
+    @Query("SELECT DISTINCT r FROM Reserva r WHERE r.activo = true AND (r.diaDeFin > :fecha "
+            + "OR (r.diaDeFin = :fecha AND r.horaDeFin >= :hora))")
+    List<Reserva> findActivasDesdeConRecursos(
+            @Param("fecha") LocalDate fecha,
+            @Param("hora") LocalTime hora);
+
     @Query("SELECT r FROM Reserva r WHERE r.activo = true AND r.solicitante.email = :email "
             + "AND (r.diaDeFin > :fecha OR (r.diaDeFin = :fecha AND r.horaDeFin >= :hora))")
     List<Reserva> findActivasDesdeDeUsuario(
@@ -83,6 +90,9 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     boolean existsByEspacio_IdAndActivoTrueAndDiaDeFinGreaterThanEqual(
             Long espacioId, LocalDate fecha);
+
+    boolean existsByRecursos_Recurso_IdAndActivoTrueAndDiaDeFinGreaterThanEqual(
+            Long recursoId, LocalDate fecha);
 
     @Query("""
             select count(r)

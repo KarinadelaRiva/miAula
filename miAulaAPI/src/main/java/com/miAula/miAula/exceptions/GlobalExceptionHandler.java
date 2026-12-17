@@ -70,6 +70,9 @@ public class GlobalExceptionHandler {
             ResourceConflictException ex) {
         Map<String, Object> cuerpo = new LinkedHashMap<>();
         cuerpo.put("mensaje", ex.getMessage());
+        if (ex.getCodigo() != null) {
+            cuerpo.put("codigo", ex.getCodigo());
+        }
         if (!ex.getErrores().isEmpty()) {
             cuerpo.put("errores", ex.getErrores());
         }

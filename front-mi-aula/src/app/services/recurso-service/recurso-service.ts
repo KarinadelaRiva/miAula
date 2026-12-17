@@ -97,15 +97,24 @@ export class RecursoService {
       .pipe(map((recurso) => this.mapearRecurso(recurso)));
   }
 
-  actualizarRecurso(recurso: Recurso): Observable<Recurso> {
+  actualizarRecurso(recurso: Recurso, forzarReduccion = false): Observable<Recurso> {
+    let params = new HttpParams();
+    if (forzarReduccion) {
+      params = params.set('forzarReduccion', 'true');
+    }
+
     return this.http
-      .put<RecursoApiResponse>(this.baseDatosUrl, {
-        id: recurso.id,
-        codigo: recurso.code,
-        nombre: recurso.name,
-        descripcion: recurso.description,
-        cantidad: recurso.quantity,
-      })
+      .put<RecursoApiResponse>(
+        this.baseDatosUrl,
+        {
+          id: recurso.id,
+          codigo: recurso.code,
+          nombre: recurso.name,
+          descripcion: recurso.description,
+          cantidad: recurso.quantity,
+        },
+        { params }
+      )
       .pipe(map((recursoActualizado) => this.mapearRecurso(recursoActualizado)));
   }
 

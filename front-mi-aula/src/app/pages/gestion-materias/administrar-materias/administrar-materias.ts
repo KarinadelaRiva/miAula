@@ -377,6 +377,8 @@ export class AdministrarMaterias implements OnInit {
 
     this.materiaSeleccionada =
       null;
+
+    this.mensajeError = '';
   }
 
 

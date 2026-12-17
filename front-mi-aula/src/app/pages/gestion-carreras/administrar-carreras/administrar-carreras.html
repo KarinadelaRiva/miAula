@@ -54,7 +54,7 @@
          ============================================================ -->
 
     <div
-      *ngIf="mensaje"
+      *ngIf="mensaje && !mostrarConfirmacionEstado && !mostrarGestionMaterias"
       class="mensaje">
 
       {{ mensaje }}
@@ -183,7 +183,7 @@
                   class="btn-materias"
                   (click)="abrirGestionMaterias(carrera)">
 
-                  Agregar materias
+                  Modificar materias
 
                 </button>
 
@@ -351,7 +351,7 @@
       </span>
 
       <h2>
-        Agregar materias
+        Modificar materias
       </h2>
 
       <p *ngIf="carreraMaterias">
@@ -533,8 +533,11 @@
 
       </div>
 
-    </div>
+      <p *ngIf="mensaje" class="modal-error" role="alert">
+        {{ mensaje }}
+      </p>
 
+    </div>
 
     <!-- ACCIONES -->
 
@@ -584,19 +587,33 @@
   *ngIf="mostrarConfirmacionEstado"
   class="modal-overlay">
 
-  <div class="modal-card">
+  <section
+    class="modal-card modal-estado"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="confirmacion-estado-titulo">
 
-    <div class="modal-header">
+    <header class="modal-header">
 
-      <span class="modal-eyebrow">
-        Gestión de carreras
-      </span>
+      <div>
+        <span class="modal-eyebrow">
+          Gestión de carreras
+        </span>
 
-      <h2>
-        {{ carreraSeleccionada?.activo ? 'Deshabilitar carrera' : 'Habilitar carrera' }}
-      </h2>
+        <h2 id="confirmacion-estado-titulo">
+          {{ carreraSeleccionada?.activo ? 'Deshabilitar carrera' : 'Habilitar carrera' }}
+        </h2>
+      </div>
 
-    </div>
+      <button
+        type="button"
+        class="modal-cerrar"
+        aria-label="Cerrar"
+        (click)="cancelarCambioEstado()"
+        [disabled]="actualizandoEstado">
+        ×
+      </button>
+    </header>
 
 
     <div class="modal-body">
@@ -621,7 +638,7 @@
     </div>
 
 
-    <div class="modal-acciones">
+    <footer class="modal-acciones">
 
       <button
         type="button"
@@ -647,8 +664,8 @@
 
       </button>
 
-    </div>
+    </footer>
 
-  </div>
+  </section>
 
 </div>

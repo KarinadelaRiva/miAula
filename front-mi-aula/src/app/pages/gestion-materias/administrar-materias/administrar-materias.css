@@ -133,9 +133,16 @@
 
 .modal-error {
   display: block;
-  margin-top: 0.75rem !important;
+  margin: 0.75rem 0 0 !important;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #f1c5bf;
+  border-left: 3px solid #c0392b;
+  border-radius: 4px;
   color: #8a3329 !important;
+  background: #fff3f1;
   font-size: 0.85rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 
@@ -506,6 +513,47 @@ tbody tr:hover {
   border: 0;
   background: #a84444;
   color: #fff;
+}
+
+.modal-estado {
+  max-width: 440px;
+  border-color: #c7d1dc;
+  border-radius: 6px;
+}
+
+.modal-estado .modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+}
+
+.modal-estado .modal-header h2 {
+  font-size: 1.2rem;
+}
+
+.modal-cerrar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 4px;
+  padding: 0;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  font: inherit;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-cerrar:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 .modal-btn-habilitar {

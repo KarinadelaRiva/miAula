@@ -1,10 +1,11 @@
 import { inject } from '@angular/core';
-import { CanActivateFn } from '@angular/router';
+import { CanActivateFn, Router } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { PermisoService } from '../services/permiso-service';
 
 export const permisosGuard: CanActivateFn = (route) => {
   const permisoService = inject(PermisoService);
+  const router = inject(Router);
   const permisosRequeridos: unknown = route.data['permisos'];
 
   if (
@@ -25,11 +26,7 @@ export const permisosGuard: CanActivateFn = (route) => {
         permisosRequeridos.includes(permiso)
       );
 
-      if (!tienePermiso) {
-        window.alert('No tenés permiso para acceder a esta página.');
-      }
-
-      return tienePermiso;
+      return tienePermiso ? true : router.createUrlTree(['/acceso-denegado']);
     }),
     catchError((error) => {
       console.error('No se pudieron verificar los permisos del usuario:', error);
