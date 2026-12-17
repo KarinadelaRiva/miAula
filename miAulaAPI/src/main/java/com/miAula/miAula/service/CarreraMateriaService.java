@@ -9,6 +9,7 @@ import com.miAula.miAula.entities.tablas_intermedias.CarreraMateriaId;
 import com.miAula.miAula.exceptions.ResourceConflictException;
 import com.miAula.miAula.exceptions.ResourceNotFoundException;
 import com.miAula.miAula.repository.CarreraMateriaRepository;
+import com.miAula.miAula.repository.ComisionRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -18,15 +19,18 @@ import java.util.List;
 public class CarreraMateriaService {
 
     private final CarreraMateriaRepository carreraMateriaRepository;
+    private final ComisionRepository comisionRepository;
     private final CarreraService carreraService;
     private final MateriaService materiaService;
 
     public CarreraMateriaService(
             CarreraMateriaRepository carreraMateriaRepository,
+            ComisionRepository comisionRepository,
             CarreraService carreraService,
             MateriaService materiaService) {
 
         this.carreraMateriaRepository = carreraMateriaRepository;
+        this.comisionRepository = comisionRepository;
         this.carreraService = carreraService;
         this.materiaService = materiaService;
     }
@@ -117,6 +121,15 @@ public class CarreraMateriaService {
         if (!existe) {
             throw new ResourceNotFoundException(
                     "La materia no está asignada a esta carrera"
+            );
+        }
+
+        if (comisionRepository.existsByCarrera_IdAndMateria_IdAndActivoTrue(
+                carreraId,
+                materiaId
+        )) {
+            throw new ResourceConflictException(
+                    "No se puede quitar la materia de esta carrera porque tiene comisiones activas"
             );
         }
 

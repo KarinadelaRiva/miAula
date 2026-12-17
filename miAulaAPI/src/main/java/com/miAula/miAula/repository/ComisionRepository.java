@@ -22,6 +22,7 @@ public interface ComisionRepository extends JpaRepository<Comision, Long> {
     boolean existsByNombreIgnoreCaseAndMateriaId(String nombre, Long materiaId);
     boolean existsByNombreIgnoreCaseAndMateriaIdAndIdNot(String nombre, Long materiaId, Long id);
     boolean existsByCarrera_IdAndActivoTrue(Long carreraId);
+    boolean existsByCarrera_IdAndMateria_IdAndActivoTrue(Long carreraId, Long materiaId);
     boolean existsByMateria_IdAndActivoTrue(Long materiaId);
     boolean existsByProfesor_IdAndActivoTrue(Long profesorId);
 
