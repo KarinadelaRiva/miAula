@@ -4,6 +4,14 @@
       <button type="button" class="icon-button" aria-label="Día anterior" (click)="cambiarDia(-1)">‹</button>
       <button type="button" class="today-button" (click)="irAHoy()">Hoy</button>
       <button type="button" class="icon-button" aria-label="Día siguiente" (click)="cambiarDia(1)">›</button>
+      <button
+        type="button"
+        class="rooms-filter-button"
+        [attr.aria-pressed]="mostrarSoloAulasReservadas"
+        (click)="alternarAulasReservadas()"
+      >
+        {{ mostrarSoloAulasReservadas ? 'Mostrar todas' : 'Mostrar solo reservadas' }}
+      </button>
     </div>
 
     <div class="selected-date">
@@ -29,14 +37,19 @@
   </div>
 
   <div class="calendar-scroll">
+    @if (reservasDelDia.length === 0) {
+      <div class="no-reservations-message" role="status">
+        No hay reservas programadas para este día
+      </div>
+    } @else {
     <div
       class="calendar-grid"
-      [style.--num-aulas]="aulas.length"
+      [style.--num-aulas]="aulasVisibles.length"
       [style.--num-filas]="bloquesHorarios.length"
     >
     <div class="header-cell corner">Hora</div>
 
-    @for (aula of aulas; track aula.id; let aulaIndex = $index) {
+    @for (aula of aulasVisibles; track aula.id; let aulaIndex = $index) {
       <div class="header-cell" [style.grid-column]="aulaIndex + 2">{{ aula.nombre }}</div>
     }
 
@@ -51,7 +64,7 @@
     }
 
     @for (hora of bloquesHorarios; track $index; let filaIndex = $index) {
-      @for (aula of aulas; track aula.id; let aulaIndex = $index) {
+      @for (aula of aulasVisibles; track aula.id; let aulaIndex = $index) {
         <div
           class="slot-cell"
           [class.alt-row]="filaIndex % 2 === 1"
@@ -61,7 +74,7 @@
       }
     }
 
-    @for (reserva of reservasDelDia; track reserva.id) {
+    @for (reserva of reservasVisiblesDelDia; track reserva.id) {
       <div
         class="booking-card"
         role="button"
@@ -70,7 +83,7 @@
         (click)="abrirDetalles(reserva)"
         (keydown.enter)="abrirDetalles(reserva)"
         (keydown.space)="$event.preventDefault(); abrirDetalles(reserva)"
-        [ngClass]="'carrera-' + getCarreraId(reserva)"
+        [style.backgroundColor]="getColorReserva(reserva)"
         [style.grid-column]="getAulaColumn(reserva.aula_id)"
         [style.grid-row]="getRowIndex(reserva.hora_inicio) + ' / ' + getRowIndex(reserva.hora_fin)"
       >
@@ -83,7 +96,17 @@
         </span>
       </div>
     }
+    @if (mostrarIndicadorHoraActual) {
+      <div
+        class="current-time-indicator"
+        [style.grid-column]="'1 / -1'"
+        [style.grid-row]="filaHoraActual"
+        [style.transform]="'translateY(' + desplazamientoHoraActualPx + 'px)'"
+        aria-hidden="true"
+      ></div>
+    }
     </div>
+    }
   </div>
 </div>
 
@@ -91,10 +114,22 @@
   <div class="legend-items">
     @for (carrera of carreras; track carrera.id) {
       <span class="legend-item">
-        <span class="legend-swatch" [ngClass]="'legend-carrera-' + carrera.id" aria-hidden="true"></span>
+        <span
+          class="legend-swatch"
+          [style.backgroundColor]="getColorCarrera(carrera.nombre)"
+          aria-hidden="true"
+        ></span>
         {{ carrera.nombre }}
       </span>
     }
+    <span class="legend-item">
+      <span
+        class="legend-swatch"
+        [style.backgroundColor]="colorEvento"
+        aria-hidden="true"
+      ></span>
+      Eventos
+    </span>
     @if (carreras.length === 0) {
       <span class="legend-item">No hay carreras disponibles</span>
     }
