@@ -6,6 +6,12 @@ import { Reserva } from '../../models/reserva';
 import { Carrera } from '../../services/comision-service/comision-service';
 import { ReservaService } from '../../services/reserva.service';
 import { UsuarioService } from '../../services/usuario-service/usuario-service';
+import {
+  COLOR_EVENTO,
+  COLOR_SIN_CARRERA,
+  crearMapaColoresCarreras,
+  normalizarNombreCarrera
+} from './calendario-colores';
 
 interface Aula {
   id: number;
@@ -28,10 +34,13 @@ export class CalendarioComponent implements OnInit {
   aulas: Aula[] = [];
   fechaSeleccionada = this.obtenerFechaLocal();
   carreras: Carrera[] = [];
+  readonly colorEvento = COLOR_EVENTO;
+  private coloresPorCarrera = new Map<string, string>();
   reservaSeleccionada: Reserva | null = null;
   usuarioLogueado = false;
   esProfesor = false;
   mostrarTodasLasReservas = true;
+  mostrarSoloAulasReservadas = false;
 
   readonly HORA_INICIO = 7; // 07:00 AM
   readonly HORA_FIN = 22;   // 10:00 PM
@@ -52,6 +61,20 @@ export class CalendarioComponent implements OnInit {
       espaciosActivos.has(Number(reserva.aula_id)) &&
       this.reservaCorrespondeAlDia(reserva)
     );
+  }
+
+  get aulasVisibles(): Aula[] {
+    if (!this.mostrarSoloAulasReservadas) {
+      return this.aulas;
+    }
+
+    const aulasReservadas = new Set(this.reservasDelDia.map(reserva => Number(reserva.aula_id)));
+    return this.aulas.filter(aula => aulasReservadas.has(aula.id));
+  }
+
+  get reservasVisiblesDelDia(): Reserva[] {
+    const aulasVisibles = new Set(this.aulasVisibles.map(aula => aula.id));
+    return this.reservasDelDia.filter(reserva => aulasVisibles.has(Number(reserva.aula_id)));
   }
 
   private reservaCorrespondeAlDia(reserva: Reserva): boolean {
@@ -105,7 +128,10 @@ export class CalendarioComponent implements OnInit {
           .map(espacio => ({
             id: Number(espacio.id),
             nombre: espacio.nombre
-          }));
+          }))
+          .sort((a, b) =>
+            a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base', numeric: true })
+          );
         this.changeDetector.markForCheck();
       },
       error: error => console.error('Error cargando espacios del calendario:', error)
@@ -116,6 +142,7 @@ export class CalendarioComponent implements OnInit {
     this.reservaService.getCarreras().subscribe({
       next: carreras => {
         this.carreras = carreras;
+        this.coloresPorCarrera = crearMapaColoresCarreras(carreras);
         this.changeDetector.markForCheck();
       },
       error: error => console.error('Error cargando carreras del calendario:', error)
@@ -166,6 +193,10 @@ export class CalendarioComponent implements OnInit {
     this.cargarReservas();
   }
 
+  alternarAulasReservadas(): void {
+    this.mostrarSoloAulasReservadas = !this.mostrarSoloAulasReservadas;
+  }
+
   getMateria(reserva: Reserva): string {
     return reserva.evento_nombre || reserva.materia_nombre || 'Materia sin nombre';
   }
@@ -183,6 +214,16 @@ export class CalendarioComponent implements OnInit {
     return reserva.carrera_nombre
       || this.carreras.find(carrera => Number(carrera.id) === carreraId)?.nombre
       || 'Carrera sin nombre';
+  }
+
+  getColorCarrera(nombre: string): string {
+    return this.coloresPorCarrera.get(normalizarNombreCarrera(nombre)) ?? COLOR_SIN_CARRERA;
+  }
+
+  getColorReserva(reserva: Reserva): string {
+    return reserva.evento_nombre
+      ? COLOR_EVENTO
+      : this.getColorCarrera(this.getCarrera(reserva));
   }
 
   getEspacio(reserva: Reserva): string {
@@ -231,9 +272,9 @@ export class CalendarioComponent implements OnInit {
     return Math.floor((totalMinutes - startMinutes) / this.INTERVALO_MINUTOS) + 2;
   }
 
-  // Mapea la columna basada en la posición del aula en tu arreglo
+  // Mapea la columna basada en la posición del aula en el arreglo
   getAulaColumn(aulaId: number): number {
-    const index = this.aulas.findIndex(a => a.id === aulaId);
+    const index = this.aulasVisibles.findIndex(a => a.id === aulaId);
     return index !== -1 ? index + 2 : 2; // +2 porque col 1 es para la hora
   }
 }

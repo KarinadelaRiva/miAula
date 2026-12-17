@@ -35,7 +35,8 @@
 }
 
 .icon-button,
-.today-button {
+.today-button,
+.rooms-filter-button {
   height: 32px;
   border: 1px solid rgba(255, 255, 255, 0.45);
   background: rgba(255, 255, 255, 0.14);
@@ -56,16 +57,24 @@
   border-right: 0;
 }
 
+.rooms-filter-button {
+  margin-left: 0.5rem;
+  padding: 0 0.65rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
 .icon-button:first-child {
   border-radius: 4px 0 0 4px;
 }
 
-.icon-button:last-child {
+.icon-button[aria-label="Día siguiente"] {
   border-radius: 0 4px 4px 0;
 }
 
 .icon-button:hover,
-.today-button:hover {
+.today-button:hover,
+.rooms-filter-button:hover {
   background: rgba(255, 255, 255, 0.28);
 }
 
@@ -141,6 +150,16 @@
   overflow: auto;
 }
 
+.no-reservations-message {
+  display: grid;
+  min-height: min(60vh, 500px);
+  place-items: center;
+  padding: 1.5rem;
+  color: var(--color-text-primary, #212121);
+  font-weight: 600;
+  text-align: center;
+}
+
 /* Fijar encabezados arriba al hacer scroll */
 .header-cell {
   min-height: 32px;
@@ -202,6 +221,7 @@
 /* Tarjeta de la reserva */
 .booking-card {
   background-color: var(--color-secondary-light, #96b4dc); /* Color base */
+  color: #263238;
   border-radius: 3px;
   padding: 2px 4px;
   font-size: 0.8rem;
@@ -229,6 +249,10 @@
 @media (max-width: 700px) {
   .calendar-toolbar {
     align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .navigation-group {
     flex-wrap: wrap;
   }
 
@@ -383,16 +407,3 @@
   min-width: 92px;
   color: #52677d;
 }
-
-/* Colores personalizados según la carrera */
-.carrera-1 { background-color: #fff59d; color: #333; }
-.carrera-2 { background-color: #90caf9; color: #0d47a1; }
-.carrera-3 { background-color: #ce93d8; color: #4a148c; }
-.carrera-4 { background-color: #a5d6a7; color: #1b5e20; }
-.carrera-5 { background-color: #ffcc80; color: #5d4037; }
-
-.legend-carrera-1 { background-color: #fff59d; }
-.legend-carrera-2 { background-color: #90caf9; }
-.legend-carrera-3 { background-color: #ce93d8; }
-.legend-carrera-4 { background-color: #a5d6a7; }
-.legend-carrera-5 { background-color: #ffcc80; }
