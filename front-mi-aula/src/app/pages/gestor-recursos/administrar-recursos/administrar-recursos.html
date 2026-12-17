@@ -27,7 +27,7 @@
       </select>
     </div>
 
-    @if (mensaje()) {
+    @if (mensaje() && !recursoSeleccionado()) {
       <div class="mensaje">{{ mensaje() }}</div>
     }
 
@@ -106,47 +106,64 @@
 
   @if (recursoSeleccionado()) {
     <div class="modal-overlay" (click)="cerrarModal()">
-      <div class="modal-content" (click)="$event.stopPropagation()">
-        <button class="btn-cerrar" (click)="cerrarModal()">✕</button>
+      <section
+        class="modal-card modal-estado"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="recurso-modal-titulo"
+        aria-describedby="recurso-modal-descripcion"
+        (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <div>
+            <span class="modal-eyebrow">Gestión de recursos</span>
+            <h2 id="recurso-modal-titulo">
+              {{ estaHabilitado(recursoSeleccionado()!) ? 'Deshabilitar recurso' : 'Habilitar recurso' }}
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="modal-cerrar"
+            aria-label="Cerrar"
+            [disabled]="actualizandoEstado()"
+            (click)="cerrarModal()">
+            ×
+          </button>
+        </header>
 
-        <h2>Detalles del Recurso</h2>
+        <div class="modal-body">
+          <p class="modal-confirmacion" id="recurso-modal-descripcion">
+            ¿Querés {{ estaHabilitado(recursoSeleccionado()!) ? 'deshabilitar' : 'reactivar' }}
+            el recurso <strong>{{ recursoSeleccionado()!.name }}</strong>?
+          </p>
+          <p class="modal-ayuda">
+            El recurso se conservará en el sistema y podrás cambiar su estado nuevamente.
+          </p>
 
-        <div class="detalle-grupo">
-          <label>ID:</label>
-          <p>{{ recursoSeleccionado()!.id }}</p>
+          @if (mensaje()) {
+            <p class="modal-error" role="alert">{{ mensaje() }}</p>
+          }
         </div>
 
-        <div class="detalle-grupo">
-          <label>Nombre:</label>
-          <p>{{ recursoSeleccionado()!.name }}</p>
-        </div>
-
-        <div class="detalle-grupo">
-          <label>Código:</label>
-          <p>{{ recursoSeleccionado()!.code }}</p>
-        </div>
-
-        <div class="detalle-grupo">
-          <label>Descripción:</label>
-          <p>{{ recursoSeleccionado()!.description }}</p>
-        </div>
-
-        <div class="detalle-grupo">
-          <label>Cantidad:</label>
-          <p>{{ recursoSeleccionado()!.quantity }}</p>
-        </div>
-
-        <div class="detalle-grupo">
-          <label>Estado:</label>
-          <p>{{ estaHabilitado(recursoSeleccionado()!) ? 'Habilitado' : 'Deshabilitado' }}</p>
-        </div>
-
-        @if (estaHabilitado(recursoSeleccionado()!)) {
-          <button (click)="deshabilitar()" class="btn-eliminar-usuario">Deshabilitar Recurso</button>
-        } @else {
-          <button (click)="reactivar()" class="btn-reactivar-usuario">Reactivar Recurso</button>
-        }
-      </div>
+        <footer class="modal-acciones">
+          @if (estaHabilitado(recursoSeleccionado()!) && permisoService.permisosUsuario().includes('RECURSO_ELIMINAR')) {
+            <button
+              type="button"
+              (click)="deshabilitar()"
+              [disabled]="actualizandoEstado()"
+              class="modal-btn-eliminar">
+              {{ actualizandoEstado() ? 'Deshabilitando...' : 'Deshabilitar' }}
+            </button>
+          } @else if (permisoService.permisosUsuario().includes('RECURSO_ELIMINAR')) {
+            <button
+              type="button"
+              (click)="reactivar()"
+              [disabled]="actualizandoEstado()"
+              class="modal-btn-eliminar modal-btn-habilitar">
+              {{ actualizandoEstado() ? 'Reactivando...' : 'Habilitar' }}
+            </button>
+          }
+        </footer>
+      </section>
     </div>
   }
 </div>

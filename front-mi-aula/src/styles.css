@@ -64,6 +64,7 @@ html, body {
 
 body {
   min-height: 100vh;
+  font-family: var(--font-sans, Arial, sans-serif);
 }
 
 /* Media queries */

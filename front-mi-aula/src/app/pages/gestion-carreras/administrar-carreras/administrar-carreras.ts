@@ -597,7 +597,7 @@ export class AdministrarCarreras implements OnInit {
           this.cdr.detectChanges();
         },
 
-        error: (error) => {
+        error: (error: HttpErrorResponse) => {
 
           console.error(
             'Error actualizando materias:',
@@ -608,7 +608,7 @@ export class AdministrarCarreras implements OnInit {
             false;
 
           this.mensaje =
-            'No se pudieron actualizar las materias de la carrera.';
+            this.obtenerMensajeError(error);
 
           this.cdr.detectChanges();
         }
@@ -645,6 +645,7 @@ export class AdministrarCarreras implements OnInit {
     this.mostrarConfirmacionEstado =
       false;
 
+    this.mensaje = '';
     this.cdr.detectChanges();
   }
 

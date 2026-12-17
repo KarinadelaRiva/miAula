@@ -27,7 +27,7 @@
       </select>
     </div>
 
-    @if (mensaje()) {
+    @if (mensaje() && !mostrarConfirmacionEstado()) {
       <div class="mensaje" role="alert" aria-live="assertive">{{ mensaje() }}</div>
     }
 
@@ -108,19 +108,29 @@
 
   @if (mostrarConfirmacionEstado() && espacioSeleccionado()) {
     <div class="modal-overlay" (click)="cerrarConfirmacionEstado()">
-      <div
-        class="modal-card"
+      <section
+        class="modal-card modal-estado"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirmacion-estado-titulo"
         aria-describedby="confirmacion-estado-descripcion"
         (click)="$event.stopPropagation()">
-        <div class="modal-header">
-          <span class="modal-eyebrow">Gestión de espacios</span>
-          <h2 id="confirmacion-estado-titulo">
-            {{ espacioSeleccionado()!.activo ? 'Deshabilitar espacio' : 'Habilitar espacio' }}
-          </h2>
-        </div>
+        <header class="modal-header">
+          <div>
+            <span class="modal-eyebrow">Gestión de espacios</span>
+            <h2 id="confirmacion-estado-titulo">
+              {{ espacioSeleccionado()!.activo ? 'Deshabilitar espacio' : 'Habilitar espacio' }}
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="modal-cerrar"
+            aria-label="Cerrar"
+            (click)="cerrarConfirmacionEstado()"
+            [disabled]="actualizandoEstado()">
+            ×
+          </button>
+        </header>
 
         <div class="modal-body">
           <p id="confirmacion-estado-descripcion">
@@ -135,26 +145,21 @@
           }
         </div>
 
-        <div class="modal-acciones">
-          <button
-            type="button"
-            class="modal-btn-cancelar"
-            (click)="cerrarConfirmacionEstado()"
-            [disabled]="actualizandoEstado()">
-            Cancelar
-          </button>
-          <button
-            type="button"
-            class="modal-btn-eliminar"
-            [class.modal-btn-habilitar]="!espacioSeleccionado()!.activo"
-            (click)="confirmarCambioEstado()"
-            [disabled]="actualizandoEstado()">
-            {{ actualizandoEstado()
-              ? 'Actualizando...'
-              : (espacioSeleccionado()!.activo ? 'Deshabilitar' : 'Habilitar') }}
-          </button>
-        </div>
-      </div>
+        <footer class="modal-acciones">
+          @if (permisoService.permisosUsuario().includes('ESPACIO_ELIMINAR')) {
+            <button
+              type="button"
+              class="modal-btn-eliminar"
+              [class.modal-btn-habilitar]="!espacioSeleccionado()!.activo"
+              (click)="confirmarCambioEstado()"
+              [disabled]="actualizandoEstado()">
+              {{ actualizandoEstado()
+                ? 'Actualizando...'
+                : (espacioSeleccionado()!.activo ? 'Deshabilitar' : 'Habilitar') }}
+            </button>
+          }
+        </footer>
+      </section>
     </div>
   }
 </div>

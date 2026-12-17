@@ -59,7 +59,7 @@
 
 
     <div
-      *ngIf="mensajeError"
+      *ngIf="mensajeError && !modalVisible"
       class="mensaje-error">
 
       {{ mensajeError }}
@@ -347,21 +347,37 @@
 
 <div
   *ngIf="modalVisible"
-  class="modal-overlay">
+  class="modal-overlay"
+  (click)="cerrarModal()">
 
-  <div class="modal-card">
+  <section
+    class="modal-card modal-estado"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="confirmacion-estado-titulo"
+    (click)="$event.stopPropagation()">
 
-    <div class="modal-header">
+    <header class="modal-header">
 
-      <span class="modal-eyebrow">
-        Gestión de materias
-      </span>
+      <div>
+        <span class="modal-eyebrow">
+          Gestión de materias
+        </span>
 
-      <h2>
-        {{ materiaSeleccionada?.activo ? 'Deshabilitar materia' : 'Habilitar materia' }}
-      </h2>
+        <h2 id="confirmacion-estado-titulo">
+          {{ materiaSeleccionada?.activo ? 'Deshabilitar materia' : 'Habilitar materia' }}
+        </h2>
+      </div>
 
-    </div>
+      <button
+        type="button"
+        class="modal-cerrar"
+        aria-label="Cerrar"
+        (click)="cerrarModal()"
+        [disabled]="actualizandoEstado">
+        ×
+      </button>
+    </header>
 
 
     <div class="modal-body">
@@ -386,18 +402,7 @@
     </div>
 
 
-    <div class="modal-acciones">
-
-      <button
-        type="button"
-        class="modal-btn-cancelar"
-        (click)="cerrarModal()"
-        [disabled]="actualizandoEstado">
-
-        Cancelar
-
-      </button>
-
+    <footer class="modal-acciones">
 
       <button
         type="button"
@@ -414,8 +419,8 @@
 
       </button>
 
-    </div>
+    </footer>
 
-  </div>
+  </section>
 
 </div>

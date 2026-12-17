@@ -210,9 +210,10 @@ td small { display: block; margin-top: 0.25rem; color: #52677d; }
   justify-content: center;
   padding: 1rem;
   background: rgba(15, 35, 60, 0.55);
+  font-family: var(--font-sans, Arial, sans-serif);
 }
 
-.modal-card { width: 100%; max-width: 460px; overflow: hidden; border: 1px solid #c8d7e8; border-radius: 8px; background: #fff; box-shadow: 0 14px 40px rgba(15, 50, 90, 0.25); }
+.modal-card { width: 100%; max-width: 460px; overflow: hidden; border: 1px solid #c8d7e8; border-radius: 8px; background: #fff; box-shadow: 0 14px 40px rgba(15, 50, 90, 0.25); font-family: inherit; }
 .modal-permisos { max-width: 760px; max-height: 90vh; display: flex; flex-direction: column; }
 .modal-header { padding: 1rem 1.25rem; color: #fff; background: linear-gradient(135deg, #133e87, #608bc1); }
 .modal-header h2 { margin: 0; font-size: 1.2rem; }

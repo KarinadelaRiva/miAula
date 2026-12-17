@@ -1,8 +1,10 @@
 import { Component, inject, model, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Recurso } from '../../../models/recurso';
 import { RecursoService } from '../../../services/recurso-service/recurso-service';
+import { PermisoService } from '../../../services/permiso-service';
 import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
 
 @Component({
@@ -13,6 +15,7 @@ import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
 })
 export class AdministrarRecursos {
   recursoService = inject(RecursoService);
+  permisoService = inject(PermisoService);
 
   paginaActual = signal(1);
   limite = 8;
@@ -22,6 +25,7 @@ export class AdministrarRecursos {
   recursoSeleccionado = signal<Recurso | null>(null);
   listaRecursos = signal<Recurso[]>([]);
   recursoEditando = signal<Recurso | null>(null);
+  actualizandoEstado = signal(false);
   codigoEditado = '';
   nombreEditado = '';
   descripcionEditada = '';
@@ -67,35 +71,74 @@ export class AdministrarRecursos {
   }
 
   abrirModal(recurso: Recurso) {
+    this.mensaje.set('');
     this.recursoSeleccionado.set(recurso);
   }
 
   cerrarModal() {
+    if (this.actualizandoEstado()) return;
     this.recursoSeleccionado.set(null);
+    this.mensaje.set('');
   }
 
   deshabilitar() {
     const recurso = this.recursoSeleccionado();
-    if (!recurso) return;
+    if (!recurso || this.actualizandoEstado()) return;
 
+    this.actualizandoEstado.set(true);
     this.recursoService.eliminarById(recurso.id).subscribe({
       next: () => {
-        this.recursoSeleccionado.set(null);
+        this.actualizandoEstado.set(false);
+        this.cerrarModal();
         this.cargarRecursos();
+      },
+      error: (error: HttpErrorResponse) => {
+        console.error('Error deshabilitando el recurso:', error);
+        this.actualizandoEstado.set(false);
+        this.mensaje.set(this.obtenerMensajeError(error, 'No se pudo deshabilitar el recurso.'));
       },
     });
   }
 
   reactivar() {
     const recurso = this.recursoSeleccionado();
-    if (!recurso) return;
+    if (!recurso || this.actualizandoEstado()) return;
 
+    this.actualizandoEstado.set(true);
     this.recursoService.reactivarById(recurso.id).subscribe({
       next: () => {
-        this.recursoSeleccionado.set(null);
+        this.actualizandoEstado.set(false);
+        this.cerrarModal();
         this.cargarRecursos();
       },
+      error: (error: HttpErrorResponse) => {
+        console.error('Error reactivando el recurso:', error);
+        this.actualizandoEstado.set(false);
+        this.mensaje.set(this.obtenerMensajeError(error, 'No se pudo reactivar el recurso.'));
+      },
     });
+  }
+
+  private obtenerMensajeError(error: HttpErrorResponse, alternativa: string): string {
+    if (typeof error.error === 'string' && error.error.trim()) {
+      return error.error;
+    }
+
+    if (error.error && typeof error.error === 'object' && !Array.isArray(error.error)) {
+      const cuerpo = error.error as Record<string, unknown>;
+      for (const clave of ['mensaje', 'message', 'detail', 'error']) {
+        const valor = cuerpo[clave];
+        if (typeof valor === 'string' && valor.trim()) {
+          return valor;
+        }
+      }
+    }
+
+    if (error.status === 0) {
+      return 'No se pudo conectar con el servidor. Verificá tu conexión e intentá nuevamente.';
+    }
+
+    return alternativa;
   }
 
   cambiarEstadoRecurso(recurso: Recurso) {

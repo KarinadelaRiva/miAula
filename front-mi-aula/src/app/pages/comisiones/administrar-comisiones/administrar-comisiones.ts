@@ -306,6 +306,7 @@ export class AdministrarComisiones implements OnInit {
 
     this.mostrarConfirmacionEstado = false;
     this.comisionSeleccionada = null;
+    this.mensaje = '';
   }
 
   confirmarCambioEstado(): void {

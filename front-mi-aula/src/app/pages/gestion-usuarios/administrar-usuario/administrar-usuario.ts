@@ -126,6 +126,7 @@ export class AdministrarUsuario implements OnInit {
   }
 
   abrirModal(usuario: Usuario) {
+    this.mensaje.set('');
     this.usuarioSeleccionado.set(usuario);
   }
 
@@ -135,6 +136,7 @@ export class AdministrarUsuario implements OnInit {
 
   cerrarModal() {
     this.usuarioSeleccionado.set(null);
+    this.mensaje.set('');
   }
 
   editarUsuario(usuario: Usuario) {

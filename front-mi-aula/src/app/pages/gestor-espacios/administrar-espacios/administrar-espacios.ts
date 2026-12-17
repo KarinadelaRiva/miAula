@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { Espacio } from '../../../models/espacio';
 import { EspacioService } from '../../../services/espacio-service/espacio-service';
+import { PermisoService } from '../../../services/permiso-service';
 import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
 
 @Component({
@@ -15,6 +16,7 @@ import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
 })
 export class AdministrarEspacios {
   espacioService = inject(EspacioService);
+  permisoService = inject(PermisoService);
 
   paginaActual = signal(1);
   limite = 8;
@@ -84,6 +86,7 @@ export class AdministrarEspacios {
 
     this.mostrarConfirmacionEstado.set(false);
     this.espacioSeleccionado.set(null);
+    this.mensaje.set('');
   }
 
   confirmarCambioEstado() {
