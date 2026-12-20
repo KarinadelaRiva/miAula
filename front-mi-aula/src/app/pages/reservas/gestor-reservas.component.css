@@ -93,7 +93,7 @@ td { color: #334e68; }
 tbody tr:nth-child(even) { background: #f8fbff; }
 tbody tr:hover { background: #edf4fb; }
 .fecha-fin { color: #718096; font-size: 0.85rem; }
-.estado { display: inline-block; padding: 0.25rem 0.5rem; border-radius: 3px; color: #52677d; background: #edf0f4; font-size: 0.8rem; font-weight: 700; }
+
 .acciones { white-space: nowrap; }
 .sin-resultados { padding: 2rem; color: #52677d; text-align: center; }
 
