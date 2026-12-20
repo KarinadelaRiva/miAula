@@ -22,6 +22,16 @@
         [(ngModel)]="filtroBusqueda"
         (ngModelChange)="aplicarFiltros()"
       />
+      <select
+        class="select-filtro"
+        aria-label="Filtrar por piso"
+        [(ngModel)]="filtroPiso"
+        (ngModelChange)="aplicarFiltros()">
+        <option value="">Todos los pisos</option>
+        @for (piso of pisosDisponibles(); track piso) {
+          <option [ngValue]="piso">Piso {{ piso }}</option>
+        }
+      </select>
       <select class="select-filtro" [(ngModel)]="filtroEstado" (ngModelChange)="aplicarFiltros()">
         <option value="">Todos los estados</option>
         <option [value]="true">Activos</option>

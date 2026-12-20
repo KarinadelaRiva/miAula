@@ -49,11 +49,15 @@ export class EspacioService {
     pagina: number,
     limite: number,
     filtroTexto?: string,
-    filtroEstado?: string | boolean
-  ): Observable<{ espacios: Espacio[]; total: number }> {
+    filtroEstado?: string | boolean,
+    filtroPiso?: string | number
+  ): Observable<{ espacios: Espacio[]; total: number; pisos: number[] }> {
     return this.http.get<Espacio[]>(this.baseDatosUrlBack, { observe: 'response' }).pipe(
       map((response) => {
-        let espacios = response.body || [];
+        const todosLosEspacios = response.body || [];
+        const pisos = [...new Set(todosLosEspacios.map((espacio) => espacio.nroPiso))]
+          .sort((a, b) => a - b);
+        let espacios = todosLosEspacios;
 
         if (filtroTexto && filtroTexto.trim() !== '') {
           const textoLower = filtroTexto.toLowerCase();
@@ -71,12 +75,17 @@ export class EspacioService {
           espacios = espacios.filter((espacio) => espacio.activo === activo);
         }
 
+        if (filtroPiso !== undefined && filtroPiso !== '') {
+          espacios = espacios.filter((espacio) => espacio.nroPiso === Number(filtroPiso));
+        }
+
         const inicio = (pagina - 1) * limite;
         const fin = inicio + limite;
 
         return {
           espacios: espacios.slice(inicio, fin),
           total: espacios.length,
+          pisos,
         };
       })
     );

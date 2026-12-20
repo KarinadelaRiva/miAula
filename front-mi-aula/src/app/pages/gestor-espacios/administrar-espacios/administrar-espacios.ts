@@ -23,6 +23,8 @@ export class AdministrarEspacios implements OnDestroy {
   totalPaginas = signal(0);
   filtroBusqueda = model('');
   filtroEstado = model<string | boolean>('true');
+  filtroPiso = model<string | number>('');
+  pisosDisponibles = signal<number[]>([]);
   espacioSeleccionado = signal<Espacio | null>(null);
   mostrarConfirmacionEstado = signal(false);
   actualizandoEstado = signal(false);
@@ -68,11 +70,18 @@ export class AdministrarEspacios implements OnDestroy {
 
   cargarEspacios() {
     this.espacioService
-      .obtenerEspaciosPaginados(this.paginaActual(), this.limite, this.filtroBusqueda(), this.filtroEstado())
+      .obtenerEspaciosPaginados(
+        this.paginaActual(),
+        this.limite,
+        this.filtroBusqueda(),
+        this.filtroEstado(),
+        this.filtroPiso()
+      )
       .subscribe({
-        next: ({ espacios, total }) => {
+        next: ({ espacios, total, pisos }) => {
           this.listaEspacios.set(espacios);
           this.totalPaginas.set(Math.ceil(total / this.limite));
+          this.pisosDisponibles.set(pisos);
         },
         error: (error: HttpErrorResponse) => {
           this.listaEspacios.set([]);
