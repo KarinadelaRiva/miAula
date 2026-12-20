@@ -103,6 +103,17 @@
   color: #829ab1;
 }
 
+.campo .error {
+  min-height: 1rem;
+  color: #c0392b;
+  font-size: 0.8rem;
+}
+
+.campo input.ng-invalid.ng-touched,
+.campo select.ng-invalid.ng-touched {
+  border-color: #c0392b;
+}
+
 
 /* MENSAJES */
 

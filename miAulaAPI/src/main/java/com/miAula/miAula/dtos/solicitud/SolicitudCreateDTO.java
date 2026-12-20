@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.AssertTrue;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -61,4 +62,16 @@ public class SolicitudCreateDTO {
     @Schema(description = "Recursos y cantidades solicitadas")
     @Builder.Default
     private List<@Valid RecursoSolicitadoDTO> recursos = new ArrayList<>();
+
+    @AssertTrue(message = "La hora de inicio debe estar entre las 07:00 y las 22:00")
+    public boolean isHoraInicioEnHorarioLaboral() {
+        return horaInicio == null
+                || (!horaInicio.isBefore(LocalTime.of(7, 0)) && !horaInicio.isAfter(LocalTime.of(22, 0)));
+    }
+
+    @AssertTrue(message = "La hora de fin debe estar entre las 07:00 y las 22:00")
+    public boolean isHoraFinEnHorarioLaboral() {
+        return horaFin == null
+                || (!horaFin.isBefore(LocalTime.of(7, 0)) && !horaFin.isAfter(LocalTime.of(22, 0)));
+    }
 }

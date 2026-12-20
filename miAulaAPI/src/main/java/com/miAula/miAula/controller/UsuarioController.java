@@ -126,8 +126,11 @@ public class UsuarioController {
 
     @PatchMapping("/{id}/restablecer-password")
     @PreAuthorize("hasAuthority('USUARIO_EDITAR')")
-    public ResponseEntity<Void> restablecerPassword(@PathVariable Long id) {
-        usuarioService.restablecerPassword(id);
+    public ResponseEntity<Void> restablecerPassword(
+            Authentication authentication,
+            @PathVariable Long id) {
+        Usuario usuario = (Usuario) authentication.getPrincipal();
+        usuarioService.restablecerPassword(id, usuario.getId());
         return ResponseEntity.noContent().build();
     }
 

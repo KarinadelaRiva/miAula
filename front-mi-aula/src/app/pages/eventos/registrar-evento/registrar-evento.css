@@ -139,6 +139,17 @@ form {
   font-size: 0.78rem;
 }
 
+.form-group .error {
+  min-height: 1rem;
+  color: #c0392b;
+  font-size: 0.8rem;
+}
+
+.form-group input.ng-invalid.ng-touched,
+.form-group textarea.ng-invalid.ng-touched {
+  border-color: #c0392b;
+}
+
 
 /* ============================================================
    BUSCADOR DE ORGANIZADOR

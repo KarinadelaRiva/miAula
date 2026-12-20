@@ -3,9 +3,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectorRef,
   Component,
-  OnInit
+  OnInit,
+  inject
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import {
+  FormBuilder,
+  ReactiveFormsModule,
+  Validators
+} from '@angular/forms';
 import { Router } from '@angular/router';
 
 import {
@@ -15,7 +20,11 @@ import {
 
 import { UsuarioService } from '../../../services/usuario-service/usuario-service';
 import { Usuario } from '../../../models/usuario';
-import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
+import {
+  CODIGO_PATTERN,
+  esCodigoValido,
+  normalizarCodigo
+} from '../../../shared/codigo';
 
 
 @Component({
@@ -23,22 +32,47 @@ import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule
+    ReactiveFormsModule
   ],
   templateUrl: './registrar-evento.html',
   styleUrls: ['./registrar-evento.css']
 })
 export class RegistrarEvento implements OnInit {
 
-  // ============================================================
-  // DATOS DEL EVENTO
-  // ============================================================
+  private fb = inject(FormBuilder);
 
-  codigo: string = '';
-  nombre: string = '';
-  descripcion: string = '';
-
-  participantesMaximos: number | null = null;
+  form = this.fb.group({
+    codigo: this.fb.nonNullable.control(
+      '',
+      [
+        Validators.required,
+        Validators.pattern(CODIGO_PATTERN)
+      ]
+    ),
+    nombre: this.fb.nonNullable.control(
+      '',
+      [
+        Validators.required,
+        Validators.minLength(2),
+        Validators.maxLength(50)
+      ]
+    ),
+    organizador: this.fb.nonNullable.control(
+      '',
+      Validators.required
+    ),
+    descripcion: this.fb.nonNullable.control(
+      '',
+      Validators.maxLength(500)
+    ),
+    participantesMaximos: [
+      null as number | null,
+      [
+        Validators.required,
+        Validators.min(1)
+      ]
+    ]
+  });
 
 
   // ============================================================
@@ -49,11 +83,7 @@ export class RegistrarEvento implements OnInit {
 
   usuariosFiltrados: Usuario[] = [];
 
-  textoOrganizador: string = '';
-
   organizadorSeleccionado: Usuario | null = null;
-
-  organizadorId: number | null = null;
 
   mostrarOpciones: boolean = false;
 
@@ -141,8 +171,11 @@ export class RegistrarEvento implements OnInit {
 
   buscarOrganizadores(): void {
 
+    const textoOrganizador =
+      this.form.controls.organizador.value;
+
     const texto =
-      this.textoOrganizador
+      textoOrganizador
         .trim()
         .toLowerCase();
 
@@ -152,15 +185,13 @@ export class RegistrarEvento implements OnInit {
     // quitamos la selección anterior.
     if (
       this.organizadorSeleccionado &&
-      this.textoOrganizador !==
+      textoOrganizador !==
         this.obtenerTextoUsuario(
           this.organizadorSeleccionado
         )
     ) {
 
       this.organizadorSeleccionado = null;
-
-      this.organizadorId = null;
     }
 
 
@@ -221,11 +252,11 @@ export class RegistrarEvento implements OnInit {
     this.organizadorSeleccionado =
       usuario;
 
-    this.organizadorId =
-      usuario.id;
-
-    this.textoOrganizador =
-      this.obtenerTextoUsuario(usuario);
+    this.form.controls.organizador.setValue(
+      this.obtenerTextoUsuario(usuario)
+    );
+    this.form.controls.organizador.markAsDirty();
+    this.form.controls.organizador.markAsTouched();
 
     this.usuariosFiltrados = [];
 
@@ -237,13 +268,16 @@ export class RegistrarEvento implements OnInit {
   // QUITAR ORGANIZADOR
   // ============================================================
 
-  quitarOrganizador(): void {
+  quitarOrganizador(marcarTocado: boolean = true): void {
 
     this.organizadorSeleccionado = null;
 
-    this.organizadorId = null;
+    this.form.controls.organizador.setValue('');
 
-    this.textoOrganizador = '';
+    if (marcarTocado) {
+      this.form.controls.organizador.markAsDirty();
+      this.form.controls.organizador.markAsTouched();
+    }
 
     this.usuariosFiltrados = [];
 
@@ -275,14 +309,18 @@ export class RegistrarEvento implements OnInit {
 
     this.mensajeError = '';
 
+    this.form.markAllAsTouched();
+
+    const valor = this.form.getRawValue();
 
     // ==========================================================
     // VALIDAR ORGANIZADOR
     // ==========================================================
 
     if (
-      this.organizadorId === null ||
-      !this.organizadorSeleccionado
+      this.organizadorSeleccionado === null ||
+      this.organizadorSeleccionado.id === null ||
+      this.organizadorSeleccionado.id === undefined
     ) {
 
       this.mensajeError =
@@ -296,10 +334,10 @@ export class RegistrarEvento implements OnInit {
     // VALIDAR CÓDIGO
     // ==========================================================
 
-    const codigoLimpio = normalizarCodigo(this.codigo);
+    const codigoLimpio = normalizarCodigo(valor.codigo);
 
 
-    if (!this.codigo) {
+    if (!valor.codigo) {
 
       this.mensajeError =
         'Ingresá el código del evento.';
@@ -308,7 +346,7 @@ export class RegistrarEvento implements OnInit {
     }
 
 
-    if (!esCodigoValido(this.codigo)) {
+    if (!esCodigoValido(valor.codigo)) {
 
       this.mensajeError =
         'El código debe tener exactamente 6 caracteres alfanuméricos, sin espacios.';
@@ -322,7 +360,7 @@ export class RegistrarEvento implements OnInit {
     // ==========================================================
 
     const nombreLimpio =
-      this.nombre.trim();
+      valor.nombre.trim();
 
 
     if (!nombreLimpio) {
@@ -333,6 +371,13 @@ export class RegistrarEvento implements OnInit {
       return;
     }
 
+    if (nombreLimpio.length < 2) {
+
+      this.mensajeError =
+        'El nombre debe tener al menos 2 caracteres.';
+
+      return;
+    }
 
     if (nombreLimpio.length > 50) {
 
@@ -348,7 +393,7 @@ export class RegistrarEvento implements OnInit {
     // ==========================================================
 
     const descripcionLimpia =
-      this.descripcion.trim();
+      valor.descripcion.trim();
 
 
     if (descripcionLimpia.length > 500) {
@@ -365,8 +410,8 @@ export class RegistrarEvento implements OnInit {
     // ==========================================================
 
     if (
-      this.participantesMaximos === null ||
-      this.participantesMaximos <= 0
+      valor.participantesMaximos === null ||
+      valor.participantesMaximos <= 0
     ) {
 
       this.mensajeError =
@@ -395,11 +440,13 @@ export class RegistrarEvento implements OnInit {
 
       participantesMaximos:
         Number(
-          this.participantesMaximos
+          valor.participantesMaximos
         ),
 
       organizadorId:
-        this.organizadorId
+        Number(
+          this.organizadorSeleccionado.id
+        )
     };
 
 
@@ -456,15 +503,15 @@ export class RegistrarEvento implements OnInit {
 
   limpiarFormulario(): void {
 
-    this.codigo = '';
+    this.form.reset({
+      codigo: '',
+      nombre: '',
+      organizador: '',
+      descripcion: '',
+      participantesMaximos: null
+    });
 
-    this.nombre = '';
-
-    this.descripcion = '';
-
-    this.participantesMaximos = null;
-
-    this.quitarOrganizador();
+    this.quitarOrganizador(false);
   }
 
 

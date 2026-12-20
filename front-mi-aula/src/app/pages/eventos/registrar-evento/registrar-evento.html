@@ -19,40 +19,35 @@
          MENSAJES
          ====================================================== -->
 
-    <div
-      *ngIf="cargandoUsuarios"
-      class="mensaje-info">
-
-      Cargando usuarios del sistema...
-
-    </div>
+    @if (cargandoUsuarios) {
+      <div class="mensaje-info">
+        Cargando usuarios del sistema...
+      </div>
+    }
 
 
-    <div
-      *ngIf="mensajeError"
-      class="mensaje-error">
-
-      {{ mensajeError }}
-
-    </div>
+    @if (mensajeError) {
+      <div class="mensaje-error">
+        {{ mensajeError }}
+      </div>
+    }
 
 
-    <div
-      *ngIf="mensajeExito"
-      class="mensaje-exito">
-
-      {{ mensajeExito }}
-
-    </div>
+    @if (mensajeExito) {
+      <div class="mensaje-exito">
+        {{ mensajeExito }}
+      </div>
+    }
 
 
     <!-- ======================================================
          FORMULARIO
          ====================================================== -->
 
-    <form
-      *ngIf="!cargandoUsuarios"
-      (ngSubmit)="registrarEvento()">
+    @if (!cargandoUsuarios) {
+      <form
+        [formGroup]="form"
+        (ngSubmit)="registrarEvento()">
 
 
       <!-- ====================================================
@@ -67,17 +62,32 @@
 
         <input
           id="codigo"
-          name="codigo"
           type="text"
-          [(ngModel)]="codigo"
+          formControlName="codigo"
           maxlength="6"
-          pattern="[A-Za-z0-9]{6}"
-          required
           placeholder="Ej: EV0001">
 
         <small>
           Máximo 6 caracteres.
         </small>
+
+        @if (
+          form.controls.codigo.touched &&
+          form.controls.codigo.hasError('required')
+        ) {
+          <small class="error">
+            Ingresá el código del evento.
+          </small>
+        }
+
+        @if (
+          form.controls.codigo.touched &&
+          form.controls.codigo.hasError('pattern')
+        ) {
+          <small class="error">
+            El código debe tener exactamente 6 caracteres alfanuméricos.
+          </small>
+        }
 
       </div>
 
@@ -94,12 +104,37 @@
 
         <input
           id="nombre"
-          name="nombre"
           type="text"
-          [(ngModel)]="nombre"
+          formControlName="nombre"
           maxlength="50"
-          required
           placeholder="Nombre del evento">
+
+        @if (
+          form.controls.nombre.touched &&
+          form.controls.nombre.hasError('required')
+        ) {
+          <small class="error">
+            Ingresá el nombre del evento.
+          </small>
+        }
+
+        @if (
+          form.controls.nombre.touched &&
+          form.controls.nombre.hasError('minlength')
+        ) {
+          <small class="error">
+            El nombre debe tener al menos 2 caracteres.
+          </small>
+        }
+
+        @if (
+          form.controls.nombre.touched &&
+          form.controls.nombre.hasError('maxlength')
+        ) {
+          <small class="error">
+            El nombre no puede superar los 50 caracteres.
+          </small>
+        }
 
       </div>
 
@@ -116,9 +151,8 @@
 
         <input
           id="organizador"
-          name="organizador"
           type="text"
-          [(ngModel)]="textoOrganizador"
+          formControlName="organizador"
           (input)="buscarOrganizadores()"
           (focus)="buscarOrganizadores()"
           autocomplete="off"
@@ -127,85 +161,83 @@
 
         <!-- LISTA DE RESULTADOS -->
 
-        <div
-          *ngIf="mostrarOpciones"
-          class="lista-usuarios">
+        @if (mostrarOpciones) {
+          <div class="lista-usuarios">
+            @for (usuario of usuariosFiltrados; track usuario.id) {
+              <button
+                type="button"
+                class="opcion-usuario"
+                (click)="seleccionarOrganizador(usuario)">
 
-          <button
-            *ngFor="let usuario of usuariosFiltrados"
-            type="button"
-            class="opcion-usuario"
-            (click)="seleccionarOrganizador(usuario)">
+                <span class="usuario-nombre">
+                  {{ usuario.nombre }}
+                  {{ usuario.apellido }}
+                </span>
 
-            <span class="usuario-nombre">
-              {{ usuario.nombre }}
-              {{ usuario.apellido }}
-            </span>
-
-            <span class="usuario-email">
-              {{ usuario.email }}
-            </span>
-
-          </button>
-
-        </div>
+                <span class="usuario-email">
+                  {{ usuario.email }}
+                </span>
+              </button>
+            }
+          </div>
+        }
 
 
         <!-- SIN RESULTADOS -->
 
-        <div
-          *ngIf="
-            textoOrganizador.trim().length > 0 &&
-            !mostrarOpciones &&
-            !organizadorSeleccionado
-          "
-          class="sin-resultados">
-
-          No se encontraron usuarios.
-
-        </div>
+        @if (
+          form.controls.organizador.value.trim().length > 0 &&
+          !mostrarOpciones &&
+          !organizadorSeleccionado
+        ) {
+          <div class="sin-resultados">
+            No se encontraron usuarios.
+          </div>
+        }
 
 
         <!-- USUARIO SELECCIONADO -->
 
-        <div
-          *ngIf="organizadorSeleccionado"
-          class="organizador-seleccionado">
+        @if (organizadorSeleccionado) {
+          <div class="organizador-seleccionado">
+            <div>
+              <span class="organizador-etiqueta">
+                Organizador seleccionado
+              </span>
 
-          <div>
+              <strong>
+                {{ organizadorSeleccionado.nombre }}
+                {{ organizadorSeleccionado.apellido }}
+              </strong>
 
-            <span class="organizador-etiqueta">
-              Organizador seleccionado
-            </span>
+              <span>
+                {{ organizadorSeleccionado.email }}
+              </span>
+            </div>
 
-            <strong>
-              {{ organizadorSeleccionado.nombre }}
-              {{ organizadorSeleccionado.apellido }}
-            </strong>
-
-            <span>
-              {{ organizadorSeleccionado.email }}
-            </span>
-
+            <button
+              type="button"
+              class="btn-quitar-organizador"
+              (click)="quitarOrganizador()">
+              Cambiar
+            </button>
           </div>
-
-
-          <button
-            type="button"
-            class="btn-quitar-organizador"
-            (click)="quitarOrganizador()">
-
-            Cambiar
-
-          </button>
-
-        </div>
+        }
 
 
         <small>
           El organizador debe ser un usuario activo registrado
           en el sistema.
         </small>
+
+        @if (
+          form.controls.organizador.touched &&
+          !organizadorSeleccionado
+        ) {
+          <small class="error">
+            Seleccioná un organizador para el evento.
+          </small>
+        }
 
       </div>
 
@@ -222,16 +254,24 @@
 
         <textarea
           id="descripcion"
-          name="descripcion"
-          [(ngModel)]="descripcion"
+          formControlName="descripcion"
           maxlength="500"
           rows="5"
           placeholder="Descripción del evento">
         </textarea>
 
         <small>
-          {{ descripcion.length }}/500
+          {{ form.controls.descripcion.value.length }}/500
         </small>
+
+        @if (
+          form.controls.descripcion.touched &&
+          form.controls.descripcion.hasError('maxlength')
+        ) {
+          <small class="error">
+            La descripción no puede superar los 500 caracteres.
+          </small>
+        }
 
       </div>
 
@@ -248,12 +288,22 @@
 
         <input
           id="participantesMaximos"
-          name="participantesMaximos"
           type="number"
-          [(ngModel)]="participantesMaximos"
+          formControlName="participantesMaximos"
           min="1"
-          required
           placeholder="Cantidad máxima">
+
+        @if (
+          form.controls.participantesMaximos.touched &&
+          (
+            form.controls.participantesMaximos.hasError('required') ||
+            form.controls.participantesMaximos.hasError('min')
+          )
+        ) {
+          <small class="error">
+            La cantidad máxima de participantes debe ser mayor a 0.
+          </small>
+        }
 
       </div>
 
@@ -290,7 +340,8 @@
 
       </div>
 
-    </form>
+      </form>
+    }
 
   </div>
 

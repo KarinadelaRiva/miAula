@@ -19,6 +19,7 @@
 
 
     <form
+      [formGroup]="form"
       (ngSubmit)="guardarComision()"
       class="registrar-form">
 
@@ -34,11 +35,14 @@
           <input
             id="codigoComision"
             type="text"
-            name="codigo"
-            [(ngModel)]="comision.codigo"
+            formControlName="codigo"
             maxlength="6"
-            pattern="[A-Za-z0-9]{6}"
-            required>
+            placeholder="Ej: ABC123">
+          <span
+            *ngIf="form.controls.codigo.touched && form.controls.codigo.invalid"
+            class="error">
+            El código debe tener 6 caracteres alfanuméricos.
+          </span>
 
         </div>
 
@@ -51,11 +55,15 @@
           <input
             id="nombreComision"
             type="text"
-            name="nombre"
-            [(ngModel)]="comision.nombre"
+            formControlName="nombre"
             maxlength="50"
-            placeholder="Ej: Prog1-C1-TM"
-            required>
+            placeholder="Ej: Prog1-C1-TM">
+          @if (form.controls.nombre.touched && form.controls.nombre.hasError('required')) {
+            <span class="error">Ingresá el nombre de la comisión</span>
+          }
+          @if (form.controls.nombre.touched && form.controls.nombre.hasError('maxlength')) {
+            <span class="error">El nombre no puede superar los 50 caracteres</span>
+          }
 
         </div>
 
@@ -69,48 +77,18 @@
           <input
             id="cantidadAlumnos"
             type="number"
-            name="cantidad_alumnos"
-            [(ngModel)]="comision.cantidad_alumnos"
+            formControlName="cantidad_alumnos"
             min="1"
-            max="100"
-            required>
+            max="100">
+          @if (form.controls.cantidad_alumnos.touched && form.controls.cantidad_alumnos.hasError('required')) {
+            <span class="error">Ingresá la cantidad de alumnos</span>
+          }
+          @if (form.controls.cantidad_alumnos.touched &&
+               (form.controls.cantidad_alumnos.hasError('min') ||
+                form.controls.cantidad_alumnos.hasError('max'))) {
+            <span class="error">La cantidad debe estar entre 1 y 100</span>
+          }
 
-        </div>
-
-      </div>
-
-
-      <div class="campo">
-
-        <label for="asignatura">
-          Asignatura
-        </label>
-
-        <select
-          id="asignatura"
-          name="asignatura"
-          [(ngModel)]="comision.asignatura_id"
-          aria-label="Asignatura"
-          required>
-
-          <option [ngValue]="null">
-            Seleccionar asignatura
-          </option>
-
-          <option
-            *ngFor="let asignatura of asignaturas"
-            [ngValue]="+asignatura.id">
-
-            {{ asignatura.nombre }}
-
-          </option>
-
-        </select>
-
-        <div
-          *ngIf="errorCargaMaterias"
-          class="mensaje-resultado error">
-          {{ errorCargaMaterias }}
         </div>
 
       </div>
@@ -124,10 +102,9 @@
 
         <select
           id="carrera"
-          name="carrera"
-          [(ngModel)]="comision.carrera_id"
-          aria-label="Carrera"
-          required>
+          formControlName="carrera_id"
+          (change)="onCarreraChange(form.controls.carrera_id.value)"
+          aria-label="Carrera">
 
           <option [ngValue]="null">
             Seleccionar carrera
@@ -142,11 +119,51 @@
           </option>
 
         </select>
+        @if (form.controls.carrera_id.touched && form.controls.carrera_id.invalid) {
+          <span class="error">Seleccioná una carrera</span>
+        }
 
         <div
           *ngIf="errorCargaCarreras"
           class="mensaje-resultado error">
           {{ errorCargaCarreras }}
+        </div>
+
+      </div>
+
+
+      <div class="campo">
+
+        <label for="asignatura">
+          Asignatura
+        </label>
+
+        <select
+          id="asignatura"
+          formControlName="asignatura_id"
+          aria-label="Asignatura">
+
+          <option [ngValue]="null">
+            Seleccionar asignatura
+          </option>
+
+          <option
+            *ngFor="let asignatura of asignaturas"
+            [ngValue]="+asignatura.id">
+
+            {{ asignatura.nombre }}
+
+          </option>
+
+        </select>
+        @if (form.controls.asignatura_id.touched && form.controls.asignatura_id.invalid) {
+          <span class="error">Seleccioná una asignatura</span>
+        }
+
+        <div
+          *ngIf="errorCargaMaterias"
+          class="mensaje-resultado error">
+          {{ errorCargaMaterias }}
         </div>
 
       </div>
@@ -160,10 +177,8 @@
 
         <select
           id="profesor"
-          name="profesor"
-          [(ngModel)]="comision.usuario_profesor_id"
-          aria-label="Profesor"
-          required>
+          formControlName="usuario_profesor_id"
+          aria-label="Profesor">
 
           <option [ngValue]="null">
             Seleccionar profesor
@@ -179,6 +194,10 @@
           </option>
 
         </select>
+        @if (form.controls.usuario_profesor_id.touched &&
+             form.controls.usuario_profesor_id.invalid) {
+          <span class="error">Seleccioná un profesor</span>
+        }
 
       </div>
 
@@ -213,7 +232,7 @@
         <button
           type="submit"
           class="btn-registrar"
-          [disabled]="guardando">
+          [disabled]="guardando || form.invalid">
 
           {{
             guardando

@@ -134,8 +134,9 @@
                         type="button"
                         class="btn-cancelar"
                         (click)="abrirConfirmacionRestablecimiento(u)"
-                        [disabled]="restableciendoUsuarioId() === u.id"
-                        [attr.aria-label]="'Restablecer contraseña de ' + u.nombre + ' ' + u.apellido">
+                        [disabled]="restableciendoUsuarioId() === u.id || esUsuarioLogueado(u)"
+                        [title]="esUsuarioLogueado(u) ? 'No podés restablecer la clave de tu propia cuenta.' : ''"
+                        [attr.aria-label]="esUsuarioLogueado(u) ? 'No podés restablecer tu propia clave' : 'Restablecer contraseña de ' + u.nombre + ' ' + u.apellido">
                         {{ restableciendoUsuarioId() === u.id ? 'Enviando...' : 'Restablecer clave' }}
                       </button>
                     }

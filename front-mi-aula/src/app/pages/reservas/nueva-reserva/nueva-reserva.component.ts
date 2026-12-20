@@ -80,8 +80,8 @@ export class NuevaReservaComponent implements OnInit, OnDestroy {
       dia_semana: ['LUNES', [Validators.required]],
       fecha_inicio: ['', [Validators.required, this.fechaNoAnteriorAHoy]],
       fecha_fin: ['', [Validators.required, this.fechaPosteriorAHoy]],
-      hora_inicio: ['', [Validators.required]],
-      hora_fin: ['', [Validators.required]],
+      hora_inicio: ['', [Validators.required, this.horarioLaboralValido]],
+      hora_fin: ['', [Validators.required, this.horarioLaboralValido]],
       comentario: ['', [Validators.maxLength(1000)]]
     }, {
       validators: [this.rangoFechasValido, this.rangoHorasValido, this.diaSemanaIncluidoEnRango]
@@ -191,6 +191,11 @@ export class NuevaReservaComponent implements OnInit, OnDestroy {
     const horaFin = control.get('hora_fin')?.value;
     return horaInicio && horaFin && horaInicio >= horaFin ? { rangoHorasInvalido: true } : null;
   };
+
+  private readonly horarioLaboralValido: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
+    control.value && (control.value < '07:00' || control.value > '22:00')
+      ? { horarioFueraDeRango: true }
+      : null;
 
   private toDateInputValue(date: Date): string {
     const year = date.getFullYear();

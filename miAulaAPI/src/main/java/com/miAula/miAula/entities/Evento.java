@@ -28,7 +28,7 @@ public class Evento {
     private String codigo;
 
     @NotBlank
-    @Size(max = 50)
+    @Size(min = 2, max = 50)
     @Column(nullable = false, length = 50)
     private String nombre;
 

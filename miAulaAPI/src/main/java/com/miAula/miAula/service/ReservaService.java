@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Objects;
 
@@ -278,6 +279,14 @@ public class ReservaService {
         if (!dto.getHoraFin().isAfter(dto.getHoraInicio())) {
             throw new EntityValidationException("La hora de fin debe ser posterior a la de inicio.");
         }
+        if (!estaEnHorarioLaboral(dto.getHoraInicio()) || !estaEnHorarioLaboral(dto.getHoraFin())) {
+            throw new EntityValidationException(
+                    "Las horas deben estar entre las 07:00 y las 22:00.");
+        }
+    }
+
+    private boolean estaEnHorarioLaboral(LocalTime hora) {
+        return !hora.isBefore(LocalTime.of(7, 0)) && !hora.isAfter(LocalTime.of(22, 0));
     }
 
     private boolean incluyeDiaSemana(LocalDate inicio, LocalDate fin, DiaSemana diaSemana) {

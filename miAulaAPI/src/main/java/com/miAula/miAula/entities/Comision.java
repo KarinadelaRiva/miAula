@@ -32,6 +32,9 @@ public class Comision {
     @Column(nullable = false, length = 50)
     private String nombre;
 
+    @NotNull
+    @Min(1)
+    @Max(100)
     @Column(nullable = false)
     private Integer cantidadEstudiantes;
 

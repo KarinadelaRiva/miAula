@@ -271,6 +271,10 @@ export class AdministrarUsuario implements OnInit {
   abrirConfirmacionRestablecimiento(usuario: Usuario) {
     this.errorRestablecimiento.set('');
     this.mensaje.set('');
+    if (this.esUsuarioLogueado(usuario)) {
+      this.mensaje.set('No podés restablecer la clave de tu propia cuenta.');
+      return;
+    }
     this.usuarioParaRestablecer.set(usuario);
   }
 
@@ -283,6 +287,10 @@ export class AdministrarUsuario implements OnInit {
   confirmarRestablecimiento() {
     const usuario = this.usuarioParaRestablecer();
     if (!usuario || this.restableciendoUsuarioId() !== null) return;
+    if (this.esUsuarioLogueado(usuario)) {
+      this.errorRestablecimiento.set('No podés restablecer la clave de tu propia cuenta.');
+      return;
+    }
 
     this.errorRestablecimiento.set('');
     this.restableciendoUsuarioId.set(usuario.id);

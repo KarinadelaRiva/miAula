@@ -55,7 +55,8 @@
 .btn-reactivar, .btn-guardar { background: #287d59; }
 .btn-nuevo:hover, .btn-volver:hover, .btn-editar:hover, .btn-eliminar:hover,
 .btn-reactivar:hover, .btn-guardar:hover, .btn-cancelar:hover { filter: brightness(0.92); }
-.btn-eliminar:disabled {
+.btn-eliminar:disabled,
+.btn-cancelar:disabled {
   border-color: #8995a1;
   background: #8995a1;
   color: #f3f6f9;

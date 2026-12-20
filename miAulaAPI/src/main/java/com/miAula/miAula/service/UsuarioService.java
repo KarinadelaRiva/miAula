@@ -407,6 +407,16 @@ public class UsuarioService implements UserDetailsService {
 
     @Transactional
     public void restablecerPassword(Long id) {
+        restablecerPassword(id, null);
+    }
+
+    @Transactional
+    public void restablecerPassword(Long id, Long usuarioId) {
+        if (usuarioId != null && id.equals(usuarioId)) {
+            throw new ResourceConflictException(
+                    "No podés restablecer la clave de tu propia cuenta.");
+        }
+
         Usuario usuario = obtenerPorId(id);
         String passwordTemporal = generarPasswordAleatoria();
         usuario.setPassword(passwordEncoder.encode(passwordTemporal));

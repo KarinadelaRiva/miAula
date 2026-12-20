@@ -251,11 +251,16 @@
               id="hora_inicio"
               class="form-control"
               type="time"
+              min="07:00"
+              max="22:00"
               formControlName="hora_inicio"
               (change)="programarConsultaRecursos()"
             />
             <span *ngIf="form.get('hora_inicio')?.touched && form.get('hora_inicio')?.hasError('required')" class="error-message">
               La hora de inicio es requerida.
+            </span>
+            <span *ngIf="form.get('hora_inicio')?.touched && form.get('hora_inicio')?.hasError('horarioFueraDeRango')" class="error-message">
+              La hora de inicio debe estar entre las 07:00 y las 22:00.
             </span>
           </div>
 
@@ -265,11 +270,16 @@
               id="hora_fin"
               class="form-control"
               type="time"
+              min="07:00"
+              max="22:00"
               formControlName="hora_fin"
               (change)="programarConsultaRecursos()"
             />
             <span *ngIf="form.get('hora_fin')?.touched && form.get('hora_fin')?.hasError('required')" class="error-message">
               La hora de fin es requerida.
+            </span>
+            <span *ngIf="form.get('hora_fin')?.touched && form.get('hora_fin')?.hasError('horarioFueraDeRango')" class="error-message">
+              La hora de fin debe estar entre las 07:00 y las 22:00.
             </span>
             <span *ngIf="form.get('hora_fin')?.touched && form.hasError('rangoHorasInvalido')" class="error-message">
               La hora de fin debe ser posterior a la hora de inicio.

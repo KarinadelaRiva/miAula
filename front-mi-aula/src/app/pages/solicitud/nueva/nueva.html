@@ -29,35 +29,48 @@
 						formControlName="reserva_original_id"
 						(change)="onReservaOriginalChange()">
 						<option [ngValue]="null">Nueva solicitud</option>
-						<option *ngFor="let reserva of reservasModificables" [ngValue]="reserva.id">
-							{{ etiquetaReserva(reserva) }}
-						</option>
+						@for (reserva of reservasModificables; track reserva.id) {
+							<option [ngValue]="reserva.id">
+								{{ etiquetaReserva(reserva) }}
+							</option>
+						}
 					</select>
-					<p *ngIf="cargandoReservas" class="small-note">Cargando tus reservas actuales y futuras...</p>
-					<p *ngIf="form.get('reserva_original_id')?.value" class="small-note">
-						Si se aprueba, la reserva original quedará inactiva y, cuando corresponda, finalizará el día anterior al nuevo inicio.
-					</p>
+					@if (cargandoReservas) {
+						<p class="small-note">Cargando tus reservas actuales y futuras...</p>
+					}
+					@if (form.get('reserva_original_id')?.value) {
+						<p class="small-note">
+							Si se aprueba, la reserva original quedará inactiva y, cuando corresponda, finalizará el día anterior al nuevo inicio.
+						</p>
+					}
 				</div>
 			</div>
 
-			<div class="form-row single" *ngIf="!form.get('reserva_original_id')?.value">
-				<div class="form-group">
-					<label for="tipo_reserva">Solicitar reserva para</label>
-					<select id="tipo_reserva" class="form-control" formControlName="tipo_reserva" (change)="onTipoReservaChange()">
-						<option value="COMISION">Una comisión</option>
-						<option value="EVENTO">Un evento</option>
-					</select>
+			@if (!form.get('reserva_original_id')?.value) {
+				<div class="form-row single">
+					<div class="form-group">
+						<label for="tipo_reserva">Solicitar reserva para</label>
+						<select id="tipo_reserva" class="form-control" formControlName="tipo_reserva" (change)="onTipoReservaChange()">
+							<option value="COMISION">Una comisión</option>
+							<option value="EVENTO">Un evento</option>
+						</select>
+					</div>
 				</div>
-			</div>
+			}
 
-			<div class="form-row" *ngIf="form.get('tipo_reserva')?.value === 'COMISION'">
+			@if (form.get('tipo_reserva')?.value === 'COMISION') {
+			<div class="form-row">
 				<div class="form-group">
 					<label for="comision">Comisión</label>
-					<select id="comision" class="form-control" formControlName="comision_id">
+					<select id="comision" class="form-control" formControlName="comision_id" (change)="onComisionChange()">
 						<option [ngValue]="null">-- Seleccione --</option>
-						<option *ngFor="let c of comisiones" [value]="c.id">{{c.nombre}}</option>
+						@for (c of comisiones; track c.id) {
+							<option [value]="c.id">{{c.nombre}} ({{c.cantidadEstudiantes}} alumnos)</option>
+						}
 					</select>
-					<span *ngIf="form.get('comision_id')?.touched && form.get('comision_id')?.hasError('required')" class="error-message">La comisión es requerida.</span>
+					@if (form.get('comision_id')?.touched && form.get('comision_id')?.hasError('required')) {
+						<span class="error-message">La comisión es requerida.</span>
+					}
 				</div>
 
 				<div class="form-group">
@@ -71,35 +84,45 @@
 						readonly>
 				</div>
 			</div>
+			}
 
-			<div class="form-row" *ngIf="form.get('tipo_reserva')?.value === 'EVENTO'">
+			@if (form.get('tipo_reserva')?.value === 'EVENTO') {
+			<div class="form-row">
 				<div class="form-group">
 					<label for="evento">Evento</label>
-					<select
-						*ngIf="!form.get('reserva_original_id')?.value"
-						id="evento"
-						class="form-control"
-						formControlName="evento_id">
-						<option [ngValue]="null">-- Seleccione --</option>
-						<option *ngFor="let evento of eventos" [value]="evento.id">
-							{{ evento.nombre }} — hasta {{ evento.participantesMaximos }} participantes
-						</option>
-					</select>
-					<input
-						*ngIf="form.get('reserva_original_id')?.value"
-						id="evento"
-						class="form-control"
-						type="text"
-						[value]="nombreEventoSeleccionado"
-						readonly>
-					<span *ngIf="cargandoEventos" class="small-note">Cargando tus eventos activos...</span>
-					<span *ngIf="!form.get('reserva_original_id')?.value && errorEventos" class="error-message" role="alert">{{ errorEventos }}</span>
-					<span *ngIf="!form.get('reserva_original_id')?.value && !cargandoEventos && !errorEventos && eventos.length === 0" class="small-note">
-						No tenés eventos activos para solicitar reservas.
-					</span>
-					<span *ngIf="!form.get('reserva_original_id')?.value && form.get('evento_id')?.touched && form.get('evento_id')?.hasError('required')" class="error-message">
-						Seleccioná un evento.
-					</span>
+					@if (!form.get('reserva_original_id')?.value) {
+						<select
+							id="evento"
+							class="form-control"
+							formControlName="evento_id"
+							(change)="onEventoChange()">
+							<option [ngValue]="null">-- Seleccione --</option>
+							@for (evento of eventos; track evento.id) {
+								<option [value]="evento.id">
+									{{ evento.nombre }} — hasta {{ evento.participantesMaximos }} participantes
+								</option>
+							}
+						</select>
+					} @else {
+						<input
+							id="evento"
+							class="form-control"
+							type="text"
+							[value]="nombreEventoSeleccionado"
+							readonly>
+					}
+					@if (cargandoEventos) {
+						<span class="small-note">Cargando tus eventos activos...</span>
+					}
+					@if (!form.get('reserva_original_id')?.value && errorEventos) {
+						<span class="error-message" role="alert">{{ errorEventos }}</span>
+					}
+					@if (!form.get('reserva_original_id')?.value && !cargandoEventos && !errorEventos && eventos.length === 0) {
+						<span class="small-note">No tenés eventos activos para solicitar reservas.</span>
+					}
+					@if (!form.get('reserva_original_id')?.value && form.get('evento_id')?.touched && form.get('evento_id')?.hasError('required')) {
+						<span class="error-message">Seleccioná un evento.</span>
+					}
 				</div>
 
 				<div class="form-group">
@@ -108,17 +131,32 @@
 						placeholder="Se completa al seleccionar un evento" readonly>
 				</div>
 			</div>
+			}
 
 			<div class="form-row">
 				<div class="form-group">
 					<label for="espacio">Espacio solicitado</label>
 					<select id="espacio" class="form-control" formControlName="nuevo_espacio_id">
 						<option [ngValue]="null">-- Seleccione --</option>
-						<option *ngFor="let e of espacios" [value]="e.id">
-							{{ e.nombre }} (capacidad: {{ e.capacidad }} personas)
-						</option>
+						@for (e of espaciosFiltrados; track e.id) {
+							<option [value]="e.id">
+								{{ e.nombre }} (capacidad: {{ e.capacidad }} personas)
+							</option>
+						}
 					</select>
-					<span *ngIf="form.get('nuevo_espacio_id')?.touched && form.get('nuevo_espacio_id')?.hasError('required')" class="error-message">El espacio es requerido.</span>
+					@if (form.get('tipo_reserva')?.value === 'COMISION' && comisionSeleccionada && espaciosFiltrados.length === 0) {
+						<span class="error-message" role="status">
+							No hay espacios activos con capacidad suficiente para los {{ comisionSeleccionada.cantidadEstudiantes }} alumnos.
+						</span>
+					}
+					@if (form.get('tipo_reserva')?.value === 'EVENTO' && eventoSeleccionado && espaciosFiltrados.length === 0) {
+						<span class="error-message" role="status">
+							No hay espacios activos con capacidad suficiente para los {{ eventoSeleccionado.participantesMaximos }} participantes.
+						</span>
+					}
+					@if (form.get('nuevo_espacio_id')?.touched && form.get('nuevo_espacio_id')?.hasError('required')) {
+						<span class="error-message">El espacio es requerido.</span>
+					}
 				</div>
 
 				<div class="form-group">
@@ -132,7 +170,9 @@
 						<option value="SABADO">SÁBADO</option>
 						<option value="DOMINGO">DOMINGO</option>
 					</select>
-					<span *ngIf="form.get('dia_semana')?.touched && form.get('dia_semana')?.hasError('required')" class="error-message">El día es requerido.</span>
+					@if (form.get('dia_semana')?.touched && form.get('dia_semana')?.hasError('required')) {
+						<span class="error-message">El día es requerido.</span>
+					}
 				</div>
 			</div>
 
@@ -140,32 +180,56 @@
 				<div class="form-group">
 					<label for="fecha_inicio">Fecha inicio</label>
 					<input id="fecha_inicio" class="form-control" type="date" [min]="fechaMinima" formControlName="fecha_inicio" (change)="actualizarFechaFinMinima(); programarConsultaRecursos()" />
-					<span *ngIf="form.get('fecha_inicio')?.touched && form.get('fecha_inicio')?.hasError('required')" class="error-message">La fecha de inicio es requerida.</span>
-					<span *ngIf="form.get('fecha_inicio')?.touched && form.get('fecha_inicio')?.hasError('fechaAnteriorAHoy')" class="error-message">La fecha de inicio debe ser hoy o un día posterior.</span>
+					@if (form.get('fecha_inicio')?.touched && form.get('fecha_inicio')?.hasError('required')) {
+						<span class="error-message">La fecha de inicio es requerida.</span>
+					}
+					@if (form.get('fecha_inicio')?.touched && form.get('fecha_inicio')?.hasError('fechaAnteriorAHoy')) {
+						<span class="error-message">La fecha de inicio debe ser hoy o un día posterior.</span>
+					}
 				</div>
 
 				<div class="form-group">
 					<label for="fecha_fin">Fecha fin</label>
 					<input id="fecha_fin" class="form-control" type="date" [min]="fechaFinMinima" formControlName="fecha_fin" (change)="actualizarFechaFinMinima(); programarConsultaRecursos()" />
-					<span *ngIf="form.get('fecha_fin')?.touched && form.get('fecha_fin')?.hasError('required')" class="error-message">La fecha de fin es requerida.</span>
-					<span *ngIf="form.get('fecha_fin')?.touched && form.get('fecha_fin')?.hasError('fechaAnteriorAHoy')" class="error-message">La fecha de fin no puede ser anterior a hoy.</span>
-					<span *ngIf="form.get('fecha_fin')?.touched && form.hasError('rangoFechasInvalido')" class="error-message">La fecha de fin no puede ser anterior a la fecha de inicio.</span>
-					<span *ngIf="(form.get('fecha_inicio')?.touched || form.get('fecha_fin')?.touched || form.get('dia_semana')?.touched) && form.hasError('diaSemanaFueraDeRango')" class="error-message">El rango de fechas no incluye el día de la semana seleccionado.</span>
+					@if (form.get('fecha_fin')?.touched && form.get('fecha_fin')?.hasError('required')) {
+						<span class="error-message">La fecha de fin es requerida.</span>
+					}
+					@if (form.get('fecha_fin')?.touched && form.get('fecha_fin')?.hasError('fechaAnteriorAHoy')) {
+						<span class="error-message">La fecha de fin no puede ser anterior a hoy.</span>
+					}
+					@if (form.get('fecha_fin')?.touched && form.hasError('rangoFechasInvalido')) {
+						<span class="error-message">La fecha de fin no puede ser anterior a la fecha de inicio.</span>
+					}
+					@if ((form.get('fecha_inicio')?.touched || form.get('fecha_fin')?.touched || form.get('dia_semana')?.touched) && form.hasError('diaSemanaFueraDeRango')) {
+						<span class="error-message">El rango de fechas no incluye el día de la semana seleccionado.</span>
+					}
 				</div>
 			</div>
 
 			<div class="form-row">
 				<div class="form-group">
 					<label for="hora_inicio">Hora inicio</label>
-					<input id="hora_inicio" class="form-control" type="time" formControlName="hora_inicio" (change)="programarConsultaRecursos()" />
-					<span *ngIf="form.get('hora_inicio')?.touched && form.get('hora_inicio')?.hasError('required')" class="error-message">La hora de inicio es requerida.</span>
+					<input id="hora_inicio" class="form-control" type="time" min="07:00" max="22:00" formControlName="hora_inicio" (change)="programarConsultaRecursos()" />
+					@if (form.get('hora_inicio')?.touched && form.get('hora_inicio')?.hasError('required')) {
+						<span class="error-message">La hora de inicio es requerida.</span>
+					}
+					@if (form.get('hora_inicio')?.touched && form.get('hora_inicio')?.hasError('horarioFueraDeRango')) {
+						<span class="error-message">La hora de inicio debe estar entre las 07:00 y las 22:00.</span>
+					}
 				</div>
 
 				<div class="form-group">
 					<label for="hora_fin">Hora fin</label>
-					<input id="hora_fin" class="form-control" type="time" formControlName="hora_fin" (change)="programarConsultaRecursos()" />
-					<span *ngIf="form.get('hora_fin')?.touched && form.get('hora_fin')?.hasError('required')" class="error-message">La hora de fin es requerida.</span>
-					<span *ngIf="form.get('hora_fin')?.touched && form.hasError('rangoHorasInvalido')" class="error-message">La hora de fin debe ser posterior a la hora de inicio.</span>
+					<input id="hora_fin" class="form-control" type="time" min="07:00" max="22:00" formControlName="hora_fin" (change)="programarConsultaRecursos()" />
+					@if (form.get('hora_fin')?.touched && form.get('hora_fin')?.hasError('required')) {
+						<span class="error-message">La hora de fin es requerida.</span>
+					}
+					@if (form.get('hora_fin')?.touched && form.get('hora_fin')?.hasError('horarioFueraDeRango')) {
+						<span class="error-message">La hora de fin debe estar entre las 07:00 y las 22:00.</span>
+					}
+					@if (form.get('hora_fin')?.touched && form.hasError('rangoHorasInvalido')) {
+						<span class="error-message">La hora de fin debe ser posterior a la hora de inicio.</span>
+					}
 				</div>
 			</div>
 
@@ -173,28 +237,37 @@
 				<div class="form-group">
 					<label>Recursos (opcional)</label>
 					<p class="small-note">La disponibilidad se calcula para el día y horario seleccionados.</p>
-					<div *ngIf="cargandoRecursos" class="small-note">Consultando disponibilidad...</div>
-					<div *ngIf="errorRecursos" class="error" role="alert">{{errorRecursos}}</div>
-					<div *ngIf="disponibilidadConsultada && !cargandoRecursos && !errorRecursos && recursosDisponibles.length === 0" class="small-note">
-						No hay recursos disponibles para este rango y horario.
-					</div>
-					<div *ngFor="let recurso of recursosDisponibles" class="recurso-opcion">
-						<label>
-							<input
-								type="checkbox"
-								[checked]="recurso.seleccionado"
-								(change)="seleccionarRecurso(recurso, $any($event.target).checked)">
-							{{recurso.name}} — disponibles: {{recurso.available}}
-						</label>
-						<input
-							*ngIf="recurso.seleccionado"
-							type="number"
-							min="1"
-							[max]="recurso.available"
-							[value]="recurso.cantidadSolicitada"
-							(input)="actualizarCantidadRecurso(recurso, +$any($event.target).value)"
-							[attr.aria-label]="'Cantidad de ' + recurso.name">
-					</div>
+					@if (cargandoRecursos) {
+						<div class="small-note">Consultando disponibilidad...</div>
+					}
+					@if (errorRecursos) {
+						<div class="error" role="alert">{{errorRecursos}}</div>
+					}
+					@if (disponibilidadConsultada && !cargandoRecursos && !errorRecursos && recursosDisponibles.length === 0) {
+						<div class="small-note">
+							No hay recursos disponibles para este rango y horario.
+						</div>
+					}
+					@for (recurso of recursosDisponibles; track recurso.id) {
+						<div class="recurso-opcion">
+							<label>
+								<input
+									type="checkbox"
+									[checked]="recurso.seleccionado"
+									(change)="seleccionarRecurso(recurso, $any($event.target).checked)">
+								{{recurso.name}} — disponibles: {{recurso.available}}
+							</label>
+							@if (recurso.seleccionado) {
+								<input
+									type="number"
+									min="1"
+									[max]="recurso.available"
+									[value]="recurso.cantidadSolicitada"
+									(input)="actualizarCantidadRecurso(recurso, +$any($event.target).value)"
+									[attr.aria-label]="'Cantidad de ' + recurso.name">
+							}
+						</div>
+					}
 				</div>
 			</div>
 
@@ -212,13 +285,19 @@
 			</div>
 		</form>
 
-		<div *ngIf="mensaje" class="mensaje">{{mensaje}}</div>
-		<div *ngIf="error" class="error" role="alert" aria-live="assertive">
-			{{error}}
-			<span *ngIf="errorEspacioReservado">
-				Revise los espacios disponibles <a href="/agenda" target="_blank" rel="noopener noreferrer">aquí</a>.
-			</span>
-		</div>
+		@if (mensaje) {
+			<div class="mensaje">{{mensaje}}</div>
+		}
+		@if (error) {
+			<div class="error" role="alert" aria-live="assertive">
+				{{error}}
+				@if (errorEspacioReservado) {
+					<span>
+						Revise los espacios disponibles <a href="/agenda" target="_blank" rel="noopener noreferrer">aquí</a>.
+					</span>
+				}
+			</div>
+		}
 		</section>
 	</div>
 </main>

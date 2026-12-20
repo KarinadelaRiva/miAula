@@ -83,8 +83,8 @@ export class Nueva implements OnInit, OnDestroy {
       dia_semana: ['LUNES', [Validators.required]],
       fecha_inicio: ['', [Validators.required, this.fechaNoAnteriorAHoy]],
       fecha_fin: ['', [Validators.required, this.fechaPosteriorAHoy]],
-      hora_inicio: ['', [Validators.required]],
-      hora_fin: ['', [Validators.required]],
+      hora_inicio: ['', [Validators.required, this.horarioLaboralValido]],
+      hora_fin: ['', [Validators.required, this.horarioLaboralValido]],
       nuevo_espacio_id: [null, [Validators.required]],
       comision_id: [null, [Validators.required]],
       evento_id: [{ value: null, disabled: true }, [Validators.required]]
@@ -110,6 +110,38 @@ export class Nueva implements OnInit, OnDestroy {
   get nombreMateriaSeleccionada(): string {
     const comisionId = Number(this.form?.get('comision_id')?.value);
     return this.comisiones.find((comision) => comision.id === comisionId)?.materiaNombre ?? '';
+  }
+
+  get comisionSeleccionada(): Comision | undefined {
+    const comisionId = Number(this.form?.get('comision_id')?.value);
+    return this.comisiones.find((comision) => comision.id === comisionId);
+  }
+
+  get eventoSeleccionado(): Evento | undefined {
+    const eventoId = Number(this.form?.get('evento_id')?.value);
+    return this.eventos.find((evento) => evento.id === eventoId);
+  }
+
+  get espacioSeleccionado(): Espacio | undefined {
+    const espacioId = Number(this.form?.get('nuevo_espacio_id')?.value);
+    return this.espacios.find((espacio) => espacio.id === espacioId);
+  }
+
+  get espaciosFiltrados(): Espacio[] {
+    const tipo = this.form?.get('tipo_reserva')?.value;
+    const cantidadRequerida = tipo === 'COMISION'
+      ? this.comisionSeleccionada?.cantidadEstudiantes
+      : tipo === 'EVENTO'
+        ? this.eventoSeleccionado?.participantesMaximos
+        : undefined;
+
+    if (cantidadRequerida == null) {
+      return [];
+    }
+
+    return this.espacios.filter(
+      (espacio) => espacio.capacidad >= cantidadRequerida
+    );
   }
 
   get nombreEventoSeleccionado(): string {
@@ -164,6 +196,11 @@ export class Nueva implements OnInit, OnDestroy {
     const horaFin = control.get('hora_fin')?.value;
     return horaInicio && horaFin && horaInicio >= horaFin ? { rangoHorasInvalido: true } : null;
   };
+
+  private readonly horarioLaboralValido: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
+    control.value && (control.value < '07:00' || control.value > '22:00')
+      ? { horarioFueraDeRango: true }
+      : null;
 
   private toDateInputValue(date: Date): string {
     const year = date.getFullYear();
@@ -237,6 +274,11 @@ export class Nueva implements OnInit, OnDestroy {
       hora_inicio: reserva.horaInicio,
       hora_fin: reserva.horaFin,
     });
+    if (tipoReserva === 'EVENTO') {
+      this.onEventoChange();
+    } else {
+      this.onComisionChange();
+    }
     this.programarConsultaRecursos();
   }
 
@@ -256,6 +298,50 @@ export class Nueva implements OnInit, OnDestroy {
     this.cambiarTipoReserva(tipo);
   }
 
+  onComisionChange(): void {
+    const espacioId = Number(this.form.get('nuevo_espacio_id')?.value);
+    const comision = this.comisionSeleccionada;
+    const espacio = this.espacios.find((item) => item.id === espacioId);
+
+    if (comision && espacio && espacio.capacidad < comision.cantidadEstudiantes) {
+      this.form.patchValue({ nuevo_espacio_id: null });
+    }
+  }
+
+  onEventoChange(): void {
+    const espacioId = Number(this.form.get('nuevo_espacio_id')?.value);
+    const evento = this.eventoSeleccionado;
+    const espacio = this.espacios.find((item) => item.id === espacioId);
+
+    if (evento && espacio && espacio.capacidad < evento.participantesMaximos) {
+      this.form.patchValue({ nuevo_espacio_id: null });
+    }
+  }
+
+  private validarEspacioCompatible(): boolean {
+    const tipo = this.form.get('tipo_reserva')?.value;
+    const espacio = this.espacioSeleccionado;
+    if (!espacio) return true;
+
+    if (tipo === 'COMISION') {
+      const comision = this.comisionSeleccionada;
+      if (comision && espacio.capacidad < comision.cantidadEstudiantes) {
+        this.error = `La comisión tiene ${comision.cantidadEstudiantes} alumnos y el espacio admite ${espacio.capacidad}. Elegí un espacio compatible.`;
+        return false;
+      }
+    }
+
+    if (tipo === 'EVENTO') {
+      const evento = this.eventoSeleccionado;
+      if (evento && espacio.capacidad < evento.participantesMaximos) {
+        this.error = `El evento tiene ${evento.participantesMaximos} participantes y el espacio admite ${espacio.capacidad}. Elegí un espacio compatible.`;
+        return false;
+      }
+    }
+
+    return true;
+  }
+
   private cambiarTipoReserva(tipo: 'COMISION' | 'EVENTO'): void {
     const comision = this.form.get('comision_id');
     const evento = this.form.get('evento_id');
@@ -270,11 +356,13 @@ export class Nueva implements OnInit, OnDestroy {
       comision?.disable();
       evento?.setValidators([Validators.required]);
       evento?.enable();
+      this.onEventoChange();
     } else {
       evento?.clearValidators();
       evento?.disable();
       comision?.setValidators([Validators.required]);
       comision?.enable();
+      this.onComisionChange();
     }
 
     comision?.updateValueAndValidity();
@@ -443,6 +531,10 @@ export class Nueva implements OnInit, OnDestroy {
     }
 
     const form = this.form.getRawValue();
+    if (!this.validarEspacioCompatible()) {
+      return;
+    }
+
     const seleccionInvalida = this.recursosDisponibles.some(
       (recurso) => recurso.seleccionado
         && (!Number.isInteger(recurso.cantidadSolicitada)
