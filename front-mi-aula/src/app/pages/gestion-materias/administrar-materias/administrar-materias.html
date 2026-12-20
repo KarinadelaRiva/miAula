@@ -169,62 +169,87 @@
 
         <tbody>
 
-          <tr
-            *ngFor="let materia of materiasPaginadas">
+          <tr *ngFor="let materia of materiasPaginadas">
+            <ng-container *ngIf="materiaEditando?.id !== materia.id">
+              <td data-label="Código">{{ materia.codigo }}</td>
+              <td data-label="Materia">
+                <strong>{{ materia.nombre }}</strong>
+              </td>
+              <td data-label="Estado">
+                <span
+                  class="estado-etiqueta"
+                  [class.estado-deshabilitado]="!materia.activo">
+                  {{ materia.activo ? 'Activa' : 'Inactiva' }}
+                </span>
+              </td>
+              <td
+                *ngIf="permisoService.tienePermiso('MATERIA_EDITAR', 'MATERIA_ELIMINAR')"
+                data-label="Acciones">
+                <div class="acciones">
+                  <button
+                    *ngIf="permisoService.tienePermiso('MATERIA_EDITAR')"
+                    type="button"
+                    class="btn-editar"
+                    (click)="editarMateria(materia)">
+                    Editar
+                  </button>
+                  <button
+                    *ngIf="permisoService.tienePermiso('MATERIA_ELIMINAR')"
+                    type="button"
+                    [class.btn-eliminar]="materia.activo"
+                    [class.btn-reactivar]="!materia.activo"
+                    (click)="abrirModalEstado(materia)">
+                    {{ materia.activo ? 'Deshabilitar' : 'Habilitar' }}
+                  </button>
+                </div>
+              </td>
+            </ng-container>
 
-            <td data-label="Código">
-
-              {{ materia.codigo }}
-
-            </td>
-
-
-            <td data-label="Materia">
-
-              <strong>
-                {{ materia.nombre }}
-              </strong>
-
-            </td>
-
-            <td data-label="Estado">
-              <span
-                class="estado-etiqueta"
-                [class.estado-deshabilitado]="!materia.activo">
-                {{ materia.activo ? 'Activa' : 'Inactiva' }}
-              </span>
-            </td>
-
-            <td
-              *ngIf="permisoService.tienePermiso('MATERIA_EDITAR', 'MATERIA_ELIMINAR')"
-              data-label="Acciones">
-
-              <div class="acciones">
-
-                <button
-                  *ngIf="permisoService.tienePermiso('MATERIA_EDITAR')"
-                  type="button"
-                  class="btn-editar"
-                  (click)="editarMateria(materia)">
-
-                  Editar
-
-                </button>
-
-
-                <button
-                  *ngIf="permisoService.tienePermiso('MATERIA_ELIMINAR')"
-                  type="button"
-                  [class.btn-eliminar]="materia.activo"
-                  [class.btn-reactivar]="!materia.activo"
-                  (click)="abrirModalEstado(materia)">
-                  {{ materia.activo ? 'Deshabilitar' : 'Habilitar' }}
-                </button>
-
-              </div>
-
-            </td>
-
+            <ng-container *ngIf="materiaEditando?.id === materia.id">
+              <td data-label="Código">
+                <input
+                  type="text"
+                  maxlength="6"
+                  pattern="[A-Za-z0-9]{6}"
+                  [(ngModel)]="editCodigo"
+                  aria-label="Código de la materia">
+              </td>
+              <td data-label="Materia">
+                <input
+                  type="text"
+                  maxlength="50"
+                  [(ngModel)]="editNombre"
+                  aria-label="Nombre de la materia">
+              </td>
+              <td data-label="Estado">
+                <span
+                  class="estado-etiqueta"
+                  [class.estado-deshabilitado]="!materia.activo">
+                  {{ materia.activo ? 'Activa' : 'Inactiva' }}
+                </span>
+              </td>
+              <td
+                *ngIf="permisoService.tienePermiso('MATERIA_EDITAR', 'MATERIA_ELIMINAR')"
+                data-label="Acciones">
+                <div class="acciones">
+                  <button
+                    *ngIf="permisoService.tienePermiso('MATERIA_EDITAR')"
+                    type="button"
+                    class="btn-guardar"
+                    (click)="guardarCambios()"
+                    [disabled]="guardando">
+                    {{ guardando ? 'Guardando...' : 'Guardar' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-cancelar"
+                    (click)="cancelarEdicion()"
+                    [disabled]="guardando">
+                    Cancelar
+                  </button>
+                </div>
+              </td>
+            </ng-container>
           </tr>
 
         </tbody>
@@ -257,92 +282,6 @@
       </button>
     </div>
 
-
-    <!-- EDICIÓN -->
-
-    <div
-      *ngIf="materiaEditando"
-      class="panel-edicion">
-
-      <div class="edicion-header">
-
-        <h2>
-          Editar materia
-        </h2>
-
-        <p>
-          Modificá los datos de la materia seleccionada.
-        </p>
-
-      </div>
-
-
-      <div class="form-grid">
-
-        <div class="campo">
-
-          <label for="editCodigo">
-            Código
-          </label>
-
-          <input
-            id="editCodigo"
-            type="text"
-            maxlength="6"
-            pattern="[A-Za-z0-9]{6}"
-            [(ngModel)]="editCodigo">
-
-        </div>
-
-
-        <div class="campo">
-
-          <label for="editNombre">
-            Nombre
-          </label>
-
-          <input
-            id="editNombre"
-            type="text"
-            maxlength="50"
-            [(ngModel)]="editNombre">
-
-        </div>
-
-      </div>
-
-
-      <div class="acciones-edicion">
-
-        <button
-          type="button"
-          class="btn-cancelar"
-          (click)="cancelarEdicion()"
-          [disabled]="guardando">
-
-          Cancelar
-
-        </button>
-
-
-        <button
-          type="button"
-          class="btn-guardar"
-          *ngIf="permisoService.tienePermiso('MATERIA_EDITAR')"
-          (click)="guardarCambios()"
-          [disabled]="guardando">
-
-          {{
-            guardando
-              ? 'Guardando...'
-              : 'Guardar cambios'
-          }}
-
-        </button>
-
-      </div>
-
-    </div>
 
   </div>
 

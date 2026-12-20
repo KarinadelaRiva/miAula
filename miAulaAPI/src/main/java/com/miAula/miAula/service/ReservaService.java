@@ -3,6 +3,7 @@ package com.miAula.miAula.service;
 import com.miAula.miAula.dtos.reserva.ReservaModificableDTO;
 import com.miAula.miAula.dtos.reserva.ReservaCalendarioDTO;
 import com.miAula.miAula.dtos.reserva.ReservaCreateDTO;
+import com.miAula.miAula.dtos.reserva.ReservaDetalleDTO;
 import com.miAula.miAula.entities.Comision;
 import com.miAula.miAula.entities.Evento;
 import com.miAula.miAula.entities.Espacio;
@@ -62,6 +63,80 @@ public class ReservaService {
     public Reserva obtenerReserva(Long id) {
         return reservaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reserva no encontrada con ID: " + id));
+    }
+
+    public ReservaDetalleDTO obtenerDetalle(Long id) {
+        return reservaAReservaDetalleDTO(obtenerReserva(id), true);
+    }
+
+    public ReservaDetalleDTO obtenerDetalleDeUsuario(Long id, String email) {
+        Reserva reserva = reservaRepository.findByIdAndSolicitante_Email(id, email)
+                .orElseThrow(() -> new ResourceNotFoundException("Reserva no encontrada con ID: " + id));
+        return reservaAReservaDetalleDTO(reserva, false);
+    }
+
+    private ReservaDetalleDTO reservaAReservaDetalleDTO(Reserva reserva, boolean incluirComentarioAdmin) {
+        Comision comision = reserva.getComision();
+        Evento evento = reserva.getEvento();
+        Espacio espacio = reserva.getEspacio();
+        Usuario solicitante = reserva.getSolicitante();
+        Solicitud solicitud = reserva.getSolicitud();
+        Usuario profesor = comision == null ? null : comision.getProfesor();
+        Usuario organizador = evento == null ? null : evento.getOrganizador();
+
+        return ReservaDetalleDTO.builder()
+                .id(reserva.getId())
+                .activo(reserva.getActivo())
+                .diaDeLaSemana(reserva.getDiaDeLaSemana())
+                .fechaInicio(reserva.getDiaDeInicio())
+                .fechaFin(reserva.getDiaDeFin())
+                .horaInicio(reserva.getHoraDeInicio())
+                .horaFin(reserva.getHoraDeFin())
+                .comentario(reserva.getComentario())
+                .solicitudId(solicitud == null ? null : solicitud.getId())
+                .solicitudEstado(solicitud == null ? null : solicitud.getEstado())
+                .fechaHoraSolicitud(solicitud == null ? null : solicitud.getFechaHoraSolicitud())
+                .comentarioSolicitante(solicitud == null ? null : solicitud.getComentarioSolicitante())
+                .comentarioAdmin(solicitud == null || !incluirComentarioAdmin
+                        ? null : solicitud.getComentarioAdmin())
+                .solicitanteId(solicitante.getId())
+                .solicitanteNombre(solicitante.getNombre() + " " + solicitante.getApellido())
+                .solicitanteEmail(solicitante.getEmail())
+                .espacioId(espacio.getId())
+                .espacioCodigo(espacio.getCodigo())
+                .espacioNombre(espacio.getNombre())
+                .espacioCapacidad(espacio.getCapacidad())
+                .espacioPiso(espacio.getNroPiso())
+                .espacioActivo(espacio.getActivo())
+                .comisionId(comision == null ? null : comision.getId())
+                .comisionCodigo(comision == null ? null : comision.getCodigo())
+                .comisionNombre(comision == null ? null : comision.getNombre())
+                .cantidadEstudiantes(comision == null ? null : comision.getCantidadEstudiantes())
+                .materiaNombre(comision == null || comision.getMateria() == null
+                        ? null : comision.getMateria().getNombre())
+                .carreraNombre(comision == null || comision.getCarrera() == null
+                        ? null : comision.getCarrera().getNombre())
+                .profesorId(profesor == null ? null : profesor.getId())
+                .profesorNombre(profesor == null ? null : profesor.getNombre() + " " + profesor.getApellido())
+                .eventoId(evento == null ? null : evento.getId())
+                .eventoCodigo(evento == null ? null : evento.getCodigo())
+                .eventoNombre(evento == null ? null : evento.getNombre())
+                .descripcionEvento(evento == null ? null : evento.getDescripcion())
+                .participantesMaximos(evento == null ? null : evento.getParticipantesMaximos())
+                .organizadorId(organizador == null ? null : organizador.getId())
+                .organizadorNombre(organizador == null ? null
+                        : organizador.getNombre() + " " + organizador.getApellido())
+                .organizadorEmail(organizador == null ? null : organizador.getEmail())
+                .recursos(reserva.getRecursos().stream()
+                        .map(recursoReserva -> ReservaDetalleDTO.RecursoDTO.builder()
+                                .recursoId(recursoReserva.getRecurso().getId())
+                                .codigo(recursoReserva.getRecurso().getCodigo())
+                                .nombre(recursoReserva.getRecurso().getNombre())
+                                .descripcion(recursoReserva.getRecurso().getDescripcion())
+                                .cantidadReservada(recursoReserva.getCantidadReservada())
+                                .build())
+                        .toList())
+                .build();
     }
 
     public List<ReservaModificableDTO> obtenerModificables(Long solicitanteId) {

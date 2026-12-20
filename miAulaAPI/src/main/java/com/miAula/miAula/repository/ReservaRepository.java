@@ -19,7 +19,8 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     @Override
     @EntityGraph(attributePaths = {"solicitante", "espacio", "comision", "comision.materia",
-            "comision.carrera", "comision.profesor", "evento", "recursos", "recursos.recurso"})
+            "comision.carrera", "comision.profesor", "evento", "evento.organizador", "solicitud",
+            "recursos", "recursos.recurso"})
     Optional<Reserva> findById(Long id);
 
     @EntityGraph(attributePaths = {"solicitante", "espacio", "comision", "comision.materia",
@@ -38,6 +39,9 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
             "comision.carrera", "comision.profesor", "evento", "recursos", "recursos.recurso"})
     List<Reserva> findBySolicitante_EmailAndActivoFalse(String email);
 
+    @EntityGraph(attributePaths = {"solicitante", "espacio", "comision", "comision.materia",
+            "comision.carrera", "comision.profesor", "evento", "evento.organizador", "solicitud",
+            "recursos", "recursos.recurso"})
     Optional<Reserva> findByIdAndSolicitante_Email(Long id, String email);
 
     @Query("SELECT r FROM Reserva r WHERE r.activo = true AND (r.diaDeFin > :fecha "
@@ -75,6 +79,18 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
             @Param("hora") LocalTime hora);
 
     List<Reserva> findByEspacio_IdAndDiaDeLaSemanaAndActivoTrue(Long espacioId, DiaSemana diaDeLaSemana);
+
+    @EntityGraph(attributePaths = {"comision", "evento"})
+    List<Reserva> findByEspacio_IdAndActivoTrueAndDiaDeFinGreaterThanEqual(
+            Long espacioId, LocalDate fecha);
+
+    @EntityGraph(attributePaths = {"espacio", "solicitante"})
+    List<Reserva> findByComision_IdAndActivoTrueAndDiaDeFinGreaterThanEqual(
+            Long comisionId, LocalDate fecha);
+
+    @EntityGraph(attributePaths = {"espacio", "solicitante"})
+    List<Reserva> findByEvento_IdAndActivoTrueAndDiaDeFinGreaterThanEqual(
+            Long eventoId, LocalDate fecha);
 
     List<Reserva> findBySolicitante_IdAndActivoTrueAndDiaDeFinGreaterThanEqualOrderByDiaDeInicioAsc(
             Long solicitanteId, LocalDate fecha);

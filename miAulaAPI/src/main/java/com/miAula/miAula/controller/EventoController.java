@@ -153,11 +153,12 @@ public class EventoController {
     @PutMapping
     @PreAuthorize("hasAuthority('EVENTO_EDITAR')")
     public ResponseEntity<EventoResponseDTO> actualizarEvento(
-            @Valid @RequestBody EventoUpdateDTO dto
+            @Valid @RequestBody EventoUpdateDTO dto,
+            @RequestParam(name = "confirmarAumento", defaultValue = "false") boolean confirmarAumento
     ) {
 
         return ResponseEntity.ok(
-                eventoService.actualizarEvento(dto)
+                eventoService.actualizarEvento(dto, confirmarAumento)
         );
     }
 

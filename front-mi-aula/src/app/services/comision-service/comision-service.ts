@@ -138,8 +138,10 @@ export class ComisionService {
     return this.http.get<Profesor[]>('http://localhost:3000/usuarios');
   }
 
-  actualizar(comision: ComisionUpdate): Observable<Comision> {
-    return this.http.put<Comision>(this.baseDatosUrl, comision);
+  actualizar(comision: ComisionUpdate, confirmarAumento = false): Observable<Comision> {
+    return this.http.put<Comision>(this.baseDatosUrl, comision, {
+      params: { confirmarAumento },
+    });
   }
 
   actualizarParaAdministrar(comision: ComisionAdministracion): Observable<void> {

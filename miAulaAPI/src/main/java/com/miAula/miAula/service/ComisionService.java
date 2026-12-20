@@ -6,7 +6,9 @@ import com.miAula.miAula.dtos.comision.ComisionUpdateDTO;
 import com.miAula.miAula.util.CodigoUtils;
 import com.miAula.miAula.dtos.cronograma.CronogramaComisionDTO;
 import com.miAula.miAula.entities.Comision;
+import com.miAula.miAula.entities.Reserva;
 import com.miAula.miAula.entities.Usuario;
+import com.miAula.miAula.entities.enums.DiaSemana;
 import com.miAula.miAula.exceptions.EntityValidationException;
 import com.miAula.miAula.exceptions.ResourceConflictException;
 import com.miAula.miAula.exceptions.ResourceNotFoundException;
@@ -15,9 +17,15 @@ import com.miAula.miAula.repository.ComisionRepository;
 import com.miAula.miAula.repository.ReservaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class ComisionService {
@@ -118,12 +126,28 @@ public class ComisionService {
         return comisionRepository.save(comision);
     }
 
+    @Transactional
     public Comision actualizarComision(ComisionUpdateDTO dto) {
+        return actualizarComision(dto, false);
+    }
+
+    @Transactional
+    public Comision actualizarComision(ComisionUpdateDTO dto, boolean confirmarAumento) {
         Comision existente = obtenerComisionPorId(dto.getId());
+        if (!confirmarAumento
+                && dto.getCantidadEstudiantes() != null
+                && dto.getCantidadEstudiantes() > existente.getCantidadEstudiantes()) {
+            validarCapacidadEspacios(existente.getId(), dto.getCantidadEstudiantes());
+        }
+
+        Long profesorAnteriorId = existente.getProfesor() == null
+            ? null : existente.getProfesor().getId();
+        Usuario profesorNuevo = usuarioService.obtenerPorId(dto.getProfesorId());
+
         existente.setCantidadEstudiantes(dto.getCantidadEstudiantes());
         existente.setCodigo(CodigoUtils.normalizar(dto.getCodigo()));
         existente.setNombre(dto.getNombre().trim());
-        existente.setProfesor(usuarioService.obtenerPorId(dto.getProfesorId()));
+        existente.setProfesor(profesorNuevo);
         existente.setCarrera(carreraService.obtenerPorId(dto.getCarreraId()));
 
         validarProfesor(dto.getProfesorId());
@@ -132,7 +156,66 @@ public class ComisionService {
         validarCodigoComision(existente.getCodigo(), existente.getId());
         validarNombreComision(existente.getNombre(), existente.getMateria().getId(), existente.getId());
 
+        if (!Objects.equals(profesorAnteriorId, profesorNuevo.getId())) {
+            reasignarReservasVigentesOFuturas(existente.getId(), profesorNuevo);
+        }
+
         return comisionRepository.save(existente);
+    }
+
+    private void validarCapacidadEspacios(Long comisionId, int cantidadNueva) {
+        LocalDateTime ahora = LocalDateTime.now();
+        LocalDate hoy = ahora.toLocalDate();
+        LocalTime horaActual = ahora.toLocalTime();
+        boolean hayReservaIncompatible = reservaRepository
+                .findByComision_IdAndActivoTrueAndDiaDeFinGreaterThanEqual(comisionId, hoy)
+                .stream()
+                .filter(reserva -> tieneOcurrenciaVigenteOFutura(reserva, hoy, horaActual))
+                .anyMatch(reserva -> reserva.getEspacio().getCapacidad() < cantidadNueva);
+
+        if (hayReservaIncompatible) {
+            throw new ResourceConflictException(
+                    "El aumento de alumnos dejaría reservas vigentes o futuras en espacios con capacidad insuficiente.",
+                    "COMISION_CAPACIDAD_ESPACIO");
+        }
+    }
+
+    private void reasignarReservasVigentesOFuturas(Long comisionId, Usuario profesorNuevo) {
+        LocalDateTime ahora = LocalDateTime.now();
+        LocalDate hoy = ahora.toLocalDate();
+        LocalTime horaActual = ahora.toLocalTime();
+        List<Reserva> reservasVigentesOFuturas = reservaRepository
+                .findByComision_IdAndActivoTrueAndDiaDeFinGreaterThanEqual(comisionId, hoy)
+                .stream()
+                .filter(reserva -> tieneOcurrenciaVigenteOFutura(reserva, hoy, horaActual))
+                .toList();
+
+        reservasVigentesOFuturas.forEach(reserva -> reserva.setSolicitante(profesorNuevo));
+        reservaRepository.saveAll(reservasVigentesOFuturas);
+    }
+
+    private boolean tieneOcurrenciaVigenteOFutura(Reserva reserva, LocalDate hoy, LocalTime horaActual) {
+        LocalDate inicio = reserva.getDiaDeInicio().isAfter(hoy) ? reserva.getDiaDeInicio() : hoy;
+        LocalDate ocurrencia = inicio.with(
+                TemporalAdjusters.nextOrSame(convertirDiaSemana(reserva.getDiaDeLaSemana())));
+
+        if (ocurrencia.isEqual(hoy) && reserva.getHoraDeFin().isBefore(horaActual)) {
+            ocurrencia = ocurrencia.plusWeeks(1);
+        }
+
+        return !ocurrencia.isAfter(reserva.getDiaDeFin());
+    }
+
+    private DayOfWeek convertirDiaSemana(DiaSemana diaSemana) {
+        return switch (diaSemana) {
+            case LUNES -> DayOfWeek.MONDAY;
+            case MARTES -> DayOfWeek.TUESDAY;
+            case MIERCOLES -> DayOfWeek.WEDNESDAY;
+            case JUEVES -> DayOfWeek.THURSDAY;
+            case VIERNES -> DayOfWeek.FRIDAY;
+            case SABADO -> DayOfWeek.SATURDAY;
+            case DOMINGO -> DayOfWeek.SUNDAY;
+        };
     }
 
     public void eliminarComision(Long id) {

@@ -6,6 +6,7 @@ import { forkJoin } from 'rxjs';
 import { ReservaService } from '../../services/reserva.service';
 import type { Reserva } from '../../models/reserva';
 import { PermisoService } from '../../services/permiso-service';
+import { ReservaDetalleModalComponent } from './reserva-detalle-modal/reserva-detalle-modal.component';
 
 interface ReservaProgramada {
   id: string;
@@ -24,7 +25,7 @@ interface ReservaProgramada {
 @Component({
   selector: 'app-gestor-reservas',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ReservaDetalleModalComponent],
   templateUrl: './gestor-reservas.component.html',
   styleUrls: ['./gestor-reservas.component.css']
 })
@@ -41,6 +42,7 @@ export class GestorReservasComponent implements OnInit {
   mostrarDesactivadas = signal(false);
   mensaje = signal('');
   error = signal('');
+  reservaDetalleId = signal<string | null>(null);
   totalPaginas = computed(() => Math.ceil(this.reservasFiltradas().length / this.limite));
   reservasFiltradas = computed(() => {
     const termino = this.filtroBusqueda().trim().toLocaleLowerCase();
@@ -147,6 +149,14 @@ export class GestorReservasComponent implements OnInit {
     this.mensaje.set('');
     this.error.set('');
     this.reservaSeleccionada.set(reserva);
+  }
+
+  verDetalles(reserva: ReservaProgramada): void {
+    this.reservaDetalleId.set(reserva.id);
+  }
+
+  cerrarDetalle(): void {
+    this.reservaDetalleId.set(null);
   }
 
   cerrarConfirmacion(): void {

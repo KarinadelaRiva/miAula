@@ -23,8 +23,10 @@ export class EspacioService {
     return this.http.get<Espacio>(`${this.baseDatosUrlBack}/${id}`);
   }
 
-  actualizarEspacio(espacio: Espacio): Observable<void> {
-    return this.http.put<void>(this.baseDatosUrlBack, espacio);
+  actualizarEspacio(espacio: Espacio, forzarReduccion = false): Observable<void> {
+    return this.http.put<void>(this.baseDatosUrlBack, espacio, {
+      params: { forzarReduccion },
+    });
   }
 
   actualizarEstado(id: number, activo: boolean): Observable<Espacio> {

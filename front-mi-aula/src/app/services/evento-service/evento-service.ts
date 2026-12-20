@@ -83,11 +83,13 @@ export class EventoService {
   }
 
   actualizar(
-    evento: EventoUpdateDTO
+    evento: EventoUpdateDTO,
+    confirmarAumento = false
   ): Observable<Evento> {
     return this.http.put<Evento>(
       this.apiUrl,
-      evento
+      evento,
+      { params: { confirmarAumento } }
     );
   }
 

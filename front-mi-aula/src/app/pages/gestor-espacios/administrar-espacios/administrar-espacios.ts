@@ -1,4 +1,4 @@
-import { Component, inject, model, signal } from '@angular/core';
+import { Component, inject, model, OnDestroy, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -14,7 +14,7 @@ import { esCodigoValido, normalizarCodigo } from '../../../shared/codigo';
   templateUrl: './administrar-espacios.html',
   styleUrl: './administrar-espacios.css',
 })
-export class AdministrarEspacios {
+export class AdministrarEspacios implements OnDestroy {
   espacioService = inject(EspacioService);
   readonly permisoService = inject(PermisoService);
 
@@ -26,6 +26,9 @@ export class AdministrarEspacios {
   espacioSeleccionado = signal<Espacio | null>(null);
   mostrarConfirmacionEstado = signal(false);
   actualizandoEstado = signal(false);
+  mostrarConfirmacionReduccion = signal(false);
+  actualizandoEdicion = signal(false);
+  mensajeErrorReduccion = signal('');
   listaEspacios = signal<Espacio[]>([]);
   espacioEditando = signal<Espacio | null>(null);
   codigoEditado = '';
@@ -33,9 +36,34 @@ export class AdministrarEspacios {
   capacidadEditado = 0;
   pisoEditado = 0;
   mensaje = signal('');
+  private mensajeTimeout: ReturnType<typeof setTimeout> | undefined;
 
   ngOnInit() {
     this.cargarEspacios();
+  }
+
+  ngOnDestroy() {
+    this.limpiarTimeoutMensaje();
+  }
+
+  private limpiarTimeoutMensaje() {
+    if (this.mensajeTimeout !== undefined) {
+      clearTimeout(this.mensajeTimeout);
+      this.mensajeTimeout = undefined;
+    }
+  }
+
+  private establecerMensaje(mensaje: string) {
+    this.limpiarTimeoutMensaje();
+    this.mensaje.set(mensaje);
+  }
+
+  private mostrarConfirmacionTemporal(mensaje: string) {
+    this.establecerMensaje(mensaje);
+    this.mensajeTimeout = setTimeout(() => {
+      this.mensaje.set('');
+      this.mensajeTimeout = undefined;
+    }, 5000);
   }
 
   cargarEspacios() {
@@ -49,7 +77,7 @@ export class AdministrarEspacios {
         error: (error: HttpErrorResponse) => {
           this.listaEspacios.set([]);
           this.totalPaginas.set(0);
-          this.mensaje.set(
+          this.establecerMensaje(
             this.obtenerMensajeError(error, 'No se pudo cargar la lista de espacios.')
           );
         },
@@ -78,7 +106,7 @@ export class AdministrarEspacios {
   abrirConfirmacionEstado(espacio: Espacio) {
     this.espacioSeleccionado.set(espacio);
     this.mostrarConfirmacionEstado.set(true);
-    this.mensaje.set('');
+    this.establecerMensaje('');
   }
 
   cerrarConfirmacionEstado() {
@@ -86,7 +114,7 @@ export class AdministrarEspacios {
 
     this.mostrarConfirmacionEstado.set(false);
     this.espacioSeleccionado.set(null);
-    this.mensaje.set('');
+    this.establecerMensaje('');
   }
 
   confirmarCambioEstado() {
@@ -94,7 +122,7 @@ export class AdministrarEspacios {
     if (!espacio || this.actualizandoEstado()) return;
 
     this.actualizandoEstado.set(true);
-    this.mensaje.set('');
+    this.establecerMensaje('');
 
     const solicitud = espacio.activo
       ? this.espacioService.eliminarById(espacio.id).pipe(map(() => undefined))
@@ -105,7 +133,7 @@ export class AdministrarEspacios {
         this.actualizandoEstado.set(false);
         this.mostrarConfirmacionEstado.set(false);
         this.espacioSeleccionado.set(null);
-        this.mensaje.set(
+        this.mostrarConfirmacionTemporal(
           espacio.activo
             ? 'Espacio deshabilitado correctamente.'
             : 'Espacio habilitado correctamente.'
@@ -114,7 +142,7 @@ export class AdministrarEspacios {
       },
       error: (error: HttpErrorResponse) => {
         this.actualizandoEstado.set(false);
-        this.mensaje.set(
+        this.establecerMensaje(
           this.obtenerMensajeError(
             error,
             espacio.activo
@@ -136,10 +164,26 @@ export class AdministrarEspacios {
     this.nombreEditado = espacio.nombre;
     this.capacidadEditado = espacio.capacidad;
     this.pisoEditado = espacio.nroPiso;
-    this.mensaje.set('');
+    this.mensajeErrorReduccion.set('');
+    this.establecerMensaje('');
   }
 
-  guardarEdicion() {
+  cerrarConfirmacionReduccion() {
+    if (this.actualizandoEdicion()) return;
+    this.mostrarConfirmacionReduccion.set(false);
+    this.mensajeErrorReduccion.set('');
+  }
+
+  private esConflictoCapacidadReservada(error: HttpErrorResponse): boolean {
+    return error.status === 409
+      && error.error
+      && typeof error.error === 'object'
+      && error.error.codigo === 'ESPACIO_CAPACIDAD_RESERVADA';
+  }
+
+  guardarEdicion(confirmarReduccion = false) {
+    if (this.actualizandoEdicion()) return;
+
     const espacio = this.espacioEditando();
     const codigo = normalizarCodigo(this.codigoEditado);
     const nombre = this.nombreEditado.trim();
@@ -156,7 +200,7 @@ export class AdministrarEspacios {
       nroPiso === undefined ||
       capacidad < 1
     ) {
-      this.mensaje.set(
+      this.establecerMensaje(
         capacidad !== null && capacidad !== undefined && capacidad < 1
           ? 'La capacidad debe ser como mínimo 1.'
           : 'Completá todos los campos para poder guardar.'
@@ -165,24 +209,42 @@ export class AdministrarEspacios {
     }
 
     if (!esCodigoValido(this.codigoEditado)) {
-      this.mensaje.set('El código debe tener exactamente 6 caracteres alfanuméricos, sin espacios.');
+      this.establecerMensaje('El código debe tener exactamente 6 caracteres alfanuméricos, sin espacios.');
       return;
     }
 
+    this.actualizandoEdicion.set(true);
     this.espacioService.actualizarEspacio({
       ...espacio,
       codigo,
       nombre,
       capacidad,
       nroPiso,
-    }).subscribe({
+    }, confirmarReduccion).subscribe({
       next: () => {
-        this.mensaje.set('Espacio actualizado correctamente.');
+        this.actualizandoEdicion.set(false);
+        this.mostrarConfirmacionReduccion.set(false);
+        this.mensajeErrorReduccion.set('');
+        this.mostrarConfirmacionTemporal('Espacio actualizado correctamente.');
         this.cancelarEdicion();
         this.cargarEspacios();
       },
       error: (error: HttpErrorResponse) => {
-        this.mensaje.set(this.obtenerMensajeError(error, 'No se pudo actualizar el espacio.'));
+        this.actualizandoEdicion.set(false);
+        console.error('Error actualizando el espacio:', error);
+        if (!confirmarReduccion && this.esConflictoCapacidadReservada(error)) {
+          this.establecerMensaje('');
+          this.mensajeErrorReduccion.set('');
+          this.mostrarConfirmacionReduccion.set(true);
+          return;
+        }
+
+        const mensajeError = this.obtenerMensajeError(error, 'No se pudo actualizar el espacio.');
+        if (confirmarReduccion) {
+          this.mensajeErrorReduccion.set(mensajeError);
+          return;
+        }
+        this.establecerMensaje(mensajeError);
       },
     });
   }
@@ -244,6 +306,8 @@ export class AdministrarEspacios {
   }
 
   cancelarEdicion() {
+    this.mostrarConfirmacionReduccion.set(false);
+    this.mensajeErrorReduccion.set('');
     this.espacioEditando.set(null);
     this.codigoEditado = '';
     this.nombreEditado = '';

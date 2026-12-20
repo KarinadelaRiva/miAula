@@ -116,8 +116,9 @@ public class EspacioController {
             description = "Permite a administradores actualizar un espacio.")
     public ResponseEntity<Void> actualizarEspacio(
             @Parameter(description = "Datos del espacio a actualizar")
-            @Valid @RequestBody EspacioUpdateDTO espacio) {
-        espacioService.actualizar(espacio);
+            @Valid @RequestBody EspacioUpdateDTO espacio,
+            @RequestParam(defaultValue = "false") boolean forzarReduccion) {
+        espacioService.actualizar(espacio, forzarReduccion);
         return ResponseEntity.noContent().build();
     }
 

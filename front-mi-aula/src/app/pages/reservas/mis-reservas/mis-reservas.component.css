@@ -93,6 +93,7 @@ tbody tr:hover { background: #edf4fb; }
 .acciones-reserva { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .btn-accion { padding: 0.45rem 0.6rem; border: 0; border-radius: 4px; color: #fff; font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .btn-finalizar { background: #c0392b; }
+.btn-detalles { background: #2563a6; }
 .btn-modificar { background: #2563a6; text-decoration: none; }
 .btn-accion:hover, .btn-finalizar-modal:hover { filter: brightness(0.92); }
 
