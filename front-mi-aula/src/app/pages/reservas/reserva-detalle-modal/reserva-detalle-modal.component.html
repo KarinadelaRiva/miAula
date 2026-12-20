@@ -27,11 +27,11 @@
         <section class="detalle-seccion">
           <h3>Reserva</h3>
           <dl class="detalle-reserva">
-            <div><dt>Estado</dt><dd>{{ reserva.activo ? 'Activa' : 'Inactiva' }}</dd></div>
-            <div><dt>Día</dt><dd>{{ reserva.diaDeLaSemana }}</dd></div>
-            <div><dt>Fechas</dt><dd>{{ formatFecha(reserva.fechaInicio) }} – {{ formatFecha(reserva.fechaFin) }}</dd></div>
-            <div><dt>Horario</dt><dd>{{ formatHora(reserva.horaInicio) }} – {{ formatHora(reserva.horaFin) }}</dd></div>
-            <div><dt>Comentario</dt><dd>{{ reserva.comentario || 'Sin comentario' }}</dd></div>
+            <div><dd>Estado</dd><dd>{{ reserva.activo ? 'Activa' : 'Inactiva' }}</dd></div>
+            <div><dd>Día</dd><dd>{{ reserva.diaDeLaSemana }}</dd></div>
+            <div><dd>Fechas</dd><dd>{{ formatFecha(reserva.fechaInicio) }} – {{ formatFecha(reserva.fechaFin) }}</dd></div>
+            <div><dd>Horario</dd><dd>{{ formatHora(reserva.horaInicio) }} – {{ formatHora(reserva.horaFin) }}</dd></div>
+            <div><dd>Comentario</dd><dd>{{ reserva.comentario || 'Sin comentario' }}</dd></div>
           </dl>
         </section>
 
@@ -39,23 +39,23 @@
           <section class="detalle-seccion">
             <h3>Evento</h3>
             <dl class="detalle-reserva">
-              <div><dt>Código</dt><dd>{{ reserva.eventoCodigo }}</dd></div>
-              <div><dt>Nombre</dt><dd>{{ reserva.eventoNombre }}</dd></div>
-              <div><dt>Descripción</dt><dd>{{ reserva.descripcionEvento || 'Sin descripción' }}</dd></div>
-              <div><dt>Participantes máximos</dt><dd>{{ reserva.participantesMaximos }}</dd></div>
-              <div><dt>Organizador</dt><dd>{{ reserva.organizadorNombre }} · {{ reserva.organizadorEmail }}</dd></div>
+              <div><dd>Código</dd><dd>{{ reserva.eventoCodigo }}</dd></div>
+              <div><dd>Nombre</dd><dd>{{ reserva.eventoNombre }}</dd></div>
+              <div><dd>Descripción</dd><dd>{{ reserva.descripcionEvento || 'Sin descripción' }}</dd></div>
+              <div><dd>Participantes máximos</dd><dd>{{ reserva.participantesMaximos }}</dd></div>
+              <div><dd>Organizador</dd><dd>{{ reserva.organizadorNombre }} · {{ reserva.organizadorEmail }}</dd></div>
             </dl>
           </section>
         } @else if (reserva.comisionId !== null) {
           <section class="detalle-seccion">
             <h3>Comisión</h3>
             <dl class="detalle-reserva">
-              <div><dt>Código</dt><dd>{{ reserva.comisionCodigo }}</dd></div>
-              <div><dt>Nombre</dt><dd>{{ reserva.comisionNombre }}</dd></div>
-              <div><dt>Materia</dt><dd>{{ reserva.materiaNombre }}</dd></div>
-              <div><dt>Carrera</dt><dd>{{ reserva.carreraNombre }}</dd></div>
-              <div><dt>Alumnos</dt><dd>{{ reserva.cantidadEstudiantes }}</dd></div>
-              <div><dt>Profesor</dt><dd>{{ reserva.profesorNombre || 'Sin profesor asignado' }}</dd></div>
+              <div><dd>Código</dd><dd>{{ reserva.comisionCodigo }}</dd></div>
+              <div><dd>Nombre</dd><dd>{{ reserva.comisionNombre }}</dd></div>
+              <div><dd>Materia</dd><dd>{{ reserva.materiaNombre }}</dd></div>
+              <div><dd>Carrera</dd><dd>{{ reserva.carreraNombre }}</dd></div>
+              <div><dd>Alumnos</dd><dd>{{ reserva.cantidadEstudiantes }}</dd></div>
+              <div><dd>Profesor</dd><dd>{{ reserva.profesorNombre || 'Sin profesor asignado' }}</dd></div>
             </dl>
           </section>
         }
@@ -63,19 +63,19 @@
         <section class="detalle-seccion">
           <h3>Espacio</h3>
           <dl class="detalle-reserva">
-            <div><dt>Nombre</dt><dd>{{ reserva.espacioNombre }}</dd></div>
-            <div><dt>Código</dt><dd>{{ reserva.espacioCodigo }}</dd></div>
-            <div><dt>Capacidad</dt><dd>{{ reserva.espacioCapacidad }}</dd></div>
-            <div><dt>Piso</dt><dd>{{ reserva.espacioPiso }}</dd></div>
-            <div><dt>Estado</dt><dd>{{ reserva.espacioActivo ? 'Activo' : 'Inactivo' }}</dd></div>
+            <div><dd>Nombre</dd><dd>{{ reserva.espacioNombre }}</dd></div>
+            <div><dd>Código</dd><dd>{{ reserva.espacioCodigo }}</dd></div>
+            <div><dd>Capacidad</dd><dd>{{ reserva.espacioCapacidad }}</dd></div>
+            <div><dd>Piso</dd><dd>{{ reserva.espacioPiso }}</dd></div>
+            <div><dd>Estado</dd><dd>{{ reserva.espacioActivo ? 'Activo' : 'Inactivo' }}</dd></div>
           </dl>
         </section>
 
         <section class="detalle-seccion">
           <h3>Responsable de la reserva</h3>
           <dl class="detalle-reserva">
-            <div><dt>Nombre</dt><dd>{{ reserva.solicitanteNombre }}</dd></div>
-            <div><dt>Correo</dt><dd>{{ reserva.solicitanteEmail }}</dd></div>
+            <div><dd>Nombre</dd><dd>{{ reserva.solicitanteNombre }}</dd></div>
+            <div><dd>Correo</dd><dd>{{ reserva.solicitanteEmail }}</dd></div>
           </dl>
         </section>
 
@@ -83,11 +83,11 @@
           <section class="detalle-seccion">
             <h3>Solicitud asociada</h3>
             <dl class="detalle-reserva">
-              <div><dt>Número</dt><dd>{{ reserva.solicitudId }}</dd></div>
-              <div><dt>Estado</dt><dd>{{ reserva.solicitudEstado }}</dd></div>
-              <div><dt>Fecha</dt><dd>{{ reserva.fechaHoraSolicitud | date:'dd/MM/yyyy HH:mm' }}</dd></div>
-              <div><dt>Comentario</dt><dd>{{ reserva.comentarioSolicitante || 'Sin comentario' }}</dd></div>
-              <div><dt>Respuesta</dt><dd>{{ reserva.comentarioAdmin || 'Sin respuesta' }}</dd></div>
+              <div><dd>Número</dd><dd>{{ reserva.solicitudId }}</dd></div>
+              <div><dd>Estado</dd><dd>{{ reserva.solicitudEstado }}</dd></div>
+              <div><dd>Fecha</dd><dd>{{ reserva.fechaHoraSolicitud | date:'dd/MM/yyyy HH:mm' }}</dd></div>
+              <div><dd>Comentario</dd><dd>{{ reserva.comentarioSolicitante || 'Sin comentario' }}</dd></div>
+              <div><dd>Respuesta</dd><dd>{{ reserva.comentarioAdmin || 'Sin respuesta' }}</dd></div>
             </dl>
           </section>
         }
