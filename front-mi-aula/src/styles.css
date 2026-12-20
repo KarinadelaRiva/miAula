@@ -67,6 +67,17 @@ body {
   font-family: var(--font-sans, Arial, sans-serif);
 }
 
+app-root > main > :not(router-outlet):not([hidden]) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+app-root > main > :not(router-outlet) > :first-child {
+  flex: 1 1 auto;
+}
+
 /* Media queries */
 
 @media(min-width: 768px) { /* Tablet */

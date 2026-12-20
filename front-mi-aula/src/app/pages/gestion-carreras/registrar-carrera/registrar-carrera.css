@@ -1,5 +1,5 @@
 .registrar-container {
-  min-height: 100vh;
+  min-height: 100%;
   padding: 1rem;
   background: #edf4fb;
   font-family: var(--font-sans, Arial, sans-serif);

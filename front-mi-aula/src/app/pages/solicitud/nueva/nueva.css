@@ -3,7 +3,7 @@
   flex: 1;
   padding: 20px;
   background: linear-gradient(135deg, #f5f7fa 0%, #eef2ff 100%);
-  min-height: 100vh;
+  min-height: 100%;
 }
 
 .nueva-card {
@@ -136,7 +136,7 @@ textarea { resize: vertical; min-height: 84px; }
 .small-note { color: #718096; font-size: 0.875rem; }
 
 .gestion-container {
-  min-height: 100vh;
+  min-height: 100%;
   padding: 1rem;
   background: #edf4fb;
   font-family: var(--font-sans, Arial, sans-serif);
