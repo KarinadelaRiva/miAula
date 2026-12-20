@@ -27,7 +27,7 @@ export class AdministrarRoles implements OnInit {
   roles: Rol[] = [];
   permisosDisponibles: string[] = [];
   busqueda = '';
-  filtroEstado = 'todos';
+  filtroEstado = 'activos';
   cargando = true;
   guardando = false;
   mensaje = '';

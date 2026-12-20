@@ -1,5 +1,5 @@
 .administrar-container {
-  min-height: 100vh;
+  min-height: 100%;
   padding: 1rem;
   background: #edf4fb;
   font-family: var(--font-sans, Arial, sans-serif);
@@ -90,8 +90,6 @@ tbody tr:nth-child(even) { background: #f8fbff; }
 tbody tr:hover { background: #edf4fb; }
 td input, td select { width: 100%; min-width: 120px; }
 .edicion-datos { display: grid; gap: 0.35rem; }
-.estado { display: inline-block; padding: 0.25rem 0.5rem; border-radius: 3px; color: #17603e; background: #dff3e8; font-size: 0.8rem; font-weight: 700; }
-.estado.inactivo { color: #8a3329; background: #fbe3df; }
 .sin-resultados { padding: 2rem; text-align: center; color: #52677d; }
 
 .paginacion { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 0.75rem 1.25rem 1.25rem; }

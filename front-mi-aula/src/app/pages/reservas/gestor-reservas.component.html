@@ -61,8 +61,6 @@
               <th>Responsable</th>
               @if (!mostrarDesactivadas() && permisoService.tienePermiso('RESERVA_ELIMINAR')) {
                 <th>Acciones</th>
-              } @else if (mostrarDesactivadas()) {
-                <th>Estado</th>
               }
             </tr>
           </thead>

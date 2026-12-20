@@ -31,7 +31,7 @@
       <select class="select-filtro" [(ngModel)]="filtroActivo" (ngModelChange)="aplicarFiltros()">
         <option value="">Todos los estados</option>
         <option [value]="true">Activos</option>
-        <option [value]="false">Eliminados</option>
+        <option [value]="false">Inactivos</option>
       </select>
     </div>
 
@@ -92,7 +92,7 @@
                     </small>
                   }
                 </td>
-                <td><span class="estado" [class.inactivo]="!u.activo">{{ u.activo ? 'Activo' : 'Eliminado' }}</span></td>
+                <td data-label="Estado">{{ u.activo ? 'Activo' : 'Inactivo' }}</td>
                 @if (permisoService.tienePermiso('USUARIO_EDITAR', 'USUARIO_ELIMINAR')) {
                   <td class="acciones">
                     @if (permisoService.tienePermiso('USUARIO_EDITAR')) {
@@ -125,7 +125,7 @@
                 <td><strong>{{ u.nombre }} {{ u.apellido }}</strong></td>
                 <td>{{ u.email }}</td>
                 <td>{{ u.roles.join(', ') }}</td>
-                <td><span class="estado" [class.inactivo]="!u.activo">{{ u.activo ? 'Activo' : 'Eliminado' }}</span></td>
+                <td data-label="Estado">{{ u.activo ? 'Activo' : 'Inactivo' }}</td>
                 @if (permisoService.tienePermiso('USUARIO_EDITAR', 'USUARIO_ELIMINAR')) {
                   <td class="acciones">
                     @if (permisoService.tienePermiso('USUARIO_EDITAR')) {
@@ -214,7 +214,7 @@
 
       <div class="detalle-grupo">
         <label>Estado:</label>
-        <p>@if (usuarioSeleccionado()!.activo === true) { activo } @else { eliminado }</p>
+        <p>@if (usuarioSeleccionado()!.activo === true) { activo } @else { inactivo }</p>
       </div>
 
       @if (mensaje()) {

@@ -191,5 +191,29 @@
         </div>
       </div>
     }
+
+    @if (mostrarErrorEliminar()) {
+      <div class="modal-overlay" (click)="cerrarErrorEliminar()">
+        <div
+          class="modal-content modal-error"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="error-eliminar-titulo"
+          (click)="$event.stopPropagation()"
+        >
+          <div class="modal-header modal-header-error">
+            <h2 id="error-eliminar-titulo">No se pudo eliminar la cuenta</h2>
+          </div>
+          <div class="modal-body">
+            <p class="modal-error-message" role="alert">{{ mensajeErrorEliminar() }}</p>
+          </div>
+          <div class="modal-actions">
+            <button type="button" (click)="cerrarErrorEliminar()" class="btn-modal-confirmar">
+              Aceptar
+            </button>
+          </div>
+        </div>
+      </div>
+    }
   </div>
 </div>

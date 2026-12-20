@@ -32,15 +32,30 @@
     </div>
 
     <div class="filtros-section">
-
-      <input
-        type="text"
-        class="input-buscar"
-        placeholder="Buscar por comisión, materia, carrera o profesor..."
-        [(ngModel)]="busqueda"
-        (input)="buscar()"
-        aria-label="Buscar comisiones">
-
+      <div class="campo-filtro">
+        <label for="buscarComision">Buscar</label>
+        <input
+          id="buscarComision"
+          type="text"
+          class="input-buscar"
+          placeholder="Buscar por comisión, materia, carrera o profesor..."
+          [(ngModel)]="busqueda"
+          (input)="buscar()"
+          aria-label="Buscar comisiones">
+      </div>
+      <div class="campo-filtro">
+        <label for="filtroEstado">Estado</label>
+        <select
+          id="filtroEstado"
+          class="input-estado"
+          [(ngModel)]="filtroEstado"
+          (change)="buscar()"
+          aria-label="Filtrar comisiones por estado">
+          <option value="todas">Todas</option>
+          <option value="activas">Activas</option>
+          <option value="inactivas">Inactivas</option>
+        </select>
+      </div>
     </div>
 
     <div *ngIf="mensaje && !mostrarConfirmacionEstado" class="mensaje" role="alert" aria-live="assertive">
@@ -90,7 +105,7 @@
               </td>
 
               <td data-label="Estado">
-                {{ comision.activo ? 'Activa' : 'Deshabilitada' }}
+                {{ comision.activo ? 'Activa' : 'Inactiva' }}
               </td>
 
               <td

@@ -4,7 +4,7 @@
 }
 
 .gestion-container {
-  min-height: 100vh;
+  min-height: 100%;
   padding: 1rem;
   background: #edf4fb;
   box-sizing: border-box;
@@ -41,7 +41,8 @@
 .status { padding: 0.4rem 0.65rem; border-radius: 4px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; }
 .status-APROBADA { color: #24613a; background: #e4f3e8; border: 1px solid #b9dfc4; }
 .status-PENDIENTE { color: #8a5a00; background: #fff4d6; border: 1px solid #f0d38a; }
-.status-RECHAZADA, .status-CANCELADA { color: #8a3329; background: #fbe3df; border: 1px solid #edb9b1; }
+.status-RECHAZADA { color: #8a3329; background: #fbe3df; border: 1px solid #edb9b1; }
+.status-CANCELADA { color: #334e68; background: #edf4fb; border: 1px solid #c8d7e8; }
 .empty { padding: 2rem; color: #52677d; text-align: center; font-style: italic; }
 .error-message { margin: 0 0 1rem; padding: 0.75rem 1rem; border: 1px solid #edb9b1; border-radius: 6px; color: #8a3329; background: #fbe3df; }
 .paginacion { display: flex; align-items: center; justify-content: center; gap: 1rem; padding-top: 0.75rem; }

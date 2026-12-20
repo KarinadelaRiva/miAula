@@ -1,5 +1,5 @@
 .administrar-container {
-  min-height: 100vh;
+  min-height: 100%;
   padding: 1rem;
   background: #edf4fb;
   font-family: var(--font-sans, Arial, sans-serif);
@@ -95,15 +95,39 @@
 }
 
 .filtros-section {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1rem;
   padding: 1rem 1.25rem;
   background: #f8fbff;
   border-bottom: 1px solid #d8e3ef;
 }
 
+.campo-filtro {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.campo-filtro label {
+  color: #213547;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
 .input-buscar,
+.input-estado {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.65rem 0.7rem;
+  border: 1px solid #c8d7e8;
+  border-radius: 4px;
+  color: #213547;
+  background: #fff;
+  font: inherit;
+}
+
 td input,
 td select {
   box-sizing: border-box;
@@ -116,12 +140,12 @@ td select {
   font: inherit;
 }
 
-.input-buscar {
-  flex: 1;
-  min-width: 0;
+.input-buscar:focus,
+.input-estado:focus {
+  outline: none;
+  border-color: #2563a6;
 }
 
-.input-buscar:focus,
 td input:focus,
 td select:focus {
   outline: 2px solid rgba(37, 99, 166, 0.2);
@@ -408,6 +432,7 @@ td select {
 
   .filtros-section {
     padding: 0.75rem;
+    grid-template-columns: 1fr;
   }
 
   .paginacion {

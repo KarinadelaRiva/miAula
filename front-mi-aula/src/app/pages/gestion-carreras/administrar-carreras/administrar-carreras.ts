@@ -46,7 +46,7 @@ export class AdministrarCarreras implements OnInit {
   carrerasPaginadas: Carrera[] = [];
 
   busqueda = '';
-  filtroEstado = 'todos';
+  filtroEstado = 'habilitadas';
   paginaActual = 1;
   limite = 8;
   cargando = true;

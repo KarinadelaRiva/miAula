@@ -206,3 +206,12 @@
     font-size: var(--font-size-md);
   }
 }
+
+@media (min-width: 1024px) {
+  :host {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 90;
+  }
+}

@@ -39,6 +39,8 @@ export class PerfilComponent implements OnInit {
   errorPerfil = signal('');
   errorPassword = signal('');
   mostrarAlertaEliminar = signal(false);
+  mostrarErrorEliminar = signal(false);
+  mensajeErrorEliminar = signal('');
 
   formPerfil = this.fb.group({
     nombre: [this.usuarioActual()?.nombre ?? '', [Validators.required, Validators.minLength(2)]],
@@ -177,6 +179,10 @@ export class PerfilComponent implements OnInit {
     this.mostrarAlertaEliminar.set(false);
   }
 
+  cerrarErrorEliminar() {
+    this.mostrarErrorEliminar.set(false);
+  }
+
   confirmarEliminar() {
     this.usuarioService.desactivarMiUsuario().subscribe({
       next: () => {
@@ -184,9 +190,20 @@ export class PerfilComponent implements OnInit {
         this.auth.logout();
         this.router.navigate(['/home']);
       },
-      error: () => {
-        alert('Error al intentar eliminar la cuenta...');
+      error: (err: HttpErrorResponse) => {
+        const mensajeBackend =
+          typeof err.error === 'string'
+            ? err.error
+            : err.error?.message;
+
+        const esPrimerAdministrador = this.usuarioActual()?.id === 1;
+        this.mensajeErrorEliminar.set(
+          esPrimerAdministrador
+            ? 'El usuario administrador con ID 1 se encuentra protegido'
+            : (mensajeBackend || 'No se pudo eliminar la cuenta.')
+        );
         this.cerrarAlertaEliminar();
+        this.mostrarErrorEliminar.set(true);
       }
     });
   }

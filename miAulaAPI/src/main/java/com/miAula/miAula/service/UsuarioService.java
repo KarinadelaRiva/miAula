@@ -90,9 +90,11 @@ public class UsuarioService implements UserDetailsService {
                 .toList();
     }
 
+    @Transactional
     public List<UsuarioResponseDTO> obtenerUsuariosActivosDTO() {
         return usuarioRepository.findByActivoTrueOrderByApellidoAscNombreAsc()
                 .stream()
+                .filter(usuario -> tienePermiso(usuario, Permiso.EVENTO_ME))
                 .map(this::usuarioToUsuarioResponseDTO)
                 .toList();
     }
