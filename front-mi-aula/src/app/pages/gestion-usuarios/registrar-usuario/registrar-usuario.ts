@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal,effect} from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { UsuarioService } from '../../../services/usuario-service/usuario-service';
 import { RolService } from '../../../services/rol-service/rol-service';
@@ -28,6 +28,24 @@ export class RegistrarUsuario implements OnInit {
   mensajeExito = signal('');
   rolesDisponibles = signal<Rol[]>([]);
   cargandoRoles = signal(true);
+  enviando = signal(false);
+
+  constructor() {
+    effect((onCleanup) => {
+      const error = this.error();
+      const exito = this.mensajeExito();
+
+      if (error || exito) {
+        const temporizador = setTimeout(() => {
+          this.error.set('');
+          this.mensajeExito.set('');
+        }, 5000);
+
+        onCleanup(() => clearTimeout(temporizador));
+      }
+    });
+  }
+
 
   form = this.fb.group({
     nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(30)]],
@@ -99,6 +117,7 @@ export class RegistrarUsuario implements OnInit {
       next: (existe) => {
         if (existe) {
           this.error.set('Ya existe un usuario registrado con este Email');
+          this.enviando.set(false);
           return;
         }
 

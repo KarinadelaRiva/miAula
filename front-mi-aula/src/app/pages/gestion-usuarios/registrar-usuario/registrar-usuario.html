@@ -83,10 +83,10 @@
 
       <div class="form-actions">
         <button
-          [disabled]="form.invalid || cargandoRoles() || rolesDisponibles().length === 0"
+          [disabled]="form.invalid || cargandoRoles() || rolesDisponibles().length === 0|| enviando()"
           type="submit"
           class="btn-registrar">
-          Registrar Usuario
+          {{ enviando() ? 'Registrando usuario...' : 'Registrar Usuario' }}
         </button>
       </div>
 
