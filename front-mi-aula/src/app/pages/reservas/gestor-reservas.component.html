@@ -18,7 +18,7 @@
           [attr.aria-pressed]="mostrarDesactivadas()"
           (click)="cambiarVistaDesactivadas()"
         >
-          {{ mostrarDesactivadas() ? 'Ver reservas activas' : 'Ver reservas finalizadas' }}
+          {{ mostrarDesactivadas() ? 'Ver reservas activas' : 'Ver reservas inactivas' }}
         </button>
         <button type="button" routerLink="/dashboard" class="btn-volver">← Volver</button>
       </div>
@@ -79,12 +79,8 @@
                 <td>{{ formatHora(reserva.hora_inicio) }} – {{ formatHora(reserva.hora_fin) }}</td>
                 <td>{{ reserva.espacio }}</td>
                 <td>{{ reserva.profesor }}</td>
-                <td
-                  *ngIf="!mostrarDesactivadas() && permisoService.tienePermiso('RESERVA_ELIMINAR')"
-                  class="acciones">
-                  @if (mostrarDesactivadas()) {
-                    <span>Finalizada</span>
-                  } @else {
+                @if (!mostrarDesactivadas() && permisoService.tienePermiso('RESERVA_ELIMINAR')) {
+                  <td class="acciones">
                     <button
                       type="button"
                       class="btn-eliminar"
@@ -93,8 +89,10 @@
                     >
                       Finalizar
                     </button>
-                  }
-                </td>
+                  </td>
+                } @else if (mostrarDesactivadas()) {
+                  <td><span class="estado">{{ reserva.estado }}</span></td>
+                }
               </tr>
             }
           </tbody>
@@ -105,7 +103,7 @@
             {{ filtroBusqueda()
               ? 'No se encontraron reservas con esa búsqueda.'
               : mostrarDesactivadas()
-                ? 'No hay reservas canceladas.'
+                ? 'No hay reservas finalizadas o canceladas.'
                 : 'No hay reservas programadas.' }}
           </div>
         }

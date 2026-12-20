@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { ReservaService } from '../../services/reserva.service';
 import type { Reserva } from '../../models/reserva';
 import { PermisoService } from '../../services/permiso-service';
@@ -17,6 +18,7 @@ interface ReservaProgramada {
   espacio: string;
   profesor: string;
   asignatura: string;
+  estado: string;
 }
 
 @Component({
@@ -63,10 +65,39 @@ export class GestorReservasComponent implements OnInit {
     this.mensaje.set('');
     this.error.set('');
     const reservas$ = this.mostrarDesactivadas()
-      ? this.reservaService.getReservasInactivas()
-      : this.reservaService.getReservasActivas();
+      ? forkJoin({
+          canceladas: this.reservaService.getReservasInactivas(),
+          finalizadas: this.reservaService.getReservasTerminadas()
+        })
+      : null;
 
-    reservas$.subscribe({
+    if (reservas$) {
+      reservas$.subscribe({
+        next: ({ canceladas, finalizadas }) => {
+          const reservasPorId = new Map<string, ReservaProgramada>();
+          for (const reserva of [
+            ...canceladas.map(item => this.aReservaProgramada(item)),
+            ...finalizadas.map(item => this.aReservaProgramada(item))
+          ]) {
+            reservasPorId.set(reserva.id, reserva);
+          }
+          const reservasProgramadas = [...reservasPorId.values()].sort((a, b) =>
+            `${a.fecha_inicio}T${a.hora_inicio}`.localeCompare(`${b.fecha_inicio}T${b.hora_inicio}`)
+          );
+          this.reservas.set(reservasProgramadas);
+          this.paginaActual.set(1);
+          this.cargando.set(false);
+        },
+        error: (error: HttpErrorResponse) => {
+          console.error('Error cargando reservas finalizadas:', error);
+          this.error.set(error.error?.mensaje ?? 'No se pudieron cargar las reservas finalizadas.');
+          this.cargando.set(false);
+        }
+      });
+      return;
+    }
+
+    this.reservaService.getReservasActivas().subscribe({
       next: (reservas) => {
         const reservasProgramadas = reservas
           .map(reserva => this.aReservaProgramada(reserva))
@@ -96,7 +127,8 @@ export class GestorReservasComponent implements OnInit {
       comision: reserva.evento_nombre ? 'Evento' : reserva.comision_nombre || 'Sin comisión',
       espacio: reserva.espacio_nombre || 'Sin espacio',
       profesor: reserva.responsable_nombre || reserva.profesor_nombre || 'Sin responsable',
-      asignatura: reserva.evento_nombre || reserva.materia_nombre || 'Sin asignatura'
+      asignatura: reserva.evento_nombre || reserva.materia_nombre || 'Sin asignatura',
+      estado: reserva.activo === false ? 'Cancelada' : 'Finalizada'
     };
   }
 
