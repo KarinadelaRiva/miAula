@@ -68,6 +68,7 @@
   margin: 0.5rem 0;
   font-size: 1rem;
   color: #33485a;
+  overflow-wrap: anywhere;
 }
 
 .actions-section {
@@ -207,7 +208,7 @@
   .dashboard-container {
     padding: 2rem;
   }
-  
+
   .welcome-section h1 {
     font-size: 2.5rem;
   }
@@ -221,7 +222,7 @@
     flex-wrap: wrap;
     align-items: stretch;
   }
-  
+
   .action-card {
     padding: 2rem;
     flex: 0 0 320px;
@@ -241,7 +242,7 @@
     max-width: 320px;
     min-height: 260px;
   }
-  
+
   .btn-secondary {
     width: 100%;
     max-width: 300px;
