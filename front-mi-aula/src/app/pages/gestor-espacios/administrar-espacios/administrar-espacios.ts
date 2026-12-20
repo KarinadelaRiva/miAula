@@ -22,7 +22,7 @@ export class AdministrarEspacios {
   limite = 8;
   totalPaginas = signal(0);
   filtroBusqueda = model('');
-  filtroEstado = model<string | boolean>('');
+  filtroEstado = model<string | boolean>('true');
   espacioSeleccionado = signal<Espacio | null>(null);
   mostrarConfirmacionEstado = signal(false);
   actualizandoEstado = signal(false);

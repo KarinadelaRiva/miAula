@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Notificaciones } from '../notificaciones/notificaciones';
 
@@ -10,6 +10,7 @@ import { Notificaciones } from '../notificaciones/notificaciones';
 })
 export class Header {
   private router = inject(Router);
+  private elemento: ElementRef<HTMLElement> = inject(ElementRef);
 
   showProfileMenu = false;
 
@@ -36,6 +37,20 @@ export class Header {
 
   closeProfileMenu(): void {
     this.showProfileMenu = false;
+  }
+
+  @HostListener('document:click', ['$event'])
+  closeProfileMenuOnOutsideClick(event: MouseEvent): void {
+    if (
+      this.showProfileMenu &&
+      event.target instanceof Node
+    ) {
+      const profileMenu = this.elemento.nativeElement.querySelector('.profile-menu');
+
+      if (!profileMenu?.contains(event.target)) {
+        this.closeProfileMenu();
+      }
+    }
   }
 
   comingSoon(): void {

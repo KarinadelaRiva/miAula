@@ -24,8 +24,8 @@
       />
       <select class="select-filtro" [(ngModel)]="filtroEstado" (ngModelChange)="aplicarFiltros()">
         <option value="">Todos los estados</option>
-        <option [value]="true">Habilitados</option>
-        <option [value]="false">Deshabilitados</option>
+        <option [value]="true">Activos</option>
+        <option [value]="false">Inactivos</option>
       </select>
     </div>
 
@@ -62,10 +62,8 @@
                 <td><input [(ngModel)]="codigoEditado" maxlength="6" pattern="[A-Za-z0-9]{6}" aria-label="Editar código" [disabled]="actualizandoEdicion()" /></td>
                 <td><input [(ngModel)]="descripcionEditada" aria-label="Editar descripción" [disabled]="actualizandoEdicion()" /></td>
                 <td><input [(ngModel)]="cantidadEditada" type="number" aria-label="Editar cantidad" [disabled]="actualizandoEdicion()" /></td>
-                <td>
-                  <span class="estado" [class.inactivo]="!estaHabilitado(recurso)">
-                    {{ estaHabilitado(recurso) ? 'Habilitado' : 'Deshabilitado' }}
-                  </span>
+                <td data-label="Estado">
+                  {{ estaHabilitado(recurso) ? 'Activo' : 'Inactivo' }}
                 </td>
                 @if (permisoService.tienePermiso('RECURSO_EDITAR', 'RECURSO_ELIMINAR')) {
                   <td class="acciones">
@@ -92,10 +90,8 @@
                 <td>{{ recurso.code }}</td>
                 <td>{{ recurso.description }}</td>
                 <td>{{ recurso.quantity }}</td>
-                <td>
-                  <span class="estado" [class.inactivo]="!estaHabilitado(recurso)">
-                    {{ estaHabilitado(recurso) ? 'Habilitado' : 'Deshabilitado' }}
-                  </span>
+                <td data-label="Estado">
+                  {{ estaHabilitado(recurso) ? 'Activo' : 'Inactivo' }}
                 </td>
                 @if (permisoService.tienePermiso('RECURSO_EDITAR', 'RECURSO_ELIMINAR')) {
                   <td class="acciones">

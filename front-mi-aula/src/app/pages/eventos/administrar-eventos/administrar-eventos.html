@@ -80,7 +80,8 @@
          ====================================================== -->
 
     <div class="filtros-section">
-      <div class="busqueda-wrapper">
+      <div class="campo-filtro">
+        <label for="buscarEvento">Buscar</label>
         <input
           id="buscarEvento"
           type="text"
@@ -89,14 +90,15 @@
           (input)="aplicarFiltros()"
           placeholder="Buscar por evento, organizador o correo..."
           aria-label="Buscar eventos">
-
-        <div class="filtros-inline">
-          <select
-            id="filtroEstado"
-            class="input-estado"
-            [(ngModel)]="filtroEstado"
-            (change)="aplicarFiltros()"
-            aria-label="Filtrar eventos por estado">
+      </div>
+      <div class="campo-filtro">
+        <label for="filtroEstado">Estado</label>
+        <select
+          id="filtroEstado"
+          class="input-estado"
+          [(ngModel)]="filtroEstado"
+          (change)="aplicarFiltros()"
+          aria-label="Filtrar eventos por estado">
           <option value="todos">
             Todos
           </option>
@@ -106,8 +108,7 @@
           <option value="inactivos">
             Inactivos
           </option>
-          </select>
-        </div>
+        </select>
       </div>
     </div>
 

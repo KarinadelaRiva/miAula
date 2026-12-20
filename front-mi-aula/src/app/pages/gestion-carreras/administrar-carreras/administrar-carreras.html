@@ -93,8 +93,8 @@
           [(ngModel)]="filtroEstado"
           (change)="buscar()">
           <option value="todos">Todas</option>
-          <option value="habilitadas">Habilitadas</option>
-          <option value="deshabilitadas">Deshabilitadas</option>
+          <option value="habilitadas">Activas</option>
+          <option value="deshabilitadas">Inactivas</option>
         </select>
       </div>
 
@@ -167,7 +167,7 @@
               <span
                 class="estado-etiqueta"
                 [class.estado-deshabilitado]="!carrera.activo">
-                {{ carrera.activo ? 'Habilitada' : 'Deshabilitada' }}
+                {{ carrera.activo ? 'Activa' : 'Inactiva' }}
               </span>
             </td>
 
@@ -585,13 +585,15 @@
 
 <div
   *ngIf="mostrarConfirmacionEstado"
-  class="modal-overlay">
+  class="modal-overlay"
+  (click)="cancelarCambioEstado()">
 
   <section
     class="modal-card modal-estado"
     role="alertdialog"
     aria-modal="true"
-    aria-labelledby="confirmacion-estado-titulo">
+    aria-labelledby="confirmacion-estado-titulo"
+    (click)="$event.stopPropagation()">
 
     <header class="modal-header">
 

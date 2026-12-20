@@ -24,8 +24,8 @@
       />
       <select class="select-filtro" [(ngModel)]="filtroEstado" (ngModelChange)="aplicarFiltros()">
         <option value="">Todos los estados</option>
-        <option [value]="true">Habilitados</option>
-        <option [value]="false">Deshabilitados</option>
+        <option [value]="true">Activos</option>
+        <option [value]="false">Inactivos</option>
       </select>
     </div>
 
@@ -55,7 +55,7 @@
                 <td><input [(ngModel)]="nombreEditado" aria-label="Editar nombre" /></td>
                 <td><input [(ngModel)]="capacidadEditado" type="number" min="1" aria-label="Editar capacidad" /></td>
                 <td><input [(ngModel)]="pisoEditado" type="number" aria-label="Editar piso" /></td>
-                <td><span class="estado" [class.inactivo]="!estaHabilitado(espacio)">{{ espacio.activo ? 'Activo' : 'Eliminado' }}</span></td>
+                <td data-label="Estado">{{ espacio.activo ? 'Activo' : 'Inactivo' }}</td>
                 @if (permisoService.tienePermiso('ESPACIO_EDITAR', 'ESPACIO_ELIMINAR')) {
                   <td class="acciones">
                     @if (permisoService.tienePermiso('ESPACIO_EDITAR')) {
@@ -71,10 +71,8 @@
                 <td>{{ espacio.nombre }}</td>
                 <td>{{ espacio.capacidad }} personas</td>
                 <td>{{ espacio.nroPiso }}</td>
-                <td>
-                  <span class="estado" [class.inactivo]="!estaHabilitado(espacio)">
-                    {{ estaHabilitado(espacio) ? 'Habilitado' : 'Deshabilitado' }}
-                  </span>
+                <td data-label="Estado">
+                  {{ estaHabilitado(espacio) ? 'Activo' : 'Inactivo' }}
                 </td>
                 @if (permisoService.tienePermiso('ESPACIO_EDITAR', 'ESPACIO_ELIMINAR')) {
                   <td class="acciones">

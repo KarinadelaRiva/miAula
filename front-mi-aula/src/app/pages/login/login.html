@@ -16,7 +16,7 @@
                 <input id="contraseña" type="password" formControlName="password">
             </div>
             <button class="btn-enviar" type="submit" [disabled]="form.invalid">Ingresar</button>
-            <span class="error-general">{{ mensajeError() }}</span>
+            <strong class="error-general">{{ mensajeError() }}</strong>
         </form>
     </section>
 </main>

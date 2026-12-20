@@ -88,8 +88,6 @@ th { color: #fff; background: #133e87; font-size: 0.85rem; }
 td { color: #334e68; }
 tbody tr:nth-child(even) { background: #f8fbff; }
 tbody tr:hover { background: #edf4fb; }
-.estado { display: inline-block; padding: 0.25rem 0.5rem; border-radius: 3px; color: #17603e; background: #dff3e8; font-size: 0.8rem; font-weight: 700; }
-.estado.inactivo { color: #8a3329; background: #fbe3df; }
 .sin-resultados { padding: 2rem; text-align: center; color: #52677d; }
 
 .mensaje {

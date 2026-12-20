@@ -26,7 +26,7 @@ export class AdministrarUsuario implements OnInit {
   totalPaginas = signal(0);
   filtroRol = signal('');
   filtroBusqueda = signal('');
-  filtroActivo = signal<string | boolean>('');
+  filtroActivo = signal<string | boolean>('true');
   usuarioSeleccionado = signal<Usuario | null>(null);
   usuarioEditando = signal<Usuario | null>(null);
   usuarioParaRestablecer = signal<Usuario | null>(null);

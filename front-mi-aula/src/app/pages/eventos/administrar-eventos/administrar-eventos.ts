@@ -58,7 +58,7 @@ export class AdministrarEventos implements OnInit {
   // ============================================================
 
   textoBusqueda: string = '';
-  filtroEstado: string = 'todos';
+  filtroEstado: string = 'activos';
 
 
   // ============================================================

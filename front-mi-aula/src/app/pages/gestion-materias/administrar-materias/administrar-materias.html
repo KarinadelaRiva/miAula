@@ -97,8 +97,8 @@
           [(ngModel)]="filtroEstado"
           (change)="aplicarFiltro()">
           <option value="todos">Todas</option>
-          <option value="habilitadas">Habilitadas</option>
-          <option value="deshabilitadas">Deshabilitadas</option>
+          <option value="habilitadas">Activas</option>
+          <option value="deshabilitadas">Inactivas</option>
         </select>
       </div>
 
@@ -191,7 +191,7 @@
               <span
                 class="estado-etiqueta"
                 [class.estado-deshabilitado]="!materia.activo">
-                {{ materia.activo ? 'Habilitada' : 'Deshabilitada' }}
+                {{ materia.activo ? 'Activa' : 'Inactiva' }}
               </span>
             </td>
 

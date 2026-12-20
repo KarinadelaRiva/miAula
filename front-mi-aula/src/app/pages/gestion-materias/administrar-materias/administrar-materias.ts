@@ -51,7 +51,7 @@ export class AdministrarMaterias implements OnInit {
 
   textoBusqueda: string = '';
 
-  filtroEstado: string = 'todos';
+  filtroEstado: string = 'habilitadas';
 
 
   // ============================================================

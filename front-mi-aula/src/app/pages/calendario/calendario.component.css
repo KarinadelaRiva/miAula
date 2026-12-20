@@ -263,7 +263,12 @@
   }
 
   .navigation-group {
+    width: 100%;
     flex-wrap: wrap;
+  }
+
+  .rooms-filter-button {
+    margin-left: auto;
   }
 
   .selected-date {

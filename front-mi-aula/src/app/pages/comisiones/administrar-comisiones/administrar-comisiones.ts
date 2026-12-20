@@ -48,6 +48,7 @@ export class AdministrarComisiones implements OnInit {
   profesores: Usuario[] = [];
 
   busqueda = '';
+  filtroEstado = 'activas';
   paginaActual = 1;
   readonly limite = 8;
 
@@ -126,41 +127,20 @@ export class AdministrarComisiones implements OnInit {
       texto
     );
 
-    if (!texto) {
+    this.comisionesFiltradas = this.comisiones.filter(comision => {
+      const coincideTexto =
+        !texto ||
+        comision.nombre.toLowerCase().includes(texto) ||
+        comision.materiaNombre.toLowerCase().includes(texto) ||
+        comision.carreraNombre.toLowerCase().includes(texto) ||
+        comision.profesorNombre.toLowerCase().includes(texto);
+      const coincideEstado =
+        this.filtroEstado === 'todas' ||
+        (this.filtroEstado === 'activas' && comision.activo) ||
+        (this.filtroEstado === 'inactivas' && !comision.activo);
 
-      this.comisionesFiltradas = [
-        ...this.comisiones
-      ];
-
-    } else {
-
-      this.comisionesFiltradas =
-        this.comisiones.filter(comision =>
-
-          comision.nombre
-            .toLowerCase()
-            .includes(texto)
-
-          ||
-
-          comision.materiaNombre
-            .toLowerCase()
-            .includes(texto)
-
-          ||
-
-          comision.carreraNombre
-            .toLowerCase()
-            .includes(texto)
-
-          ||
-
-          comision.profesorNombre
-            .toLowerCase()
-            .includes(texto)
-
-        );
-    }
+      return coincideTexto && coincideEstado;
+    });
 
     this.paginaActual = 1;
     this.actualizarComisionesPaginadas();

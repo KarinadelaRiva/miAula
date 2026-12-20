@@ -21,7 +21,7 @@ export class AdministrarRecursos {
   limite = 8;
   totalPaginas = signal(0);
   filtroBusqueda = model('');
-  filtroEstado = model<string | boolean>('');
+  filtroEstado = model<string | boolean>('true');
   recursoSeleccionado = signal<Recurso | null>(null);
   listaRecursos = signal<Recurso[]>([]);
   recursoEditando = signal<Recurso | null>(null);
