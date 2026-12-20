@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import type { Espacio } from '../models/espacio';
-import type { Reserva } from '../models/reserva';
+import type { Reserva, ReservaDetalle } from '../models/reserva';
 import type { ReservaCalendario } from '../models/reserva-calendario';
 import { ComisionService } from './comision-service/comision-service';
 import { EspacioService } from './espacio-service/espacio-service';
@@ -80,6 +80,10 @@ export class ReservaService {
 
   getReservas(): Observable<Reserva[]> {
     return this.obtenerReservas(this.api);
+  }
+
+  getDetalleReserva(id: string): Observable<ReservaDetalle> {
+    return this.http.get<ReservaDetalle>(`${this.api}/${id}/detalle`);
   }
 
   crearReservaDirecta(reserva: ReservaDirectaCreateRequest): Observable<Reserva> {

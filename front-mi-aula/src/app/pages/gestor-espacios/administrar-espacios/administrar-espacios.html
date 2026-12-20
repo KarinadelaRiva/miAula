@@ -22,6 +22,16 @@
         [(ngModel)]="filtroBusqueda"
         (ngModelChange)="aplicarFiltros()"
       />
+      <select
+        class="select-filtro"
+        aria-label="Filtrar por piso"
+        [(ngModel)]="filtroPiso"
+        (ngModelChange)="aplicarFiltros()">
+        <option value="">Todos los pisos</option>
+        @for (piso of pisosDisponibles(); track piso) {
+          <option [ngValue]="piso">Piso {{ piso }}</option>
+        }
+      </select>
       <select class="select-filtro" [(ngModel)]="filtroEstado" (ngModelChange)="aplicarFiltros()">
         <option value="">Todos los estados</option>
         <option [value]="true">Activos</option>
@@ -176,6 +186,66 @@
             </button>
           }
         </div>
+      </section>
+    </div>
+  }
+
+  @if (mostrarConfirmacionReduccion() && espacioEditando()) {
+    <div class="modal-overlay" (click)="cerrarConfirmacionReduccion()">
+      <section
+        class="modal-card modal-estado"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="reduccion-espacio-titulo"
+        aria-describedby="reduccion-espacio-descripcion"
+        (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <div>
+            <span class="modal-eyebrow">Gestión de espacios</span>
+            <h2 id="reduccion-espacio-titulo">Confirmar reducción de capacidad</h2>
+          </div>
+          <button
+            type="button"
+            class="modal-cerrar"
+            aria-label="Cerrar"
+            [disabled]="actualizandoEdicion()"
+            (click)="cerrarConfirmacionReduccion()">
+            ×
+          </button>
+        </header>
+
+        <div class="modal-body">
+          <p id="reduccion-espacio-descripcion">
+            Reducir la capacidad de <strong>{{ espacioEditando()!.nombre }}</strong> de
+            <strong>{{ espacioEditando()!.capacidad }}</strong> a
+            <strong>{{ capacidadEditado }}</strong> personas podría dejar reservas vigentes o futuras
+            con más participantes de los que el espacio admite.
+          </p>
+          <p class="modal-ayuda">
+            Las reservas existentes no se modificarán. Revisá y resolvé manualmente cualquier
+            incompatibilidad; la nueva capacidad se aplicará a las próximas reservas.
+          </p>
+          @if (mensajeErrorReduccion()) {
+            <p class="modal-error" role="alert">{{ mensajeErrorReduccion() }}</p>
+          }
+        </div>
+
+        <footer class="modal-acciones">
+          <button
+            type="button"
+            class="modal-btn-volver"
+            (click)="cerrarConfirmacionReduccion()"
+            [disabled]="actualizandoEdicion()">
+            Volver
+          </button>
+          <button
+            type="button"
+            class="modal-btn-forzar"
+            (click)="guardarEdicion(true)"
+            [disabled]="actualizandoEdicion()">
+            {{ actualizandoEdicion() ? 'Guardando...' : 'Reducir capacidad igualmente' }}
+          </button>
+        </footer>
       </section>
     </div>
   }

@@ -4,6 +4,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { Reserva } from '../../../models/reserva';
 import { ReservaService } from '../../../services/reserva.service';
+import { ReservaDetalleModalComponent } from '../reserva-detalle-modal/reserva-detalle-modal.component';
 
 interface ReservaProgramada {
   id: string;
@@ -21,7 +22,7 @@ interface ReservaProgramada {
 @Component({
   selector: 'app-mis-reservas',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ReservaDetalleModalComponent],
   templateUrl: './mis-reservas.component.html',
   styleUrls: ['./mis-reservas.component.css']
 })
@@ -37,6 +38,7 @@ export class MisReservasComponent implements OnInit {
   mensaje = signal('');
   finalizando = signal(false);
   reservaSeleccionada = signal<ReservaProgramada | null>(null);
+  reservaDetalleId = signal<string | null>(null);
   totalPaginas = computed(() => Math.ceil(this.reservasFiltradas().length / this.limite));
   reservasFiltradas = computed(() => {
     const termino = this.filtroBusqueda().trim().toLocaleLowerCase();
@@ -101,6 +103,14 @@ export class MisReservasComponent implements OnInit {
   abrirConfirmacion(reserva: ReservaProgramada): void {
     this.error.set('');
     this.reservaSeleccionada.set(reserva);
+  }
+
+  verDetalles(reserva: ReservaProgramada): void {
+    this.reservaDetalleId.set(reserva.id);
+  }
+
+  cerrarDetalle(): void {
+    this.reservaDetalleId.set(null);
   }
 
   cerrarConfirmacion(): void {

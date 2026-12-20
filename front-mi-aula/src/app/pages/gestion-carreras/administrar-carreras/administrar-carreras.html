@@ -147,71 +147,92 @@
 
         <tbody>
 
-          <tr
-            *ngFor="let carrera of carrerasPaginadas">
+          <tr *ngFor="let carrera of carrerasPaginadas">
+            <ng-container *ngIf="carreraEditando?.id !== carrera.id">
+              <td data-label="Código">{{ carrera.codigo }}</td>
+              <td data-label="Carrera">
+                <strong>{{ carrera.nombre }}</strong>
+              </td>
+              <td data-label="Estado">
+                <span
+                  class="estado-etiqueta"
+                  [class.estado-deshabilitado]="!carrera.activo">
+                  {{ carrera.activo ? 'Activa' : 'Inactiva' }}
+                </span>
+              </td>
+              <td
+                *ngIf="permisoService.tienePermiso('CARRERA_EDITAR', 'CARRERA_ELIMINAR')"
+                data-label="Acciones">
+                <div class="acciones">
+                  <button
+                    *ngIf="carrera.activo && permisoService.tienePermiso('CARRERA_EDITAR')"
+                    type="button"
+                    class="btn-materias"
+                    (click)="abrirGestionMaterias(carrera)">
+                    Modificar materias
+                  </button>
+                  <button
+                    *ngIf="permisoService.tienePermiso('CARRERA_EDITAR')"
+                    type="button"
+                    class="btn-editar"
+                    (click)="editarCarrera(carrera)">
+                    Editar
+                  </button>
+                  <button
+                    *ngIf="permisoService.tienePermiso('CARRERA_ELIMINAR')"
+                    type="button"
+                    [class.btn-eliminar]="carrera.activo"
+                    [class.btn-reactivar]="!carrera.activo"
+                    (click)="abrirConfirmacionEstado(carrera)">
+                    {{ carrera.activo ? 'Deshabilitar' : 'Habilitar' }}
+                  </button>
+                </div>
+              </td>
+            </ng-container>
 
-            <td data-label="Código">
-              {{ carrera.codigo }}
-            </td>
-
-
-            <td data-label="Carrera">
-
-              <strong>
-                {{ carrera.nombre }}
-              </strong>
-
-            </td>
-
-            <td data-label="Estado">
-              <span
-                class="estado-etiqueta"
-                [class.estado-deshabilitado]="!carrera.activo">
-                {{ carrera.activo ? 'Activa' : 'Inactiva' }}
-              </span>
-            </td>
-
-            <td
-              *ngIf="permisoService.tienePermiso('CARRERA_EDITAR', 'CARRERA_ELIMINAR')"
-              data-label="Acciones">
-
-              <div class="acciones">
-
-                <button
-                  *ngIf="carrera.activo && permisoService.tienePermiso('CARRERA_EDITAR')"
-                  type="button"
-                  class="btn-materias"
-                  (click)="abrirGestionMaterias(carrera)">
-
-                  Modificar materias
-
-                </button>
-
-
-                <button
-                  *ngIf="permisoService.tienePermiso('CARRERA_EDITAR')"
-                  type="button"
-                  class="btn-editar"
-                  (click)="editarCarrera(carrera)">
-
-                  Editar
-
-                </button>
-
-
-                <button
-                  *ngIf="permisoService.tienePermiso('CARRERA_ELIMINAR')"
-                  type="button"
-                  [class.btn-eliminar]="carrera.activo"
-                  [class.btn-reactivar]="!carrera.activo"
-                  (click)="abrirConfirmacionEstado(carrera)">
-                  {{ carrera.activo ? 'Deshabilitar' : 'Habilitar' }}
-                </button>
-
-              </div>
-
-            </td>
-
+            <ng-container *ngIf="carreraEditando?.id === carrera.id">
+              <td data-label="Código">
+                <input
+                  type="text"
+                  maxlength="6"
+                  pattern="[A-Za-z0-9]{6}"
+                  [(ngModel)]="codigoEditado"
+                  aria-label="Código de la carrera">
+              </td>
+              <td data-label="Carrera">
+                <input
+                  type="text"
+                  maxlength="50"
+                  [(ngModel)]="nombreEditado"
+                  aria-label="Nombre de la carrera">
+              </td>
+              <td data-label="Estado">
+                <span
+                  class="estado-etiqueta"
+                  [class.estado-deshabilitado]="!carrera.activo">
+                  {{ carrera.activo ? 'Activa' : 'Inactiva' }}
+                </span>
+              </td>
+              <td
+                *ngIf="permisoService.tienePermiso('CARRERA_EDITAR', 'CARRERA_ELIMINAR')"
+                data-label="Acciones">
+                <div class="acciones">
+                  <button
+                    *ngIf="permisoService.tienePermiso('CARRERA_EDITAR')"
+                    type="button"
+                    class="btn-guardar"
+                    (click)="guardarEdicion()">
+                    Guardar
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-cancelar"
+                    (click)="cancelarEdicion()">
+                    Cancelar
+                  </button>
+                </div>
+              </td>
+            </ng-container>
           </tr>
 
         </tbody>
@@ -244,88 +265,6 @@
       </button>
     </div>
 
-
-    <!-- ============================================================
-         EDICIÓN
-         ============================================================ -->
-
-    <div
-      *ngIf="carreraEditando"
-      class="panel-edicion">
-
-      <div class="edicion-header">
-
-        <h2>
-          Editar carrera
-        </h2>
-
-        <p>
-          Modificá los datos de la carrera seleccionada.
-        </p>
-
-      </div>
-
-
-      <div class="form-grid">
-
-        <div class="campo">
-
-          <label for="codigoEditado">
-            Código
-          </label>
-
-          <input
-            id="codigoEditado"
-            type="text"
-            maxlength="6"
-            pattern="[A-Za-z0-9]{6}"
-            [(ngModel)]="codigoEditado">
-
-        </div>
-
-
-        <div class="campo">
-
-          <label for="nombreEditado">
-            Nombre
-          </label>
-
-          <input
-            id="nombreEditado"
-            type="text"
-            maxlength="50"
-            [(ngModel)]="nombreEditado">
-
-        </div>
-
-      </div>
-
-
-      <div class="acciones-edicion">
-
-        <button
-          type="button"
-          class="btn-cancelar"
-          (click)="cancelarEdicion()">
-
-          Cancelar
-
-        </button>
-
-
-        <button
-          type="button"
-          class="btn-guardar"
-          *ngIf="permisoService.tienePermiso('CARRERA_EDITAR')"
-          (click)="guardarEdicion()">
-
-          Guardar cambios
-
-        </button>
-
-      </div>
-
-    </div>
 
   </div>
 
@@ -368,6 +307,10 @@
     <!-- BODY -->
 
     <div class="modal-body">
+
+      <p *ngIf="mensaje" class="modal-error" role="alert">
+        {{ mensaje }}
+      </p>
 
       <p class="modal-descripcion">
         Seleccioná las materias que pertenecen a esta carrera.
@@ -521,7 +464,14 @@
                 *ngIf="estaMateriaSeleccionada(materia.id)"
                 class="chip">
 
-                {{ materia.nombre }}
+                <span>{{ materia.nombre }}</span>
+                <button
+                  type="button"
+                  class="chip-quitar"
+                  [attr.aria-label]="'Quitar ' + materia.nombre + ' de las materias seleccionadas'"
+                  (click)="quitarMateriaSeleccionada(materia.id)">
+                  ×
+                </button>
 
               </span>
 
@@ -532,10 +482,6 @@
         </div>
 
       </div>
-
-      <p *ngIf="mensaje" class="modal-error" role="alert">
-        {{ mensaje }}
-      </p>
 
     </div>
 

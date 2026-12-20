@@ -450,6 +450,10 @@ export class AdministrarCarreras implements OnInit {
       .has(materiaId);
   }
 
+  quitarMateriaSeleccionada(materiaId: number): void {
+    this.materiasSeleccionadas.delete(materiaId);
+  }
+
 
   cambiarSeleccionMateria(
     materiaId: number,
@@ -479,6 +483,7 @@ export class AdministrarCarreras implements OnInit {
       return;
     }
 
+    this.mensaje = '';
     this.mostrarGestionMaterias =
       false;
 

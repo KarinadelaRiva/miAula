@@ -94,8 +94,9 @@ public class ComisionController {
             description = "Permite a administradores actualizar una comisión.")
     public ResponseEntity<ComisionResponseDTO> actualizarComision(
             @Parameter(description = "DTO de actualización de comisión", required = true)
-            @Valid @RequestBody ComisionUpdateDTO comisionUpdateDTO) {
-        Comision comision = comisionService.actualizarComision(comisionUpdateDTO);
+            @Valid @RequestBody ComisionUpdateDTO comisionUpdateDTO,
+            @RequestParam(defaultValue = "false") boolean confirmarAumento) {
+        Comision comision = comisionService.actualizarComision(comisionUpdateDTO, confirmarAumento);
         ComisionResponseDTO respuesta = comisionService.comisionToComisionResponseDTO(comision);
         return new ResponseEntity<>(respuesta, HttpStatus.OK);
     }

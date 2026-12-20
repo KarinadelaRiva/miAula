@@ -54,6 +54,9 @@ export class AdministrarComisiones implements OnInit {
 
   comisionEditando: Comision | null = null;
   mensaje = '';
+  mensajeErrorCapacidad = '';
+  mostrarAdvertenciaCapacidad = false;
+  actualizandoEdicion = false;
 
   mostrarConfirmacionEstado = false;
   comisionSeleccionada: Comision | null = null;
@@ -182,12 +185,32 @@ export class AdministrarComisiones implements OnInit {
   }
 
   cancelarEdicion(): void {
-
+    if (this.actualizandoEdicion) {
+      return;
+    }
     this.comisionEditando = null;
+    this.mostrarAdvertenciaCapacidad = false;
+    this.mensajeErrorCapacidad = '';
   }
 
-  guardarEdicion(): void {
-    if (!this.comisionEditando) {
+  cerrarAdvertenciaCapacidad(): void {
+    if (this.actualizandoEdicion) {
+      return;
+    }
+    this.mostrarAdvertenciaCapacidad = false;
+    this.mensajeErrorCapacidad = '';
+  }
+
+  private esConflictoCapacidadEspacio(error: unknown): boolean {
+    return error instanceof HttpErrorResponse
+      && error.status === 409
+      && error.error
+      && typeof error.error === 'object'
+      && error.error.codigo === 'COMISION_CAPACIDAD_ESPACIO';
+  }
+
+  guardarEdicion(confirmarAumento = false): void {
+    if (!this.comisionEditando || this.actualizandoEdicion) {
       return;
     }
 
@@ -222,9 +245,12 @@ export class AdministrarComisiones implements OnInit {
       cantidadEstudiantes: this.comisionEditando.cantidadEstudiantes
     };
 
-    this.comisionService.actualizar(comisionActualizada).subscribe({
+    this.actualizandoEdicion = true;
+    this.comisionService.actualizar(comisionActualizada, confirmarAumento).subscribe({
       next: () => {
-
+        this.actualizandoEdicion = false;
+        this.mostrarAdvertenciaCapacidad = false;
+        this.mensajeErrorCapacidad = '';
         this.mostrarMensaje('Comisión actualizada correctamente.');
 
         this.comisionEditando = null;
@@ -233,8 +259,22 @@ export class AdministrarComisiones implements OnInit {
       },
 
       error: (error) => {
-
         console.error(error);
+
+        this.actualizandoEdicion = false;
+        if (!confirmarAumento && this.esConflictoCapacidadEspacio(error)) {
+          this.mensaje = '';
+          this.mensajeErrorCapacidad = '';
+          this.mostrarAdvertenciaCapacidad = true;
+          this.cdr.markForCheck();
+          return;
+        }
+
+        if (confirmarAumento) {
+          this.mensajeErrorCapacidad = this.obtenerMensajeError(error);
+          this.cdr.markForCheck();
+          return;
+        }
 
         this.mostrarMensaje(this.obtenerMensajeError(error));
       }

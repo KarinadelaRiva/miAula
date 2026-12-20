@@ -3,6 +3,7 @@ package com.miAula.miAula.controller;
 import com.miAula.miAula.dtos.reserva.ReservaModificableDTO;
 import com.miAula.miAula.dtos.reserva.ReservaCalendarioDTO;
 import com.miAula.miAula.dtos.reserva.ReservaCreateDTO;
+import com.miAula.miAula.dtos.reserva.ReservaDetalleDTO;
 import com.miAula.miAula.service.ReservaService;
 import com.miAula.miAula.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -92,6 +93,19 @@ public class ReservaController {
     @PreAuthorize("hasAuthority('RESERVA_BDD')")
     public ResponseEntity<List<ReservaCalendarioDTO>> obtenerReservasTerminadas() {
         return new ResponseEntity<>(reservaService.obtenerReservasTerminadas(), HttpStatus.OK);
+    }
+
+    @GetMapping("/{id}/detalle")
+    @PreAuthorize("hasAnyAuthority('RESERVA_BDD', 'RESERVA_ME')")
+    public ResponseEntity<ReservaDetalleDTO> obtenerDetalleReserva(
+            @PathVariable Long id,
+            Authentication authentication) {
+        boolean puedeVerTodas = authentication.getAuthorities().stream()
+                .anyMatch(authority -> "RESERVA_BDD".equals(authority.getAuthority()));
+        ReservaDetalleDTO detalle = puedeVerTodas
+                ? reservaService.obtenerDetalle(id)
+                : reservaService.obtenerDetalleDeUsuario(id, authentication.getName());
+        return ResponseEntity.ok(detalle);
     }
 
     @DeleteMapping("/{id}")

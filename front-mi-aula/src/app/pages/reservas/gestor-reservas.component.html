@@ -59,7 +59,13 @@
               <th>Horario</th>
               <th>Aula</th>
               <th>Responsable</th>
-              @if (!mostrarDesactivadas() && permisoService.tienePermiso('RESERVA_ELIMINAR')) {
+              @if (mostrarDesactivadas()) {
+                <th>Estado</th>
+              }
+              @if (
+                permisoService.tienePermiso('RESERVA_BDD') ||
+                (!mostrarDesactivadas() && permisoService.tienePermiso('RESERVA_ELIMINAR'))
+              ) {
                 <th>Acciones</th>
               }
             </tr>
@@ -77,19 +83,35 @@
                 <td>{{ formatHora(reserva.hora_inicio) }} – {{ formatHora(reserva.hora_fin) }}</td>
                 <td>{{ reserva.espacio }}</td>
                 <td>{{ reserva.profesor }}</td>
-                @if (!mostrarDesactivadas() && permisoService.tienePermiso('RESERVA_ELIMINAR')) {
-                  <td class="acciones">
-                    <button
-                      type="button"
-                      class="btn-eliminar"
-                      (click)="abrirConfirmacion(reserva)"
-                      [attr.aria-label]="'Finalizar reserva de ' + reserva.asignatura"
-                    >
-                      Finalizar
-                    </button>
-                  </td>
-                } @else if (mostrarDesactivadas()) {
+                @if (mostrarDesactivadas()) {
                   <td><span class="estado">{{ reserva.estado }}</span></td>
+                }
+                @if (
+                  permisoService.tienePermiso('RESERVA_BDD') ||
+                  (!mostrarDesactivadas() && permisoService.tienePermiso('RESERVA_ELIMINAR'))
+                ) {
+                  <td class="acciones">
+                    @if (permisoService.tienePermiso('RESERVA_BDD')) {
+                      <button
+                        type="button"
+                        class="btn-detalles"
+                        (click)="verDetalles(reserva)"
+                        [attr.aria-label]="'Ver detalles de reserva de ' + reserva.asignatura"
+                      >
+                        Ver detalles
+                      </button>
+                    }
+                    @if (!mostrarDesactivadas() && permisoService.tienePermiso('RESERVA_ELIMINAR')) {
+                      <button
+                        type="button"
+                        class="btn-eliminar"
+                        (click)="abrirConfirmacion(reserva)"
+                        [attr.aria-label]="'Finalizar reserva de ' + reserva.asignatura"
+                      >
+                        Finalizar
+                      </button>
+                    }
+                  </td>
                 }
               </tr>
             }
@@ -186,5 +208,9 @@
         </footer>
       </section>
     </div>
+  }
+
+  @if (reservaDetalleId(); as id) {
+    <app-reserva-detalle-modal [reservaId]="id" (cerrar)="cerrarDetalle()" />
   }
 </div>

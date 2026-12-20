@@ -441,6 +441,7 @@
             id="editParticipantesMaximos"
             type="number"
             min="1"
+            [disabled]="guardando"
             [(ngModel)]="editParticipantesMaximos">
 
         </div>
@@ -482,6 +483,64 @@
 
   </div>
 
+</div>
+
+
+<div
+  *ngIf="advertenciaCapacidadVisible && eventoEditando"
+  class="modal-overlay"
+  (click)="cerrarAdvertenciaCapacidad()">
+
+  <section
+    class="modal-card"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="advertencia-capacidad-titulo"
+    aria-describedby="advertencia-capacidad-descripcion"
+    (click)="$event.stopPropagation()">
+
+    <header class="modal-header">
+      <span class="modal-eyebrow">Capacidad del espacio</span>
+      <h2 id="advertencia-capacidad-titulo">Revisá las reservas del evento</h2>
+    </header>
+
+    <div class="modal-body">
+      <p id="advertencia-capacidad-descripcion">
+        Aumentar el máximo a
+        <strong>{{ editParticipantesMaximos }} participantes</strong>
+        dejaría reservas actuales o futuras de
+        <strong>{{ eventoEditando.nombre }}</strong>
+        en espacios con capacidad insuficiente.
+      </p>
+
+      <p class="modal-ayuda">
+        Se recomienda solicitar un cambio de espacio para esas reservas antes de aumentar la capacidad.
+        Si guardás igualmente, las reservas no cambiarán de espacio automáticamente.
+      </p>
+
+      <p *ngIf="mensajeErrorCapacidad" class="modal-error" role="alert">
+        {{ mensajeErrorCapacidad }}
+      </p>
+    </div>
+
+    <footer class="modal-acciones">
+      <button
+        type="button"
+        class="modal-btn-cancelar"
+        (click)="cerrarAdvertenciaCapacidad()"
+        [disabled]="guardando">
+        Volver a editar
+      </button>
+
+      <button
+        type="button"
+        class="modal-btn-confirmar-capacidad"
+        (click)="guardarCambios(true)"
+        [disabled]="guardando">
+        {{ guardando ? 'Guardando...' : 'Guardar igualmente' }}
+      </button>
+    </footer>
+  </section>
 </div>
 
 

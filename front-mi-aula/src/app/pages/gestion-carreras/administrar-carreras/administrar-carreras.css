@@ -197,8 +197,7 @@
 }
 
 
-.campo-filtro,
-.campo {
+.campo-filtro {
   display: flex;
 
   flex-direction: column;
@@ -207,8 +206,7 @@
 }
 
 
-.campo-filtro label,
-.campo label {
+.campo-filtro label {
   color: #213547;
 
   font-size: 0.82rem;
@@ -217,8 +215,7 @@
 
 
 .campo-filtro input,
-.campo-filtro select,
-.campo input {
+.campo-filtro select {
   width: 100%;
 
   box-sizing: border-box;
@@ -239,8 +236,7 @@
 
 
 .campo-filtro input:focus,
-.campo-filtro select:focus,
-.campo input:focus {
+.campo-filtro select:focus {
   outline: none;
 
   border-color: #2563a6;
@@ -295,6 +291,24 @@ td {
 
   border-bottom:
     1px solid #d8e3ef;
+}
+
+td input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 110px;
+  min-height: 2.35rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #b8c8d9;
+  border-radius: 4px;
+  color: #213547;
+  background: #fff;
+  font: inherit;
+}
+
+td input:focus {
+  outline: 2px solid rgba(37, 99, 166, 0.2);
+  border-color: #2563a6;
 }
 
 tbody tr:nth-child(even) {
@@ -447,76 +461,6 @@ tbody tr:hover {
 }
 
 
-/* ============================================================
-   EDICIÓN
-   ============================================================ */
-
-.panel-edicion {
-  margin: 1rem;
-
-  padding: 1.25rem;
-
-  background: #f8fbff;
-
-  border:
-    1px solid #c8d7e8;
-
-  border-radius: 8px;
-}
-
-
-.edicion-header h2 {
-  margin: 0;
-
-  color: #213547;
-
-  font-size: 1.2rem;
-}
-
-
-.edicion-header p {
-  margin:
-    0.35rem
-    0
-    1rem;
-
-  color: #52677d;
-}
-
-
-.form-grid {
-  display: grid;
-
-  grid-template-columns:
-    repeat(2, 1fr);
-
-  gap: 1rem;
-}
-
-
-.acciones-edicion {
-  display: flex;
-
-  justify-content: flex-end;
-
-  gap: 0.6rem;
-
-  margin-top: 1rem;
-}
-
-
-.acciones-edicion button {
-  padding: 0.65rem 1rem;
-
-  border-radius: 4px;
-
-  font: inherit;
-  font-weight: 700;
-
-  cursor: pointer;
-}
-
-
 .btn-cancelar {
   border:
     1px solid #c8d7e8;
@@ -585,6 +529,10 @@ tbody tr:hover {
 
 .modal-materias {
   max-width: 600px;
+}
+
+.modal-materias .modal-body > .modal-error:first-child {
+  margin: 0 0 1rem !important;
 }
 
 
@@ -970,7 +918,9 @@ tbody tr:hover {
 
 
 .chip {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
 
   padding:
     0.35rem
@@ -987,6 +937,40 @@ tbody tr:hover {
 
   font-size: 0.75rem;
   font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: #8eb4df;
+  background: #dcecff;
+}
+
+.chip:focus-visible {
+  outline: 2px solid #2563a6;
+  outline-offset: 2px;
+}
+
+.chip-quitar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #2563a6;
+  background: transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chip-quitar:hover {
+  color: #133e87;
+  background: rgba(37, 99, 166, 0.12);
 }
 
 
@@ -1123,11 +1107,6 @@ button:disabled {
   }
 
 
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-
-
   table,
   thead,
   tbody,
@@ -1157,6 +1136,10 @@ button:disabled {
     border: 0;
   }
 
+  td input {
+    min-width: 0;
+  }
+
 
   td::before {
     content:
@@ -1179,13 +1162,11 @@ button:disabled {
   }
 
 
-  .acciones-edicion,
   .modal-acciones {
     flex-direction: column-reverse;
   }
 
 
-  .acciones-edicion button,
   .modal-acciones button {
     width: 100%;
   }

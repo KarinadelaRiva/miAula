@@ -196,11 +196,9 @@ export class RegistrarRol implements OnInit {
       next: () => {
         this.guardando = false;
         this.mensajeExito = 'Rol creado correctamente.';
-        this.codigo = '';
-        this.nombre = '';
-        this.descripcion = '';
-        this.permisosSeleccionados.clear();
-        this.cdr.detectChanges();
+        this.router.navigate(['/gestion-roles/administrar-roles'], {
+          state: { mensajeExito: this.mensajeExito },
+        });
       },
       error: (error: HttpErrorResponse) => {
         console.error('Error creando el rol:', error);

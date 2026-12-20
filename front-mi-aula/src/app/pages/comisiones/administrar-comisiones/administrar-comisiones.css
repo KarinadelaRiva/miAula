@@ -351,6 +351,17 @@ td select {
   color: #fff;
 }
 
+.modal-btn-confirmar {
+  border: 0;
+  color: #fff;
+  background: #a84444;
+}
+
+.modal-acciones button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .modal-estado {
   max-width: 440px;
   border-color: #c7d1dc;

@@ -10,10 +10,15 @@ import org.springframework.stereotype.Service;
 import com.miAula.miAula.dtos.espacio.EspacioCreateDTO;
 import com.miAula.miAula.dtos.espacio.EspacioResponseDTO;
 import com.miAula.miAula.entities.Espacio;
+import com.miAula.miAula.entities.Reserva;
+import com.miAula.miAula.entities.enums.DiaSemana;
 import com.miAula.miAula.exceptions.ResourceConflictException;
 import com.miAula.miAula.repository.EspacioRepository;
 import com.miAula.miAula.repository.ReservaRepository;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.temporal.TemporalAdjusters;
 
 @Service 
 public class EspacioService {
@@ -119,6 +124,10 @@ public class EspacioService {
     }
 
     public Espacio actualizar(EspacioUpdateDTO nuevoEspacio) {
+        return actualizar(nuevoEspacio, false);
+    }
+
+    public Espacio actualizar(EspacioUpdateDTO nuevoEspacio, boolean forzarReduccion) {
         Espacio existente = obtenerPorId(nuevoEspacio.getId());
         String codigo = CodigoUtils.normalizar(nuevoEspacio.getCodigo());
 
@@ -134,12 +143,60 @@ public class EspacioService {
             throw new IllegalArgumentException("La capacidad debe ser mayor a 0");
         }
 
+        if (!forzarReduccion && nuevoEspacio.getCapacidad() < existente.getCapacidad()) {
+            validarCapacidadReservada(existente.getId(), nuevoEspacio.getCapacidad());
+        }
+
         existente.setCodigo(codigo);
         existente.setNombre(nuevoEspacio.getNombre());
         existente.setCapacidad(nuevoEspacio.getCapacidad());
         existente.setNroPiso(nuevoEspacio.getNroPiso());
 
         return espacioRepository.save(existente);
+    }
+
+    private void validarCapacidadReservada(Long espacioId, int capacidadNueva) {
+        LocalDate hoy = LocalDate.now();
+        LocalTime horaActual = LocalTime.now();
+        boolean hayReservaIncompatible = reservaRepository
+                .findByEspacio_IdAndActivoTrueAndDiaDeFinGreaterThanEqual(espacioId, hoy)
+                .stream()
+                .filter(reserva -> tieneOcurrenciaVigenteOFutura(reserva, hoy, horaActual))
+                .anyMatch(reserva ->
+                        (reserva.getComision() != null
+                                && reserva.getComision().getCantidadEstudiantes() > capacidadNueva)
+                                || (reserva.getEvento() != null
+                                && reserva.getEvento().getParticipantesMaximos() > capacidadNueva));
+
+        if (hayReservaIncompatible) {
+            throw new ResourceConflictException(
+                    "No se puede reducir la capacidad: hay reservas vigentes o futuras con más participantes.",
+                    "ESPACIO_CAPACIDAD_RESERVADA");
+        }
+    }
+
+    private boolean tieneOcurrenciaVigenteOFutura(Reserva reserva, LocalDate hoy, LocalTime horaActual) {
+        LocalDate inicio = reserva.getDiaDeInicio().isAfter(hoy) ? reserva.getDiaDeInicio() : hoy;
+        LocalDate ocurrencia = inicio.with(
+                TemporalAdjusters.nextOrSame(convertirDiaSemana(reserva.getDiaDeLaSemana())));
+
+        if (ocurrencia.isEqual(hoy) && reserva.getHoraDeFin().isBefore(horaActual)) {
+            ocurrencia = ocurrencia.plusWeeks(1);
+        }
+
+        return !ocurrencia.isAfter(reserva.getDiaDeFin());
+    }
+
+    private DayOfWeek convertirDiaSemana(DiaSemana diaSemana) {
+        return switch (diaSemana) {
+            case LUNES -> DayOfWeek.MONDAY;
+            case MARTES -> DayOfWeek.TUESDAY;
+            case MIERCOLES -> DayOfWeek.WEDNESDAY;
+            case JUEVES -> DayOfWeek.THURSDAY;
+            case VIERNES -> DayOfWeek.FRIDAY;
+            case SABADO -> DayOfWeek.SATURDAY;
+            case DOMINGO -> DayOfWeek.SUNDAY;
+        };
     }
 
     public void deshabilitar(Long id) {

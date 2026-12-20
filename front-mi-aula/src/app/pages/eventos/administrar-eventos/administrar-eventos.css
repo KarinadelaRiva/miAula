@@ -511,6 +511,10 @@ tbody tr:hover {
   background: #4f8a62;
 }
 
+.modal-btn-confirmar-capacidad {
+  background: #a66a1e;
+}
+
 .modal-estado {
   max-width: 440px;
   border-color: #c7d1dc;

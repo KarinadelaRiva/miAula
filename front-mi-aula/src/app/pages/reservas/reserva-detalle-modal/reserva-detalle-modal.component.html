@@ -1,0 +1,120 @@
+<div class="modal-overlay" (click)="cerrar.emit()">
+  <section
+    class="modal-content"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="detalle-reserva-title"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="modal-header">
+      <h2 id="detalle-reserva-title">Detalles de la reserva #{{ reservaId }}</h2>
+      <button
+        type="button"
+        class="btn-cerrar"
+        aria-label="Cerrar detalles"
+        (click)="cerrar.emit()"
+      >
+        ✕
+      </button>
+    </header>
+
+    <div class="modal-body">
+      @if (cargando()) {
+        <p role="status">Cargando detalles de la reserva...</p>
+      } @else if (error()) {
+        <p class="error-modal" role="alert">{{ error() }}</p>
+      } @else if (detalle(); as reserva) {
+        <section class="detalle-seccion">
+          <h3>Reserva</h3>
+          <dl class="detalle-reserva">
+            <div><dd>Estado</dd><dd>{{ reserva.activo ? 'Activa' : 'Inactiva' }}</dd></div>
+            <div><dd>Día</dd><dd>{{ reserva.diaDeLaSemana }}</dd></div>
+            <div><dd>Período</dd><dd>{{ formatFecha(reserva.fechaInicio) }} – {{ formatFecha(reserva.fechaFin) }}</dd></div>
+            <div><dd>Horario</dd><dd>{{ formatHora(reserva.horaInicio) }} – {{ formatHora(reserva.horaFin) }}</dd></div>
+            <div><dd>Comentario</dd><dd>{{ reserva.comentario || 'Sin comentario' }}</dd></div>
+          </dl>
+        </section>
+
+        @if (reserva.eventoId !== null) {
+          <section class="detalle-seccion">
+            <h3>Evento</h3>
+            <dl class="detalle-reserva">
+              <div><dd>Código</dd><dd>{{ reserva.eventoCodigo }}</dd></div>
+              <div><dd>Nombre</dd><dd>{{ reserva.eventoNombre }}</dd></div>
+              <div><dd>Descripción</dd><dd>{{ reserva.descripcionEvento || 'Sin descripción' }}</dd></div>
+              <div><dd>Participantes máximos</dd><dd>{{ reserva.participantesMaximos }}</dd></div>
+              <div><dd>Organizador</dd><dd>{{ reserva.organizadorNombre }} · {{ reserva.organizadorEmail }}</dd></div>
+            </dl>
+          </section>
+        } @else if (reserva.comisionId !== null) {
+          <section class="detalle-seccion">
+            <h3>Comisión</h3>
+            <dl class="detalle-reserva">
+              <div><dd>Código</dd><dd>{{ reserva.comisionCodigo }}</dd></div>
+              <div><dd>Nombre</dd><dd>{{ reserva.comisionNombre }}</dd></div>
+              <div><dd>Materia</dd><dd>{{ reserva.materiaNombre }}</dd></div>
+              <div><dd>Carrera</dd><dd>{{ reserva.carreraNombre }}</dd></div>
+              <div><dd>Alumnos</dd><dd>{{ reserva.cantidadEstudiantes }}</dd></div>
+              <div><dd>Profesor</dd><dd>{{ reserva.profesorNombre || 'Sin profesor asignado' }}</dd></div>
+            </dl>
+          </section>
+        }
+
+        <section class="detalle-seccion">
+          <h3>Espacio</h3>
+          <dl class="detalle-reserva">
+            <div><dd>Nombre</dd><dd>{{ reserva.espacioNombre }}</dd></div>
+            <div><dd>Código</dd><dd>{{ reserva.espacioCodigo }}</dd></div>
+            <div><dd>Capacidad</dd><dd>{{ reserva.espacioCapacidad }}</dd></div>
+            <div><dd>Piso</dd><dd>{{ reserva.espacioPiso }}</dd></div>
+            <div><dd>Estado</dd><dd>{{ reserva.espacioActivo ? 'Activo' : 'Inactivo' }}</dd></div>
+          </dl>
+        </section>
+
+        <section class="detalle-seccion">
+          <h3>Responsable de la reserva</h3>
+          <dl class="detalle-reserva">
+            <div><dd>Nombre</dd><dd>{{ reserva.solicitanteNombre }}</dd></div>
+            <div><dd>Correo</dd><dd>{{ reserva.solicitanteEmail }}</dd></div>
+          </dl>
+        </section>
+
+        @if (reserva.solicitudId !== null) {
+          <section class="detalle-seccion">
+            <h3>Solicitud asociada</h3>
+            <dl class="detalle-reserva">
+              <div><dd>Número</dd><dd>{{ reserva.solicitudId }}</dd></div>
+              <div><dd>Estado</dd><dd>{{ reserva.solicitudEstado }}</dd></div>
+              <div><dd>Fecha</dd><dd>{{ reserva.fechaHoraSolicitud | date:'dd/MM/yyyy HH:mm' }}</dd></div>
+              <div><dd>Comentario</dd><dd>{{ reserva.comentarioSolicitante || 'Sin comentario' }}</dd></div>
+              <div><dd>Respuesta</dd><dd>{{ reserva.comentarioAdmin || 'Sin respuesta' }}</dd></div>
+            </dl>
+          </section>
+        }
+
+        <section class="detalle-seccion">
+          <h3>Recursos reservados</h3>
+          @if (reserva.recursos.length > 0) {
+            <ul class="lista-recursos">
+              @for (recurso of reserva.recursos; track recurso.recursoId) {
+                <li>
+                  <strong>{{ recurso.nombre }}</strong>
+                  <span>{{ recurso.codigo }} · Cantidad: {{ recurso.cantidadReservada }}</span>
+                  @if (recurso.descripcion) {
+                    <small>{{ recurso.descripcion }}</small>
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="sin-recursos">Esta reserva no tiene recursos asociados.</p>
+          }
+        </section>
+      }
+    </div>
+
+    <footer class="modal-footer">
+      <button type="button" class="btn-cerrar-footer" (click)="cerrar.emit()">Cerrar</button>
+    </footer>
+  </section>
+</div>

@@ -67,6 +67,14 @@
                   <div class="acciones-reserva">
                   <button
                     type="button"
+                    class="btn-accion btn-detalles"
+                    (click)="verDetalles(reserva)"
+                    [attr.aria-label]="'Ver detalles de reserva de ' + reserva.asignatura"
+                  >
+                    Ver detalles
+                  </button>
+                  <button
+                    type="button"
                     class="btn-accion btn-finalizar"
                     (click)="abrirConfirmacion(reserva)"
                     [attr.aria-label]="'Finalizar reserva de ' + reserva.asignatura"
@@ -176,5 +184,9 @@
         </footer>
       </section>
     </div>
+  }
+
+  @if (reservaDetalleId(); as id) {
+    <app-reserva-detalle-modal [reservaId]="id" (cerrar)="cerrarDetalle()" />
   }
 </div>

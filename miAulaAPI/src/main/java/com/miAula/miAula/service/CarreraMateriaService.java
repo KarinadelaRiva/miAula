@@ -109,7 +109,7 @@ public class CarreraMateriaService {
             Long materiaId) {
 
         carreraService.obtenerPorId(carreraId);
-        materiaService.obtenerPorId(materiaId);
+        Materia materia = materiaService.obtenerPorId(materiaId);
 
         boolean existe =
                 carreraMateriaRepository
@@ -129,7 +129,8 @@ public class CarreraMateriaService {
                 materiaId
         )) {
             throw new ResourceConflictException(
-                    "No se puede quitar la materia de esta carrera porque tiene comisiones activas"
+                    "No se puede quitar la materia \"" + materia.getNombre()
+                            + "\" de esta carrera porque tiene comisiones activas"
             );
         }
 

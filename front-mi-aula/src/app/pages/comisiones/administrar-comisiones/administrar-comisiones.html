@@ -58,7 +58,11 @@
       </div>
     </div>
 
-    <div *ngIf="mensaje && !mostrarConfirmacionEstado" class="mensaje" role="alert" aria-live="assertive">
+    <div
+      *ngIf="mensaje && !mostrarConfirmacionEstado && !mostrarAdvertenciaCapacidad"
+      class="mensaje"
+      role="alert"
+      aria-live="assertive">
       {{ mensaje }}
     </div>
 
@@ -152,12 +156,14 @@
                   [(ngModel)]="editando.codigo"
                   maxlength="6"
                   pattern="[A-Za-z0-9]{6}"
-                  aria-label="Código de la comisión">
+                  aria-label="Código de la comisión"
+                  [disabled]="actualizandoEdicion">
 
                 <input
                   type="text"
                   [(ngModel)]="editando.nombre"
-                  aria-label="Nombre de la comisión">
+                  aria-label="Nombre de la comisión"
+                  [disabled]="actualizandoEdicion">
 
               </td>
 
@@ -168,7 +174,8 @@
                   min="1"
                   max="100"
                   [(ngModel)]="editando.cantidadEstudiantes"
-                  aria-label="Cantidad de alumnos">
+                  aria-label="Cantidad de alumnos"
+                  [disabled]="actualizandoEdicion">
 
               </td>
 
@@ -184,7 +191,8 @@
 
                 <select
                   [(ngModel)]="editando.profesorId"
-                  aria-label="Profesor">
+                  aria-label="Profesor"
+                  [disabled]="actualizandoEdicion">
 
                   <option
                     *ngFor="let profesor of profesores"
@@ -209,14 +217,16 @@
                   type="button"
                   class="btn-guardar"
                   *ngIf="permisoService.tienePermiso('COMISION_EDITAR')"
-                  (click)="guardarEdicion()">
-                  Guardar
+                  (click)="guardarEdicion()"
+                  [disabled]="actualizandoEdicion">
+                  {{ actualizandoEdicion ? 'Guardando...' : 'Guardar' }}
                 </button>
 
                 <button
                   type="button"
                   class="btn-cancelar"
-                  (click)="cancelarEdicion()">
+                  (click)="cancelarEdicion()"
+                  [disabled]="actualizandoEdicion">
                   Cancelar
                 </button>
 
@@ -264,6 +274,66 @@
 
   </div>
 
+</div>
+
+<div
+  *ngIf="mostrarAdvertenciaCapacidad && comisionEditando"
+  class="modal-overlay"
+  (click)="cerrarAdvertenciaCapacidad()">
+  <section
+    class="modal-card modal-estado"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="advertencia-capacidad-titulo"
+    aria-describedby="advertencia-capacidad-descripcion"
+    (click)="$event.stopPropagation()">
+    <header class="modal-header">
+      <div>
+        <span class="modal-eyebrow">Gestión de comisiones</span>
+        <h2 id="advertencia-capacidad-titulo">Revisar capacidad de los espacios</h2>
+      </div>
+      <button
+        type="button"
+        class="modal-cerrar"
+        aria-label="Cerrar"
+        (click)="cerrarAdvertenciaCapacidad()"
+        [disabled]="actualizandoEdicion">
+        ×
+      </button>
+    </header>
+
+    <div class="modal-body">
+      <p id="advertencia-capacidad-descripcion">
+        Al aumentar <strong>{{ comisionEditando.nombre }}</strong> a
+        <strong>{{ comisionEditando.cantidadEstudiantes }} alumnos</strong>, algunas reservas
+        vigentes o futuras quedarían en espacios con capacidad insuficiente.
+      </p>
+      <p class="modal-ayuda">
+        Se recomienda solicitar un cambio de espacio para las reservas afectadas. Guardar el aumento
+        no cambiará automáticamente los espacios ya reservados.
+      </p>
+      <p *ngIf="mensajeErrorCapacidad" class="modal-error" role="alert">
+        {{ mensajeErrorCapacidad }}
+      </p>
+    </div>
+
+    <footer class="modal-acciones">
+      <button
+        type="button"
+        class="modal-btn-cancelar"
+        (click)="cerrarAdvertenciaCapacidad()"
+        [disabled]="actualizandoEdicion">
+        Volver
+      </button>
+      <button
+        type="button"
+        class="modal-btn-confirmar"
+        (click)="guardarEdicion(true)"
+        [disabled]="actualizandoEdicion">
+        {{ actualizandoEdicion ? 'Guardando...' : 'Guardar igualmente' }}
+      </button>
+    </footer>
+  </section>
 </div>
 
 <div

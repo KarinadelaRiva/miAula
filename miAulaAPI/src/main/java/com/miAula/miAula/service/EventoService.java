@@ -5,7 +5,9 @@ import com.miAula.miAula.dtos.evento.EventoResponseDTO;
 import com.miAula.miAula.dtos.evento.EventoUpdateDTO;
 import com.miAula.miAula.util.CodigoUtils;
 import com.miAula.miAula.entities.Evento;
+import com.miAula.miAula.entities.Reserva;
 import com.miAula.miAula.entities.Usuario;
+import com.miAula.miAula.entities.enums.DiaSemana;
 import com.miAula.miAula.exceptions.EntityValidationException;
 import com.miAula.miAula.exceptions.ResourceConflictException;
 import com.miAula.miAula.exceptions.ResourceNotFoundException;
@@ -15,8 +17,13 @@ import com.miAula.miAula.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class EventoService {
@@ -238,12 +245,25 @@ public class EventoService {
     public EventoResponseDTO actualizarEvento(
             EventoUpdateDTO dto
     ) {
+        return actualizarEvento(dto, false);
+    }
+
+    @Transactional
+    public EventoResponseDTO actualizarEvento(
+            EventoUpdateDTO dto,
+            boolean confirmarAumento
+    ) {
 
         Evento evento =
                 obtenerPorId(
                         dto.getId()
                 );
 
+        if (!confirmarAumento
+                && dto.getParticipantesMaximos() != null
+                && dto.getParticipantesMaximos() > evento.getParticipantesMaximos()) {
+            validarCapacidadEspacios(evento.getId(), dto.getParticipantesMaximos());
+        }
 
         String codigoNuevo =
                 CodigoUtils.normalizar(dto.getCodigo());
@@ -276,6 +296,11 @@ public class EventoService {
                 obtenerOrganizador(
                         dto.getOrganizadorId()
                 );
+
+        if (evento.getOrganizador() == null
+                || !Objects.equals(evento.getOrganizador().getId(), organizador.getId())) {
+            reasignarReservasVigentesOFuturas(evento.getId(), organizador);
+        }
 
 
         evento.setCodigo(
@@ -312,6 +337,61 @@ public class EventoService {
         return eventoToResponseDTO(
                 eventoActualizado
         );
+    }
+
+    private void validarCapacidadEspacios(Long eventoId, int participantesNuevos) {
+        LocalDateTime ahora = LocalDateTime.now();
+        LocalDate hoy = ahora.toLocalDate();
+        LocalTime horaActual = ahora.toLocalTime();
+        boolean hayReservaIncompatible = reservaRepository
+                .findByEvento_IdAndActivoTrueAndDiaDeFinGreaterThanEqual(eventoId, hoy)
+                .stream()
+                .filter(reserva -> tieneOcurrenciaVigenteOFutura(reserva, hoy, horaActual))
+                .anyMatch(reserva -> reserva.getEspacio().getCapacidad() < participantesNuevos);
+
+        if (hayReservaIncompatible) {
+            throw new ResourceConflictException(
+                    "El aumento de participantes dejaría reservas vigentes o futuras en espacios con capacidad insuficiente.",
+                    "EVENTO_CAPACIDAD_ESPACIO");
+        }
+    }
+
+    private void reasignarReservasVigentesOFuturas(Long eventoId, Usuario nuevoOrganizador) {
+        LocalDateTime ahora = LocalDateTime.now();
+        LocalDate hoy = ahora.toLocalDate();
+        LocalTime horaActual = ahora.toLocalTime();
+        List<Reserva> reservasVigentesOFuturas = reservaRepository
+                .findByEvento_IdAndActivoTrueAndDiaDeFinGreaterThanEqual(eventoId, hoy)
+                .stream()
+                .filter(reserva -> tieneOcurrenciaVigenteOFutura(reserva, hoy, horaActual))
+                .toList();
+
+        reservasVigentesOFuturas.forEach(reserva -> reserva.setSolicitante(nuevoOrganizador));
+        reservaRepository.saveAll(reservasVigentesOFuturas);
+    }
+
+    private boolean tieneOcurrenciaVigenteOFutura(Reserva reserva, LocalDate hoy, LocalTime horaActual) {
+        LocalDate inicio = reserva.getDiaDeInicio().isAfter(hoy) ? reserva.getDiaDeInicio() : hoy;
+        LocalDate ocurrencia = inicio.with(
+                TemporalAdjusters.nextOrSame(convertirDiaSemana(reserva.getDiaDeLaSemana())));
+
+        if (ocurrencia.isEqual(hoy) && reserva.getHoraDeFin().isBefore(horaActual)) {
+            ocurrencia = ocurrencia.plusWeeks(1);
+        }
+
+        return !ocurrencia.isAfter(reserva.getDiaDeFin());
+    }
+
+    private DayOfWeek convertirDiaSemana(DiaSemana diaSemana) {
+        return switch (diaSemana) {
+            case LUNES -> DayOfWeek.MONDAY;
+            case MARTES -> DayOfWeek.TUESDAY;
+            case MIERCOLES -> DayOfWeek.WEDNESDAY;
+            case JUEVES -> DayOfWeek.THURSDAY;
+            case VIERNES -> DayOfWeek.FRIDAY;
+            case SABADO -> DayOfWeek.SATURDAY;
+            case DOMINGO -> DayOfWeek.SUNDAY;
+        };
     }
 
 

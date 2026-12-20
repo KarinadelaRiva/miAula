@@ -1,7 +1,7 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Rol, RolRequest } from '../../../models/rol';
 import { RolService } from '../../../services/rol-service/rol-service';
@@ -19,9 +19,10 @@ interface GrupoPermisos {
   templateUrl: './administrar-roles.html',
   styleUrl: './administrar-roles.css',
 })
-export class AdministrarRoles implements OnInit {
+export class AdministrarRoles implements OnDestroy, OnInit {
   readonly permisoService = inject(PermisoService);
   private readonly rolService = inject(RolService);
+  private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
 
   roles: Rol[] = [];
@@ -42,6 +43,7 @@ export class AdministrarRoles implements OnInit {
   rolPermisosModal: Rol | null = null;
   mostrarConfirmacionEliminacion = false;
   eliminandoRol = false;
+  private mensajeExitoTimeout?: ReturnType<typeof setTimeout>;
 
   private readonly nombresEntidad: Record<string, string> = {
     ATRIBUTO: 'Atributos',
@@ -118,7 +120,23 @@ export class AdministrarRoles implements OnInit {
   }
 
   ngOnInit(): void {
+    const mensajeExito = this.router.getCurrentNavigation()?.extras.state?.['mensajeExito'];
     this.cargarDatos();
+    if (typeof mensajeExito === 'string') {
+      this.mensaje = mensajeExito;
+      this.mensajeExitoTimeout = setTimeout(() => {
+        if (this.mensaje === mensajeExito) {
+          this.mensaje = '';
+          this.cdr.detectChanges();
+        }
+      }, 5000);
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.mensajeExitoTimeout) {
+      clearTimeout(this.mensajeExitoTimeout);
+    }
   }
 
   cargarDatos(): void {

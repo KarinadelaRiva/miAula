@@ -72,6 +72,8 @@ export class AdministrarEventos implements OnInit {
   editDescripcion: string = '';
 
   editParticipantesMaximos: number | null = null;
+  advertenciaCapacidadVisible = false;
+  mensajeErrorCapacidad = '';
 
 
   // ============================================================
@@ -315,6 +317,8 @@ export class AdministrarEventos implements OnInit {
 
     this.mensajeError =
       '';
+    this.advertenciaCapacidadVisible = false;
+    this.mensajeErrorCapacidad = '';
 
     this.eventoEditando =
       evento;
@@ -377,9 +381,14 @@ export class AdministrarEventos implements OnInit {
   // ============================================================
 
   cancelarEdicion(): void {
+    if (this.guardando) {
+      return;
+    }
 
     this.eventoEditando =
       null;
+    this.advertenciaCapacidadVisible = false;
+    this.mensajeErrorCapacidad = '';
 
     this.editCodigo =
       '';
@@ -410,6 +419,21 @@ export class AdministrarEventos implements OnInit {
 
     this.mensajeError =
       '';
+  }
+
+  cerrarAdvertenciaCapacidad(): void {
+    if (this.guardando) {
+      return;
+    }
+    this.advertenciaCapacidadVisible = false;
+    this.mensajeErrorCapacidad = '';
+  }
+
+  private esConflictoCapacidadEspacio(error: HttpErrorResponse): boolean {
+    return error.status === 409
+      && error.error
+      && typeof error.error === 'object'
+      && error.error.codigo === 'EVENTO_CAPACIDAD_ESPACIO';
   }
 
 
@@ -543,7 +567,14 @@ export class AdministrarEventos implements OnInit {
   // ADMIN
   // ============================================================
 
-  guardarCambios(): void {
+  guardarCambios(confirmarAumento = false): void {
+    if (this.guardando) {
+      return;
+    }
+
+    if (confirmarAumento) {
+      this.mensajeErrorCapacidad = '';
+    }
 
     this.mensajeExito =
       '';
@@ -671,7 +702,8 @@ export class AdministrarEventos implements OnInit {
 
     this.eventoService
       .actualizar(
-        eventoActualizado
+        eventoActualizado,
+        confirmarAumento
       )
       .subscribe({
 
@@ -679,6 +711,8 @@ export class AdministrarEventos implements OnInit {
 
           this.guardando =
             false;
+          this.advertenciaCapacidadVisible = false;
+          this.mensajeErrorCapacidad = '';
 
           this.mensajeExito =
             'Evento actualizado correctamente.';
@@ -702,6 +736,21 @@ export class AdministrarEventos implements OnInit {
 
           this.guardando =
             false;
+
+          if (!confirmarAumento && this.esConflictoCapacidadEspacio(error)) {
+            this.mensajeError = '';
+            this.mensajeErrorCapacidad = '';
+            this.advertenciaCapacidadVisible = true;
+            this.cdr.detectChanges();
+            return;
+          }
+
+          if (confirmarAumento) {
+            this.mensajeErrorCapacidad =
+              this.obtenerMensajeError(error);
+            this.cdr.detectChanges();
+            return;
+          }
 
           this.mensajeError =
             this.obtenerMensajeError(
