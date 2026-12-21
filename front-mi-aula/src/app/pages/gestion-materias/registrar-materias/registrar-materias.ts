@@ -149,15 +149,16 @@ export class RegistrarMateria implements OnInit {
       .subscribe({
 
         next: () => {
-
-          this.guardando = false;
-
-          this.mensajeExito =
-            'Materia registrada correctamente.';
-
-          this.limpiarFormulario();
-
+          this.mensajeExito = 'Materia registrada correctamente.';
           this.cdr.detectChanges();
+
+          setTimeout(() => {
+            this.guardando = false;
+
+            this.router.navigate([
+              '/gestion-materia/administrar-materias'
+            ]);
+          }, 2000);
         },
 
 

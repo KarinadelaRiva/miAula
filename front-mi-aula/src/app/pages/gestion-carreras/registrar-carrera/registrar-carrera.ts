@@ -86,15 +86,16 @@ export class RegistrarCarrera {
           respuesta
         );
 
-        this.guardando = false;
-
-        this.mensajeExito =
-          '¡Carrera registrada correctamente!';
-
-        this.codigo = '';
-        this.nombre = '';
-
+        this.mensajeExito = '¡Carrera registrada correctamente!';
         this.cdr.detectChanges();
+
+        setTimeout(() => {
+          this.guardando = false;
+
+          this.router.navigate([
+            '/gestion-carreras/administrar-carreras'
+          ]);
+        }, 2000);
       },
 
       error: (error) => {

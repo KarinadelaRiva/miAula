@@ -37,13 +37,6 @@
     </div>
 
 
-    <div
-      *ngIf="mensajeExito"
-      class="mensaje-exito">
-
-      {{ mensajeExito }}
-
-    </div>
 
 
     <!-- ======================================================
@@ -287,6 +280,16 @@
           }}
 
         </button>
+
+      </div>
+
+      <div
+
+        id="mensaje-exito-evento"
+        *ngIf="mensajeExito"
+        class="mensaje-exito">
+
+        {{ mensajeExito }}
 
       </div>
 

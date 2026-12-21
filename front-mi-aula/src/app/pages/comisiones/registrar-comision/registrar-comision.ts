@@ -224,23 +224,15 @@ export class RegistrarComision implements OnInit {
           respuesta
         );
 
-        this.guardando = false;
-
-        this.mensajeExito =
-          '¡Comisión registrada correctamente!';
-
-
-        this.comision = {
-          codigo: '',
-          nombre: '',
-          cantidad_alumnos: null,
-          asignatura_id: null,
-          carrera_id: null,
-          usuario_profesor_id: null
-        };
-
-
+        this.mensajeExito = '¡Comisión registrada correctamente!';
         this.cdr.detectChanges();
+
+        setTimeout(() => {
+          this.guardando = false;
+          this.router.navigate([
+            '/gestion-comisiones/administrar-comisiones'
+          ]);
+        }, 2000);
       },
 
 

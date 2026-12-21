@@ -316,8 +316,7 @@ form {
    ============================================================ */
 
 .mensaje-info,
-.mensaje-error,
-.mensaje-exito {
+.mensaje-error {
   margin-bottom: 1rem;
 
   padding: 0.8rem 1rem;
@@ -344,11 +343,17 @@ form {
 }
 
 .mensaje-exito {
-  border: 1px solid #a9d5b4;
+  display: block;
 
-  background: #edf8f0;
+  margin-top: 1rem;
+
+  text-align: center;
 
   color: #24753a;
+
+  font-size: 0.9rem;
+
+  font-weight: 600;
 }
 
 

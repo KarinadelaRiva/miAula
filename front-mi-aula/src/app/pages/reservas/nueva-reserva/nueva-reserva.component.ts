@@ -56,6 +56,7 @@ export class NuevaReservaComponent implements OnInit, OnDestroy {
   loading = false;
   mostrarConfirmacion = false;
   error: string | null = null;
+  mensajeExito = '';
   errorEventos: string | null = null;
   fechaMinima = '';
   fechaFinMinima = '';
@@ -63,6 +64,7 @@ export class NuevaReservaComponent implements OnInit, OnDestroy {
   private fechaFinMinimaNueva = '';
   private readonly disponibilidadSubject = new Subject<void>();
   private disponibilidadSubscription?: Subscription;
+
 
   ngOnInit(): void {
     const hoy = new Date();
@@ -399,15 +401,23 @@ export class NuevaReservaComponent implements OnInit, OnDestroy {
           cantidad: Number(recurso.cantidadSolicitada)
         }))
     };
-
     this.loading = true;
+
     this.reservaService.crearReservaDirecta(reserva).subscribe({
       next: () => {
-        this.loading = false;
         this.mostrarConfirmacion = false;
-        this.cdr.markForCheck();
-        this.router.navigate(['/reservas-todas']);
+        this.mensajeExito = 'Reserva creada correctamente.';
+        this.cdr.detectChanges();
+
+        document.getElementById('mensaje-exito-reserva')
+          ?.scrollIntoView({block: 'nearest'});
+
+        setTimeout(() => {
+          this.loading = false;
+          this.router.navigate(['/reservas-todas']);
+        }, 2000);
       },
+
       error: err => {
         this.loading = false;
         this.mostrarConfirmacion = false;
@@ -416,7 +426,6 @@ export class NuevaReservaComponent implements OnInit, OnDestroy {
       }
     });
   }
-
   private mensajeError(error: { error?: unknown; message?: string; statusText?: string }): string {
     const respuesta = error?.error;
     if (typeof respuesta === 'string' && respuesta.trim()) {
@@ -451,6 +460,6 @@ export class NuevaReservaComponent implements OnInit, OnDestroy {
       `${window.location.origin}/agenda`,
       '_blank',
       'noopener,noreferrer'
-    );
+    )
   }
 }

@@ -415,15 +415,18 @@ export class RegistrarEvento implements OnInit {
       .subscribe({
 
         next: () => {
-
-          this.guardando = false;
-
-          this.mensajeExito =
-            'Evento registrado correctamente.';
-
-          this.limpiarFormulario();
-
+          this.mensajeExito = 'Evento registrado correctamente.';
           this.cdr.detectChanges();
+
+          document.getElementById('mensaje-exito-evento')
+            ?.scrollIntoView({ block: 'nearest' });
+
+
+          setTimeout(() => {
+            this.guardando = false;
+
+            this.router.navigate(['/gestion-evento']);
+          }, 2000);
         },
 
 
