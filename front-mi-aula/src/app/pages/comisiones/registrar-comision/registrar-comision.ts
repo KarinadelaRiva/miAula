@@ -266,12 +266,7 @@ export class RegistrarComision implements OnInit {
           respuesta
         );
 
-        this.guardando = false;
-
-        this.mensajeExito =
-          '¡Comisión registrada correctamente!';
-
-
+        this.mensajeExito = '¡Comisión registrada correctamente!';
         this.form.reset({
           codigo: '',
           nombre: '',
@@ -283,8 +278,14 @@ export class RegistrarComision implements OnInit {
         this.asignaturas = [];
         this.errorCargaMaterias = '';
 
-
         this.cdr.detectChanges();
+
+        setTimeout(() => {
+          this.guardando = false;
+          this.router.navigate([
+            '/gestion-comisiones/administrar-comisiones'
+          ]);
+        }, 2000);
       },
 
 

@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { RecursoCreateDto } from '../../../models/recursoCreateDto';
 import { RecursoService } from '../../../services/recurso-service/recurso-service';
 import { CODIGO_PATTERN, normalizarCodigo } from '../../../shared/codigo';
@@ -15,6 +15,7 @@ import { CODIGO_PATTERN, normalizarCodigo } from '../../../shared/codigo';
 export class RegistrarRecurso {
   private fb = inject(FormBuilder);
   private recursoService = inject(RecursoService);
+  private router = inject(Router);
 
   error = signal('');
   exito = signal('');
@@ -45,14 +46,14 @@ export class RegistrarRecurso {
 
     this.recursoService.crear(payload).subscribe({
       next: () => {
-        this.form.reset({
-          code: '',
-          name: '',
-          description: '',
-          quantity: null,
-        });
+
         this.exito.set('Recurso registrado correctamente.');
-      },
+
+        setTimeout(() => {
+          this.router.navigate(['/recursos/administrar']);
+        }, 2000);
+
+        },
       error: (error: HttpErrorResponse) => {
         if (error.status === 401 || error.status === 403) {
           this.error.set(

@@ -1,9 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { EspacioCreateDto } from '../../../models/espacioCreateDto';
 import { EspacioService } from '../../../services/espacio-service/espacio-service';
 import { CODIGO_PATTERN, normalizarCodigo } from '../../../shared/codigo';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-registrar-espacio',
@@ -14,6 +15,8 @@ import { CODIGO_PATTERN, normalizarCodigo } from '../../../shared/codigo';
 export class RegistrarEspacio {
   private fb = inject(FormBuilder);
   private espacioService = inject(EspacioService);
+  private router = inject(Router);
+
 
   error = signal('');
   exito = signal('');
@@ -44,16 +47,20 @@ export class RegistrarEspacio {
 
     this.espacioService.crear(payload).subscribe({
       next: () => {
-        this.form.reset({
-          codigo: '',
-          nombre: '',
-          capacidad: null,
-          nroPiso: null,
-        });
         this.exito.set('Espacio registrado correctamente.');
+
+        setTimeout(() => {
+          this.router.navigate(['/espacios/administrar']);
+        }, 2000);
       },
-      error: () => {
-        this.error.set('No se pudo registrar el espacio.');
+      error: (error: HttpErrorResponse) => {
+        const mensaje = typeof error.error === 'string'
+          ? error.error
+          : error.error?.mensaje || error.error?.message || error.error?.detail;
+
+        this.error.set(
+          mensaje || 'No se pudo registrar el espacio.'
+        );
       },
     });
   }
