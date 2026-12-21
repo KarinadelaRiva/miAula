@@ -27,11 +27,6 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Objects;
 
-import com.miAula.miAula.entities.enums.TipoNotificacion;
-import com.miAula.miAula.entities.enums.TipoReferenciaNotificacion;
-import com.miAula.miAula.events.NotificacionEvent;
-import org.springframework.context.ApplicationEventPublisher;
-
 @Service
 @Transactional(readOnly = true)
 public class ReservaService {
@@ -42,7 +37,7 @@ public class ReservaService {
     private final ComisionService comisionService;
     private final EventoService eventoService;
     private final RecursoService recursoService;
-    private final ApplicationEventPublisher eventPublisher;
+    private final ReservaNotificacionService reservaNotificacionService;
 
     public ReservaService(
             ReservaRepository reservaRepository,
@@ -51,14 +46,14 @@ public class ReservaService {
             ComisionService comisionService,
             EventoService eventoService,
             RecursoService recursoService,
-            ApplicationEventPublisher eventPublisher) {
+            ReservaNotificacionService reservaNotificacionService) {
         this.reservaRepository = reservaRepository;
         this.usuarioService = usuarioService;
         this.espacioService = espacioService;
         this.comisionService = comisionService;
         this.eventoService = eventoService;
         this.recursoService = recursoService;
-        this.eventPublisher = eventPublisher;
+        this.reservaNotificacionService = reservaNotificacionService;
     }
 
     public Reserva obtenerReserva(Long id) {
@@ -324,7 +319,7 @@ public class ReservaService {
 
         Reserva guardada = reservaRepository.save(reserva);
 
-        notificarReservaAsignada(guardada);
+        reservaNotificacionService.notificarReservaAsignada(guardada);
 
         return reservaAReservaCalendarioDTO(guardada);
     }
@@ -413,7 +408,7 @@ public class ReservaService {
         Reserva guardada = reservaRepository.save(reserva);
 
         if (esFinalizacionAnticipada(guardada)) {
-            notificarFinalizacionAnticipada(guardada);
+            reservaNotificacionService.notificarFinalizacionAnticipada(guardada);
         }
     }
 
@@ -499,43 +494,6 @@ public class ReservaService {
         }
     }
 
-    private void notificarReservaAsignada(Reserva reserva) {
-
-        Usuario profesor = reserva.getSolicitante();
-
-        String titulo = "Nueva reserva asignada";
-
-        String mensaje =
-                "Se te asignó una nueva reserva para "
-                        + descripcionDestino(reserva)
-                        + ", en el espacio "
-                        + reserva.getEspacio().getNombre()
-                        + ", desde el "
-                        + reserva.getDiaDeInicio()
-                        + " hasta el "
-                        + reserva.getDiaDeFin()
-                        + ".";
-
-        String claveUnica =
-                "RESERVA_ASIGNADA:"
-                        + reserva.getId()
-                        + ":"
-                        + profesor.getId();
-
-        eventPublisher.publishEvent(
-                new NotificacionEvent(
-                        profesor.getId(),
-                        TipoNotificacion.RESERVA_ASIGNADA,
-                        titulo,
-                        mensaje,
-                        TipoReferenciaNotificacion.RESERVA,
-                        reserva.getId(),
-                        null,
-                        claveUnica
-                )
-        );
-    }
-
     private boolean esFinalizacionAnticipada(Reserva reserva) {
 
         LocalDateTime ahora = LocalDateTime.now();
@@ -548,45 +506,4 @@ public class ReservaService {
                 && reserva.getHoraDeFin().isAfter(ahora.toLocalTime());
     }
 
-    private void notificarFinalizacionAnticipada(Reserva reserva) {
-
-        Usuario profesor = reserva.getSolicitante();
-
-        String titulo = "Reserva finalizada anticipadamente";
-
-        String mensaje =
-                "La reserva para "
-                        + descripcionDestino(reserva)
-                        + " en el espacio "
-                        + reserva.getEspacio().getNombre()
-                        + " fue finalizada anticipadamente por un usuario autorizado. "
-                        + "La fecha de finalización prevista era "
-                        + reserva.getDiaDeFin()
-                        + ".";
-
-        String claveUnica =
-                "RESERVA_FINALIZADA_ANTICIPADAMENTE:"
-                        + reserva.getId()
-                        + ":"
-                        + profesor.getId();
-
-        eventPublisher.publishEvent(
-                new NotificacionEvent(
-                        profesor.getId(),
-                        TipoNotificacion.RESERVA_FINALIZADA_ANTICIPADAMENTE,
-                        titulo,
-                        mensaje,
-                        TipoReferenciaNotificacion.RESERVA,
-                        reserva.getId(),
-                        null,
-                        claveUnica
-                )
-        );
-    }
-
-    private String descripcionDestino(Reserva reserva) {
-        return reserva.getEvento() != null
-                ? "el evento " + reserva.getEvento().getNombre()
-                : "la comisión " + reserva.getComision().getNombre();
-    }
 }

@@ -31,16 +31,19 @@ public class EventoService {
     private final EventoRepository eventoRepository;
     private final UsuarioRepository usuarioRepository;
     private final ReservaRepository reservaRepository;
+    private final ReservaNotificacionService reservaNotificacionService;
 
 
     public EventoService(
             EventoRepository eventoRepository,
             UsuarioRepository usuarioRepository,
-            ReservaRepository reservaRepository
+            ReservaRepository reservaRepository,
+            ReservaNotificacionService reservaNotificacionService
     ) {
         this.eventoRepository = eventoRepository;
         this.usuarioRepository = usuarioRepository;
         this.reservaRepository = reservaRepository;
+        this.reservaNotificacionService = reservaNotificacionService;
     }
 
 
@@ -366,8 +369,12 @@ public class EventoService {
                 .filter(reserva -> tieneOcurrenciaVigenteOFutura(reserva, hoy, horaActual))
                 .toList();
 
-        reservasVigentesOFuturas.forEach(reserva -> reserva.setSolicitante(nuevoOrganizador));
+        reservasVigentesOFuturas.forEach(reserva -> {
+            reservaNotificacionService.notificarReservaFinalizadaPorReasignacion(reserva);
+            reserva.setSolicitante(nuevoOrganizador);
+        });
         reservaRepository.saveAll(reservasVigentesOFuturas);
+        reservasVigentesOFuturas.forEach(reservaNotificacionService::notificarReservaReasignada);
     }
 
     private boolean tieneOcurrenciaVigenteOFutura(Reserva reserva, LocalDate hoy, LocalTime horaActual) {
