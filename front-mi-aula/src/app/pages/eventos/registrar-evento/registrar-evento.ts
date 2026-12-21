@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectorRef,
   Component,
+  HostListener,
   OnInit,
   inject
 } from '@angular/core';
@@ -119,6 +120,19 @@ export class RegistrarEvento implements OnInit {
   }
 
 
+  @HostListener('document:click', ['$event'])
+  cerrarBuscadorAlHacerClicFuera(event: MouseEvent): void {
+    if (
+      event.target instanceof Element &&
+      !event.target.closest('.buscador-organizador')
+    ) {
+      this.mostrarOpciones = false;
+      this.usuariosFiltrados = [];
+      this.cdr.detectChanges();
+    }
+  }
+
+
   // ============================================================
   // CARGAR USUARIOS DEL SISTEMA
   // ============================================================
@@ -196,11 +210,10 @@ export class RegistrarEvento implements OnInit {
 
 
     if (!texto) {
-
-      this.usuariosFiltrados = [];
-
-      this.mostrarOpciones = false;
-
+      this.usuariosFiltrados = this.usuarios
+        .filter(usuario => usuario.activo !== false)
+        .slice(0, 8);
+      this.mostrarOpciones = this.usuariosFiltrados.length > 0;
       return;
     }
 

@@ -50,6 +50,124 @@ form {
   font-size: 0.9rem;
 }
 
+.buscador-comision,
+.buscador-espacio {
+  position: relative;
+}
+
+.lista-comisiones,
+.lista-espacios {
+  position: absolute;
+  top: 78px;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 260px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #c8d7e8;
+  border-radius: 6px;
+  box-shadow: 0 6px 16px rgba(15, 50, 90, 0.15);
+}
+
+.opcion-comision,
+.opcion-espacio {
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border: 0;
+  border-bottom: 1px solid #e3ebf3;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+.opcion-comision:last-child,
+.opcion-espacio:last-child {
+  border-bottom: 0;
+}
+
+.opcion-comision:hover,
+.opcion-espacio:hover {
+  background: #edf4fb;
+}
+
+.comision-nombre,
+.espacio-nombre {
+  color: #213547;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.comision-detalle,
+.espacio-detalle {
+  margin-top: 0.2rem;
+  color: #52677d;
+  font-size: 0.8rem;
+}
+
+.sin-resultados {
+  margin-top: 0.2rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #c8d7e8;
+  border-radius: 6px;
+  background: #f8fbff;
+  color: #52677d;
+  font-size: 0.85rem;
+}
+
+.entidad-seleccionada {
+  margin-top: 0.2rem;
+  padding: 0.8rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  border: 1px solid #c8d7e8;
+  border-left: 4px solid #2563a6;
+  border-radius: 6px;
+  background: #edf4fb;
+}
+
+.entidad-seleccionada > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.entidad-etiqueta {
+  color: #2563a6;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.entidad-seleccionada strong {
+  color: #213547;
+  font-size: 0.95rem;
+}
+
+.entidad-seleccionada span:not(.entidad-etiqueta) {
+  color: #52677d;
+  font-size: 0.8rem;
+}
+
+.btn-cambiar-entidad {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid #608bc1;
+  border-radius: 4px;
+  background: #fff;
+  color: #2563a6;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 input[type="date"],
 input[type="time"],
 select,

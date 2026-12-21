@@ -22,6 +22,16 @@
 
       </div>
 
+      <div class="gestion-header-actions">
+        <button
+          type="button"
+          class="btn-volver"
+          (click)="cancelar()"
+          [disabled]="guardando">
+          ← Volver
+        </button>
+      </div>
+
     </div>
 
 
@@ -98,26 +108,35 @@
 
       </div>
 
-      <div class="campo">
+      <div class="campo buscador-carrera">
 
         <label for="carrera">
           Carrera (opcional)
         </label>
 
-        <select
+        <input
           id="carrera"
+          type="text"
           name="carrera"
-          [(ngModel)]="carreraId"
-          [disabled]="cargandoCarreras || guardando">
-          <option [ngValue]="null">
-            {{ cargandoCarreras ? 'Cargando carreras...' : 'Sin asignar' }}
-          </option>
-          <option
-            *ngFor="let carrera of carreras"
-            [ngValue]="+carrera.id">
-            {{ carrera.nombre }}
-          </option>
-        </select>
+          [(ngModel)]="carreraTexto"
+          (input)="buscarCarreras()"
+          (focus)="buscarCarreras()"
+          [disabled]="cargandoCarreras || guardando"
+          autocomplete="off"
+          [placeholder]="cargandoCarreras ? 'Cargando carreras...' : 'Buscar carrera'">
+
+        @if (mostrarOpcionesCarreras) {
+          <div class="lista-carreras">
+            @for (carrera of carrerasFiltradas; track carrera.id) {
+              <button
+                type="button"
+                class="opcion-carrera"
+                (click)="seleccionarCarrera(carrera)">
+                {{ carrera.nombre }}
+              </button>
+            }
+          </div>
+        }
 
         <small *ngIf="errorCargaCarreras" class="mensaje-error">
           {{ errorCargaCarreras }}
@@ -129,18 +148,6 @@
       <!-- ACCIONES -->
 
       <div class="acciones">
-
-        <button
-          type="button"
-          class="btn-cancelar"
-          (click)="cancelar()"
-          [disabled]="guardando">
-
-          ← Volver
-
-        </button>
-
-
         <button
           type="button"
           class="btn-guardar"

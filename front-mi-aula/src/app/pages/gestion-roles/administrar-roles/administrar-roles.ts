@@ -216,7 +216,7 @@ export class AdministrarRoles implements OnDestroy, OnInit {
     if (seleccionado) {
       this.permisosEditados.add(permiso);
       if (permiso === 'SOLICITUD_CREAR') {
-        for (const permisoRelacionado of ['SOLICITUD_ME', 'COMISION_ME', 'RESERVA_ME']) {
+        for (const permisoRelacionado of ['SOLICITUD_ME', 'COMISION_ME', 'RESERVA_ME', 'EVENTO_ME']) {
           if (this.permisosDisponibles.includes(permisoRelacionado)) {
             this.permisosEditados.add(permisoRelacionado);
           }
@@ -242,6 +242,9 @@ export class AdministrarRoles implements OnDestroy, OnInit {
       }
     } else {
       this.permisosEditados.delete(permiso);
+      if (permiso === 'SOLICITUD_CREAR') {
+        this.permisosEditados.delete('SOLICITUD_ME');
+      }
       if (permiso === 'SOLICITUD_BDD') {
         this.permisosEditados.delete('SOLICITUD_PROCESAR');
       } else if (permiso.endsWith('_BDD')) {

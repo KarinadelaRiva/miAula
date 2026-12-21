@@ -43,19 +43,50 @@
         </div>
 
         <div class="form-row" *ngIf="form.get('tipo_reserva')?.value === 'COMISION'">
-          <div class="form-group">
+          <div class="form-group buscador-comision">
             <label for="profesor">Profesor</label>
-            <select
+            <input
               id="profesor"
+              type="text"
               class="form-control"
-              formControlName="profesor_id"
-              (change)="onProfesorChange()"
+              [(ngModel)]="profesorTexto"
+              [ngModelOptions]="{ standalone: true }"
+              (input)="buscarProfesores()"
+              (focus)="buscarProfesores()"
+              (click)="abrirProfesores()"
+              autocomplete="off"
+              placeholder="Buscar profesor por nombre o apellido"
             >
-              <option [ngValue]="null">-- Seleccione --</option>
-              <option *ngFor="let profesor of profesores" [ngValue]="profesor.id">
-                {{ profesor.apellido }}, {{ profesor.nombre }}
-              </option>
-            </select>
+
+            <div *ngIf="mostrarOpcionesProfesores" class="lista-comisiones">
+              <button
+                *ngFor="let profesor of profesoresFiltrados"
+                type="button"
+                class="opcion-comision"
+                (click)="seleccionarProfesor(profesor)"
+              >
+                <span class="comision-nombre">
+                  {{ profesor.nombre }} {{ profesor.apellido }}
+                </span>
+                <span class="comision-detalle">{{ profesor.email }}</span>
+              </button>
+            </div>
+
+            <div
+              *ngIf="profesorTexto.trim().length > 0 && !mostrarOpcionesProfesores && !profesorSeleccionadoBuscado"
+              class="sin-resultados"
+            >
+              No se encontraron profesores.
+            </div>
+
+            <div *ngIf="profesorSeleccionadoBuscado" class="entidad-seleccionada">
+              <div>
+                <span class="entidad-etiqueta">Profesor seleccionado</span>
+                <strong>{{ profesorSeleccionadoBuscado.nombre }} {{ profesorSeleccionadoBuscado.apellido }}</strong>
+              </div>
+              <button type="button" class="btn-cambiar-entidad" (click)="quitarProfesor()">Cambiar</button>
+            </div>
+
             <span
               *ngIf="form.get('profesor_id')?.touched && form.get('profesor_id')?.hasError('required')"
               class="error-message"
@@ -66,7 +97,7 @@
 
           <div class="form-group">
             <label for="comision">Comisión</label>
-            <select id="comision" class="form-control" formControlName="comision_id">
+            <select id="comision" class="form-control" formControlName="comision_id" (change)="onComisionChange()">
               <option [ngValue]="null">-- Seleccione --</option>
               <option *ngFor="let comision of comisionesDisponibles" [ngValue]="comision.id">
                 {{ comision.nombre }} ({{ comision.cantidadEstudiantes }} alumnos)
@@ -87,7 +118,7 @@
         <div class="form-row single" *ngIf="form.get('tipo_reserva')?.value === 'EVENTO'">
           <div class="form-group">
             <label for="evento">Evento</label>
-            <select id="evento" class="form-control" formControlName="evento_id">
+            <select id="evento" class="form-control" formControlName="evento_id" (change)="onEventoChange()">
               <option [ngValue]="null">-- Seleccione un evento --</option>
               <option *ngFor="let evento of eventos" [ngValue]="evento.id">
                 {{ evento.codigo }} — {{ evento.nombre }}
@@ -134,14 +165,66 @@
         </div>
 
         <div class="form-row">
-          <div class="form-group">
+          <div class="form-group buscador-espacio">
             <label for="espacio">Espacio solicitado</label>
-            <select id="espacio" class="form-control" formControlName="nuevo_espacio_id">
-              <option [ngValue]="null">-- Seleccione --</option>
-              <option *ngFor="let espacio of espacios" [ngValue]="espacio.id">
-                {{ espacio.nombre }} (capacidad: {{ espacio.capacidad }} alumnos)
-              </option>
-            </select>
+            <input
+              id="espacio"
+              type="text"
+              class="form-control"
+              [(ngModel)]="espacioTexto"
+              [ngModelOptions]="{ standalone: true }"
+              (input)="buscarEspacios()"
+              (focus)="buscarEspacios()"
+              (click)="abrirEspacios()"
+              autocomplete="off"
+              placeholder="Buscar espacio por nombre"
+            >
+
+            <div *ngIf="mostrarOpcionesEspacios" class="lista-espacios">
+              <button
+                *ngFor="let espacio of espaciosFiltradosBusqueda"
+                type="button"
+                class="opcion-espacio"
+                (click)="seleccionarEspacio(espacio)"
+              >
+                <span class="espacio-nombre">{{ espacio.nombre }}</span>
+                <span class="espacio-detalle">
+                  Piso {{ espacio.nroPiso }} · capacidad: {{ espacio.capacidad }} personas
+                </span>
+              </button>
+            </div>
+
+            <div
+              *ngIf="espacioTexto.trim().length > 0 && !mostrarOpcionesEspacios && !espacioSeleccionadoBuscado"
+              class="sin-resultados"
+            >
+              No se encontraron espacios compatibles.
+            </div>
+
+            <div *ngIf="espacioSeleccionadoBuscado" class="entidad-seleccionada">
+              <div>
+                <span class="entidad-etiqueta">Espacio seleccionado</span>
+                <strong>{{ espacioSeleccionadoBuscado.nombre }}</strong>
+                <span>Piso {{ espacioSeleccionadoBuscado.nroPiso }} · capacidad: {{ espacioSeleccionadoBuscado.capacidad }} personas</span>
+              </div>
+              <button type="button" class="btn-cambiar-entidad" (click)="quitarEspacio()">Cambiar</button>
+            </div>
+            <p
+              *ngIf="comisionSeleccionada && espaciosFiltrados.length === 0"
+              class="error-message"
+              role="status"
+            >
+              No hay espacios activos con capacidad suficiente para los
+              {{ comisionSeleccionada.cantidadEstudiantes }} alumnos.
+            </p>
+            <p
+              *ngIf="eventoSeleccionado && espaciosFiltrados.length === 0"
+              class="error-message"
+              role="status"
+            >
+              No hay espacios activos con capacidad suficiente para los
+              {{ eventoSeleccionado.participantesMaximos }} participantes.
+            </p>
             <p
               *ngIf="comisionSeleccionada && espacioSeleccionado
                 && comisionSeleccionada.cantidadEstudiantes > espacioSeleccionado.capacidad"

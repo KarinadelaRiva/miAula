@@ -60,14 +60,47 @@
 
 			@if (form.get('tipo_reserva')?.value === 'COMISION') {
 			<div class="form-row">
-				<div class="form-group">
+				<div class="form-group buscador-comision">
 					<label for="comision">Comisión</label>
-					<select id="comision" class="form-control" formControlName="comision_id" (change)="onComisionChange()">
-						<option [ngValue]="null">-- Seleccione --</option>
-						@for (c of comisiones; track c.id) {
-							<option [value]="c.id">{{c.nombre}} ({{c.cantidadEstudiantes}} alumnos)</option>
-						}
-					</select>
+					<input
+						id="comision"
+						type="text"
+						class="form-control"
+						[(ngModel)]="comisionTexto"
+						[ngModelOptions]="{ standalone: true }"
+						(input)="buscarComisiones()"
+						(focus)="buscarComisiones()"
+						(click)="abrirComisiones()"
+						autocomplete="off"
+						placeholder="Buscar comisión por nombre">
+
+					@if (mostrarOpcionesComisiones) {
+						<div class="lista-comisiones">
+							@for (comision of comisionesFiltradas; track comision.id) {
+								<button type="button" class="opcion-comision" (click)="seleccionarComision(comision)">
+									<span class="comision-nombre">{{ comision.nombre }}</span>
+									<span class="comision-detalle">
+										{{ comision.materiaNombre }} · {{ comision.cantidadEstudiantes }} alumnos
+									</span>
+								</button>
+							}
+						</div>
+					}
+
+					@if (comisionTexto.trim().length > 0 && !mostrarOpcionesComisiones && !comisionSeleccionadaBuscada) {
+						<div class="sin-resultados">No se encontraron comisiones.</div>
+					}
+
+					@if (comisionSeleccionadaBuscada) {
+						<div class="entidad-seleccionada">
+							<div>
+								<span class="entidad-etiqueta">Comisión seleccionada</span>
+								<strong>{{ comisionSeleccionadaBuscada.nombre }}</strong>
+								<span>{{ comisionSeleccionadaBuscada.materiaNombre }} · {{ comisionSeleccionadaBuscada.cantidadEstudiantes }} alumnos</span>
+							</div>
+							<button type="button" class="btn-cambiar-entidad" (click)="quitarComision()">Cambiar</button>
+						</div>
+					}
 					@if (form.get('comision_id')?.touched && form.get('comision_id')?.hasError('required')) {
 						<span class="error-message">La comisión es requerida.</span>
 					}
@@ -134,16 +167,47 @@
 			}
 
 			<div class="form-row">
-				<div class="form-group">
+				<div class="form-group buscador-espacio">
 					<label for="espacio">Espacio solicitado</label>
-					<select id="espacio" class="form-control" formControlName="nuevo_espacio_id">
-						<option [ngValue]="null">-- Seleccione --</option>
-						@for (e of espaciosFiltrados; track e.id) {
-							<option [value]="e.id">
-								{{ e.nombre }} (capacidad: {{ e.capacidad }} personas)
-							</option>
-						}
-					</select>
+					<input
+						id="espacio"
+						type="text"
+						class="form-control"
+						[(ngModel)]="espacioTexto"
+						[ngModelOptions]="{ standalone: true }"
+						(input)="buscarEspacios()"
+						(focus)="buscarEspacios()"
+						(click)="abrirEspacios()"
+						autocomplete="off"
+						placeholder="Buscar espacio por nombre">
+
+					@if (mostrarOpcionesEspacios) {
+						<div class="lista-espacios">
+							@for (espacio of espaciosFiltradosBusqueda; track espacio.id) {
+								<button type="button" class="opcion-espacio" (click)="seleccionarEspacio(espacio)">
+									<span class="espacio-nombre">{{ espacio.nombre }}</span>
+									<span class="espacio-detalle">
+										Piso {{ espacio.nroPiso }} · capacidad: {{ espacio.capacidad }} personas
+									</span>
+								</button>
+							}
+						</div>
+					}
+
+					@if (espacioTexto.trim().length > 0 && !mostrarOpcionesEspacios && !espacioSeleccionadoBuscado) {
+						<div class="sin-resultados">No se encontraron espacios compatibles.</div>
+					}
+
+					@if (espacioSeleccionadoBuscado) {
+						<div class="entidad-seleccionada">
+							<div>
+								<span class="entidad-etiqueta">Espacio seleccionado</span>
+								<strong>{{ espacioSeleccionadoBuscado.nombre }}</strong>
+								<span>Piso {{ espacioSeleccionadoBuscado.nroPiso }} · capacidad: {{ espacioSeleccionadoBuscado.capacidad }} personas</span>
+							</div>
+							<button type="button" class="btn-cambiar-entidad" (click)="quitarEspacio()">Cambiar</button>
+						</div>
+					}
 					@if (form.get('tipo_reserva')?.value === 'COMISION' && comisionSeleccionada && espaciosFiltrados.length === 0) {
 						<span class="error-message" role="status">
 							No hay espacios activos con capacidad suficiente para los {{ comisionSeleccionada.cantidadEstudiantes }} alumnos.

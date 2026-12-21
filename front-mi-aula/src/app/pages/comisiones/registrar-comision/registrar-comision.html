@@ -94,31 +94,33 @@
       </div>
 
 
-      <div class="campo">
+      <div class="campo buscador-carrera">
 
         <label for="carrera">
           Carrera
         </label>
 
-        <select
+        <input
           id="carrera"
-          formControlName="carrera_id"
-          (change)="onCarreraChange(form.controls.carrera_id.value)"
+          type="text"
+          [(ngModel)]="textoCarrera"
+          [ngModelOptions]="{ standalone: true }"
+          (input)="buscarCarreras()"
+          (focus)="buscarCarreras()"
+          autocomplete="off"
+          placeholder="Buscar carrera"
+          [class.invalid]="form.controls.carrera_id.touched && form.controls.carrera_id.invalid"
           aria-label="Carrera">
 
-          <option [ngValue]="null">
-            Seleccionar carrera
-          </option>
-
-          <option
-            *ngFor="let carrera of carreras"
-            [ngValue]="+carrera.id">
-
-            {{ carrera.nombre }}
-
-          </option>
-
-        </select>
+        @if (mostrarCarreras) {
+          <div class="lista-buscador">
+            @for (carrera of carrerasFiltradas; track carrera.id) {
+              <button type="button" class="opcion-buscador" (click)="seleccionarCarrera(carrera)">
+                {{ carrera.nombre }}
+              </button>
+            }
+          </div>
+        }
         @if (form.controls.carrera_id.touched && form.controls.carrera_id.invalid) {
           <span class="error">Seleccioná una carrera</span>
         }
@@ -132,30 +134,34 @@
       </div>
 
 
-      <div class="campo">
+      <div class="campo buscador-asignatura">
 
         <label for="asignatura">
           Asignatura
         </label>
 
-        <select
+        <input
           id="asignatura"
-          formControlName="asignatura_id"
+          type="text"
+          [(ngModel)]="textoAsignatura"
+          [ngModelOptions]="{ standalone: true }"
+          (input)="buscarAsignaturas()"
+          (focus)="buscarAsignaturas()"
+          [disabled]="!form.controls.carrera_id.value"
+          autocomplete="off"
+          placeholder="Buscar asignatura"
+          [class.invalid]="form.controls.asignatura_id.touched && form.controls.asignatura_id.invalid"
           aria-label="Asignatura">
 
-          <option [ngValue]="null">
-            Seleccionar asignatura
-          </option>
-
-          <option
-            *ngFor="let asignatura of asignaturas"
-            [ngValue]="+asignatura.id">
-
-            {{ asignatura.nombre }}
-
-          </option>
-
-        </select>
+        @if (mostrarAsignaturas) {
+          <div class="lista-buscador">
+            @for (asignatura of asignaturasFiltradas; track asignatura.id) {
+              <button type="button" class="opcion-buscador" (click)="seleccionarAsignatura(asignatura)">
+                {{ asignatura.nombre }}
+              </button>
+            }
+          </div>
+        }
         @if (form.controls.asignatura_id.touched && form.controls.asignatura_id.invalid) {
           <span class="error">Seleccioná una asignatura</span>
         }
@@ -169,31 +175,34 @@
       </div>
 
 
-      <div class="campo">
+      <div class="campo buscador-profesor">
 
         <label for="profesor">
           Profesor
         </label>
 
-        <select
+        <input
           id="profesor"
-          formControlName="usuario_profesor_id"
+          type="text"
+          [(ngModel)]="textoProfesor"
+          [ngModelOptions]="{ standalone: true }"
+          (input)="buscarProfesores()"
+          (focus)="buscarProfesores()"
+          autocomplete="off"
+          placeholder="Buscar profesor"
+          [class.invalid]="form.controls.usuario_profesor_id.touched && form.controls.usuario_profesor_id.invalid"
           aria-label="Profesor">
 
-          <option [ngValue]="null">
-            Seleccionar profesor
-          </option>
-
-          <option
-            *ngFor="let profesor of profesores"
-            [ngValue]="+profesor.id">
-
-            {{ profesor.apellido }},
-            {{ profesor.nombre }}
-
-          </option>
-
-        </select>
+        @if (mostrarProfesores) {
+          <div class="lista-buscador">
+            @for (profesor of profesoresFiltrados; track profesor.id) {
+              <button type="button" class="opcion-buscador" (click)="seleccionarProfesor(profesor)">
+                <strong>{{ profesor.apellido }}, {{ profesor.nombre }}</strong>
+                <small>{{ profesor.email }}</small>
+              </button>
+            }
+          </div>
+        }
         @if (form.controls.usuario_profesor_id.touched &&
              form.controls.usuario_profesor_id.invalid) {
           <span class="error">Seleccioná un profesor</span>

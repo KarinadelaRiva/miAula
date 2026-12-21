@@ -21,6 +21,10 @@
    ============================================================ */
 
 .encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   margin-bottom: 1rem;
   padding: 1rem 1.25rem;
 
@@ -54,6 +58,32 @@
   color: #fff;
 
   opacity: 0.86;
+}
+
+.encabezado-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-volver {
+  padding: 0.55rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 4px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-volver:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.btn-volver:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 
@@ -391,18 +421,6 @@ form {
   font-weight: 700;
 
   cursor: pointer;
-}
-
-.btn-cancelar {
-  border: 1px solid #c8d7e8 !important;
-
-  background: #fff;
-
-  color: #52677d;
-}
-
-.btn-cancelar:hover {
-  background: #edf4fb;
 }
 
 .btn-guardar {

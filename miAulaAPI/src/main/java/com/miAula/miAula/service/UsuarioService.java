@@ -106,6 +106,7 @@ public class UsuarioService implements UserDetailsService {
                         .id(usuario.getId())
                         .nombre(usuario.getNombre())
                         .apellido(usuario.getApellido())
+                        .email(usuario.getEmail())
                         .build())
                 .toList();
     }

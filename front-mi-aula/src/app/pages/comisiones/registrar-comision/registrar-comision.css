@@ -103,6 +103,58 @@
   color: #829ab1;
 }
 
+.buscador-carrera,
+.buscador-asignatura,
+.buscador-profesor {
+  position: relative;
+}
+
+.lista-buscador {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid #c8d7e8;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 6px 16px rgba(15, 50, 90, 0.15);
+}
+
+.opcion-buscador {
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  border: 0;
+  border-bottom: 1px solid #edf2f7;
+  color: #213547;
+  background: #fff;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.opcion-buscador:last-child {
+  border-bottom: 0;
+}
+
+.opcion-buscador:hover,
+.opcion-buscador:focus {
+  background: #edf4fb;
+  outline: none;
+}
+
+.opcion-buscador strong,
+.opcion-buscador small {
+  display: block;
+}
+
+.opcion-buscador small {
+  margin-top: 0.2rem;
+  color: #52677d;
+}
+
 .campo .error {
   min-height: 1rem;
   color: #c0392b;
@@ -110,7 +162,8 @@
 }
 
 .campo input.ng-invalid.ng-touched,
-.campo select.ng-invalid.ng-touched {
+.campo select.ng-invalid.ng-touched,
+.campo input.invalid {
   border-color: #c0392b;
 }
 

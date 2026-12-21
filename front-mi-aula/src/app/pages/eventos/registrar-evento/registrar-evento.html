@@ -7,11 +7,22 @@
          ====================================================== -->
 
     <div class="encabezado">
-      <h2>Registrar Evento</h2>
-      <p>
-        Completá los datos del evento y seleccioná un usuario
-        del sistema como organizador.
-      </p>
+      <div>
+        <h2>Registrar Evento</h2>
+        <p>
+          Completá los datos del evento y seleccioná un usuario
+          del sistema como organizador.
+        </p>
+      </div>
+      <div class="encabezado-actions">
+        <button
+          type="button"
+          class="btn-volver"
+          (click)="cancelar()"
+          [disabled]="guardando">
+          ← Volver
+        </button>
+      </div>
     </div>
 
 
@@ -313,18 +324,6 @@
            ==================================================== -->
 
       <div class="acciones">
-
-        <button
-          type="button"
-          class="btn-cancelar"
-          (click)="cancelar()"
-          [disabled]="guardando">
-
-          Cancelar
-
-        </button>
-
-
         <button
           type="submit"
           class="btn-guardar"

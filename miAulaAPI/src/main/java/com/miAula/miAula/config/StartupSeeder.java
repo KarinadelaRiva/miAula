@@ -48,8 +48,8 @@ public class StartupSeeder implements ApplicationRunner {
             EntityManager entityManager,
             UsuarioRepository usuarioRepository,
             PasswordEncoder passwordEncoder,
-            @Value("${MIAULA_ADMIN_EMAIL:admin@gmail.com}") String adminEmail,
-            @Value("${MIAULA_ADMIN_PASSWORD:admin}") String adminPassword) {
+            @Value("${MIAULA_ADMIN_EMAIL}") String adminEmail,
+            @Value("${MIAULA_ADMIN_PASSWORD}") String adminPassword) {
         this.entityManager = entityManager;
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;

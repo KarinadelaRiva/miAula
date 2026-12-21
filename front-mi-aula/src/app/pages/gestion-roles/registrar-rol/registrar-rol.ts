@@ -112,7 +112,7 @@ export class RegistrarRol implements OnInit {
     if (seleccionado) {
       this.permisosSeleccionados.add(permiso);
       if (permiso === 'SOLICITUD_CREAR') {
-        for (const permisoRelacionado of ['SOLICITUD_ME', 'COMISION_ME', 'RESERVA_ME']) {
+        for (const permisoRelacionado of ['SOLICITUD_ME', 'COMISION_ME', 'RESERVA_ME', 'EVENTO_ME']) {
           if (this.permisosDisponibles.includes(permisoRelacionado)) {
             this.permisosSeleccionados.add(permisoRelacionado);
           }
@@ -138,6 +138,9 @@ export class RegistrarRol implements OnInit {
       }
     } else {
       this.permisosSeleccionados.delete(permiso);
+      if (permiso === 'SOLICITUD_CREAR') {
+        this.permisosSeleccionados.delete('SOLICITUD_ME');
+      }
       if (permiso === 'SOLICITUD_BDD') {
         this.permisosSeleccionados.delete('SOLICITUD_PROCESAR');
       } else if (permiso.endsWith('_BDD')) {

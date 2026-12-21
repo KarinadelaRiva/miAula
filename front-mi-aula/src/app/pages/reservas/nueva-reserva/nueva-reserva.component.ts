@@ -1,9 +1,10 @@
-import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   AbstractControl,
   FormBuilder,
   FormGroup,
+  FormsModule,
   ReactiveFormsModule,
   ValidationErrors,
   ValidatorFn,
@@ -28,7 +29,7 @@ interface RecursoSeleccionable extends RecursoDisponible {
 @Component({
   selector: 'app-nueva-reserva',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule],
   templateUrl: './nueva-reserva.component.html',
   styleUrl: '../../solicitud/nueva/nueva.css'
 })
@@ -48,6 +49,14 @@ export class NuevaReservaComponent implements OnInit, OnDestroy {
   comisiones: Comision[] = [];
   eventos: Evento[] = [];
   espacios: Espacio[] = [];
+  profesoresFiltrados: Profesor[] = [];
+  profesorSeleccionadoBuscado: Profesor | null = null;
+  profesorTexto = '';
+  mostrarOpcionesProfesores = false;
+  espaciosFiltradosBusqueda: Espacio[] = [];
+  espacioSeleccionadoBuscado: Espacio | null = null;
+  espacioTexto = '';
+  mostrarOpcionesEspacios = false;
   recursosDisponibles: RecursoSeleccionable[] = [];
   disponibilidadConsultada = false;
   cargandoRecursos = false;
@@ -105,6 +114,23 @@ export class NuevaReservaComponent implements OnInit, OnDestroy {
     this.disponibilidadSubject.complete();
   }
 
+  @HostListener('document:click', ['$event'])
+  cerrarBuscadoresAlHacerClicFuera(event: MouseEvent): void {
+    if (!(event.target instanceof Element)) {
+      return;
+    }
+
+    if (!event.target.closest('.buscador-comision')) {
+      this.mostrarOpcionesProfesores = false;
+      this.profesoresFiltrados = [];
+    }
+
+    if (!event.target.closest('.buscador-espacio')) {
+      this.mostrarOpcionesEspacios = false;
+      this.espaciosFiltradosBusqueda = [];
+    }
+  }
+
   programarConsultaRecursos(): void {
     this.consultaDisponibilidadId++;
     this.cargandoRecursos = true;
@@ -146,6 +172,23 @@ export class NuevaReservaComponent implements OnInit, OnDestroy {
   get eventoSeleccionado(): Evento | undefined {
     const eventoId = Number(this.form?.get('evento_id')?.value);
     return this.eventos.find(evento => evento.id === eventoId);
+  }
+
+  get espaciosFiltrados(): Espacio[] {
+    const tipo = this.form?.get('tipo_reserva')?.value;
+    const cantidadRequerida = tipo === 'COMISION'
+      ? this.comisionSeleccionada?.cantidadEstudiantes
+      : tipo === 'EVENTO'
+        ? this.eventoSeleccionado?.participantesMaximos
+        : undefined;
+
+    if (cantidadRequerida == null) {
+      return [];
+    }
+
+    return this.espacios.filter(espacio =>
+      espacio.capacidad >= cantidadRequerida
+    );
   }
 
   get errorEspacioReservado(): boolean {
@@ -223,8 +266,168 @@ export class NuevaReservaComponent implements OnInit, OnDestroy {
   }
 
   onProfesorChange(): void {
-    const primeraComision = this.comisionesDisponibles[0];
-    this.form.patchValue({ comision_id: primeraComision?.id ?? null });
+    this.form.patchValue({ comision_id: null });
+    this.form.patchValue({ nuevo_espacio_id: null });
+    this.sincronizarEspacioSeleccionado();
+    this.limpiarEspacioIncompatible();
+  }
+
+  buscarProfesores(): void {
+    const textoEscrito = this.profesorTexto;
+    const texto = textoEscrito.trim().toLowerCase();
+
+    if (
+      this.profesorSeleccionadoBuscado &&
+      textoEscrito !== this.obtenerTextoProfesor(this.profesorSeleccionadoBuscado)
+    ) {
+      this.profesorSeleccionadoBuscado = null;
+      this.form.patchValue({ profesor_id: null, comision_id: null });
+    }
+
+    if (!texto) {
+      this.profesoresFiltrados = [...this.profesores];
+      this.mostrarOpcionesProfesores = this.profesoresFiltrados.length > 0;
+      return;
+    }
+
+    this.profesoresFiltrados = this.profesores
+      .filter(profesor => {
+        const nombre = profesor.nombre?.toLowerCase() ?? '';
+        const apellido = profesor.apellido?.toLowerCase() ?? '';
+        const nombreCompleto = `${nombre} ${apellido}`;
+        const apellidoNombre = `${apellido} ${nombre}`;
+        const email = profesor.email?.toLowerCase() ?? '';
+
+        return nombre.includes(texto)
+          || apellido.includes(texto)
+          || nombreCompleto.includes(texto)
+          || apellidoNombre.includes(texto)
+          || email.includes(texto);
+      })
+      .slice(0, 8);
+
+    this.mostrarOpcionesProfesores = this.profesoresFiltrados.length > 0;
+  }
+
+  abrirProfesores(): void {
+    this.profesorSeleccionadoBuscado = null;
+    this.profesorTexto = '';
+    this.form.patchValue({ profesor_id: null, comision_id: null });
+    this.profesoresFiltrados = [...this.profesores];
+    this.mostrarOpcionesProfesores = this.profesoresFiltrados.length > 0;
+  }
+
+  seleccionarProfesor(profesor: Profesor): void {
+    this.profesorSeleccionadoBuscado = profesor;
+    this.profesorTexto = this.obtenerTextoProfesor(profesor);
+    this.form.patchValue({ profesor_id: profesor.id, comision_id: null });
+    this.form.get('profesor_id')?.markAsDirty();
+    this.form.get('profesor_id')?.markAsTouched();
+    this.profesoresFiltrados = [];
+    this.mostrarOpcionesProfesores = false;
+  }
+
+  quitarProfesor(marcarTocado = true): void {
+    this.profesorSeleccionadoBuscado = null;
+    this.profesorTexto = '';
+    this.profesoresFiltrados = [];
+    this.mostrarOpcionesProfesores = false;
+    this.form.patchValue({ profesor_id: null, comision_id: null });
+    if (marcarTocado) {
+      this.form.get('profesor_id')?.markAsDirty();
+      this.form.get('profesor_id')?.markAsTouched();
+    }
+  }
+
+  buscarEspacios(): void {
+    const textoEscrito = this.espacioTexto;
+    const texto = textoEscrito.trim().toLowerCase();
+
+    if (
+      this.espacioSeleccionadoBuscado &&
+      textoEscrito !== this.obtenerTextoEspacio(this.espacioSeleccionadoBuscado)
+    ) {
+      this.espacioSeleccionadoBuscado = null;
+      this.form.patchValue({ nuevo_espacio_id: null });
+    }
+
+    if (!texto) {
+      this.espaciosFiltradosBusqueda = [...this.espaciosFiltrados];
+      this.mostrarOpcionesEspacios = this.espaciosFiltradosBusqueda.length > 0;
+      return;
+    }
+
+    this.espaciosFiltradosBusqueda = this.espaciosFiltrados
+      .filter(espacio =>
+        (espacio.nombre?.toLowerCase() ?? '').includes(texto)
+      )
+      .slice(0, 8);
+
+    this.mostrarOpcionesEspacios = this.espaciosFiltradosBusqueda.length > 0;
+  }
+
+  abrirEspacios(): void {
+    this.espacioSeleccionadoBuscado = null;
+    this.espacioTexto = '';
+    this.form.patchValue({ nuevo_espacio_id: null });
+    this.espaciosFiltradosBusqueda = [...this.espaciosFiltrados];
+    this.mostrarOpcionesEspacios = this.espaciosFiltradosBusqueda.length > 0;
+  }
+
+  seleccionarEspacio(espacio: Espacio): void {
+    this.espacioSeleccionadoBuscado = espacio;
+    this.espacioTexto = this.obtenerTextoEspacio(espacio);
+    this.form.patchValue({ nuevo_espacio_id: espacio.id });
+    this.form.get('nuevo_espacio_id')?.markAsDirty();
+    this.form.get('nuevo_espacio_id')?.markAsTouched();
+    this.espaciosFiltradosBusqueda = [];
+    this.mostrarOpcionesEspacios = false;
+    this.programarConsultaRecursos();
+  }
+
+  quitarEspacio(marcarTocado = true): void {
+    this.espacioSeleccionadoBuscado = null;
+    this.espacioTexto = '';
+    this.espaciosFiltradosBusqueda = [];
+    this.mostrarOpcionesEspacios = false;
+    this.form.patchValue({ nuevo_espacio_id: null });
+    if (marcarTocado) {
+      this.form.get('nuevo_espacio_id')?.markAsDirty();
+      this.form.get('nuevo_espacio_id')?.markAsTouched();
+    }
+    this.programarConsultaRecursos();
+  }
+
+  private obtenerTextoProfesor(profesor: Profesor): string {
+    return profesor.email
+      ? `${profesor.apellido}, ${profesor.nombre} - ${profesor.email}`
+      : `${profesor.nombre} ${profesor.apellido}`;
+  }
+
+  private obtenerTextoEspacio(espacio: Espacio): string {
+    return espacio.nombre;
+  }
+
+  private sincronizarProfesorSeleccionado(): void {
+    const id = Number(this.form.get('profesor_id')?.value);
+    const profesor = this.profesores.find(item => item.id === id) ?? null;
+    this.profesorSeleccionadoBuscado = profesor;
+    this.profesorTexto = profesor ? this.obtenerTextoProfesor(profesor) : '';
+  }
+
+  private sincronizarEspacioSeleccionado(): void {
+    const id = Number(this.form.get('nuevo_espacio_id')?.value);
+    const espacio = this.espacios.find(item => item.id === id) ?? null;
+    this.espacioSeleccionadoBuscado = espacio;
+    this.espacioTexto = espacio ? this.obtenerTextoEspacio(espacio) : '';
+  }
+
+  onComisionChange(): void {
+    this.limpiarEspacioIncompatible();
+  }
+
+  onEventoChange(): void {
+    this.limpiarEspacioIncompatible();
   }
 
   onTipoReservaChange(): void {
@@ -236,9 +439,14 @@ export class NuevaReservaComponent implements OnInit, OnDestroy {
     if (esReservaDeEvento) {
       profesorControl?.reset(null);
       comisionControl?.reset(null);
+      this.profesorSeleccionadoBuscado = null;
+      this.profesorTexto = '';
+      this.espacioSeleccionadoBuscado = null;
+      this.espacioTexto = '';
       profesorControl?.disable();
       comisionControl?.disable();
       eventoControl?.enable();
+      this.limpiarEspacioIncompatible();
       return;
     }
 
@@ -246,12 +454,26 @@ export class NuevaReservaComponent implements OnInit, OnDestroy {
     eventoControl?.disable();
     profesorControl?.enable();
     comisionControl?.enable();
+    this.limpiarEspacioIncompatible();
+  }
+
+  private limpiarEspacioIncompatible(): void {
+    const espacioId = Number(this.form.get('nuevo_espacio_id')?.value);
+    const espacio = this.espacios.find(item => item.id === espacioId);
+
+    if (espacio && !this.espaciosFiltrados.some(item => item.id === espacio.id)) {
+      this.form.patchValue({ nuevo_espacio_id: null });
+      this.sincronizarEspacioSeleccionado();
+    } else {
+      this.sincronizarEspacioSeleccionado();
+    }
   }
 
   private cargarProfesores(): void {
     this.usuarioService.getProfesores().subscribe({
       next: profesores => {
         this.profesores = profesores;
+        this.sincronizarProfesorSeleccionado();
         this.cdr.markForCheck();
       },
       error: () => {
@@ -294,6 +516,7 @@ export class NuevaReservaComponent implements OnInit, OnDestroy {
     this.espacioService.getActivos().subscribe({
       next: espacios => {
         this.espacios = espacios;
+        this.sincronizarEspacioSeleccionado();
         this.cdr.markForCheck();
       },
       error: () => {

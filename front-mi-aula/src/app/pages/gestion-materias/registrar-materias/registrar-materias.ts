@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectorRef,
   Component,
+  HostListener,
   OnInit
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -36,6 +37,10 @@ export class RegistrarMateria implements OnInit {
   nombre: string = '';
   carreraId: number | null = null;
   carreras: Carrera[] = [];
+  carrerasFiltradas: Carrera[] = [];
+  carreraTexto = '';
+  carreraSeleccionada: Carrera | null = null;
+  mostrarOpcionesCarreras = false;
   cargandoCarreras = false;
   errorCargaCarreras = '';
 
@@ -61,6 +66,17 @@ export class RegistrarMateria implements OnInit {
     this.cargarCarreras();
   }
 
+  @HostListener('document:click', ['$event'])
+  cerrarBuscadorAlHacerClicFuera(event: MouseEvent): void {
+    if (
+      event.target instanceof Element &&
+      !event.target.closest('.buscador-carrera')
+    ) {
+      this.mostrarOpcionesCarreras = false;
+      this.cdr.markForCheck();
+    }
+  }
+
   private cargarCarreras(): void {
     this.cargandoCarreras = true;
     this.comisionService.getCarreras().subscribe({
@@ -68,6 +84,7 @@ export class RegistrarMateria implements OnInit {
         this.carreras = [...carreras].sort((a, b) =>
           a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' })
         );
+        this.carrerasFiltradas = [...this.carreras];
         this.cargandoCarreras = false;
         this.errorCargaCarreras = '';
         this.cdr.markForCheck();
@@ -79,6 +96,43 @@ export class RegistrarMateria implements OnInit {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  buscarCarreras(): void {
+    if (
+      this.carreraSeleccionada &&
+      this.carreraTexto !== this.carreraSeleccionada.nombre
+    ) {
+      this.carreraSeleccionada = null;
+      this.carreraId = null;
+    }
+
+    const texto = this.carreraTexto.trim().toLocaleLowerCase();
+    this.carrerasFiltradas = this.carreras
+      .filter(carrera =>
+        !texto ||
+        carrera.nombre.toLocaleLowerCase().includes(texto)
+      )
+      .slice(0, 8);
+    this.mostrarOpcionesCarreras = this.carrerasFiltradas.length > 0;
+    this.cdr.markForCheck();
+  }
+
+  seleccionarCarrera(carrera: Carrera): void {
+    this.carreraSeleccionada = carrera;
+    this.carreraTexto = carrera.nombre;
+    this.carreraId = Number(carrera.id);
+    this.mostrarOpcionesCarreras = false;
+    this.cdr.markForCheck();
+  }
+
+  quitarCarrera(): void {
+    this.carreraSeleccionada = null;
+    this.carreraTexto = '';
+    this.carreraId = null;
+    this.carrerasFiltradas = [...this.carreras];
+    this.mostrarOpcionesCarreras = false;
+    this.cdr.markForCheck();
   }
 
 
@@ -194,6 +248,10 @@ export class RegistrarMateria implements OnInit {
     this.codigo = '';
     this.nombre = '';
     this.carreraId = null;
+    this.carreraSeleccionada = null;
+    this.carreraTexto = '';
+    this.carrerasFiltradas = [...this.carreras];
+    this.mostrarOpcionesCarreras = false;
   }
 
 

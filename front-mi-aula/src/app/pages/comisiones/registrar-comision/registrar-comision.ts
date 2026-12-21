@@ -2,6 +2,7 @@ import {
   Component,
   OnInit,
   ChangeDetectorRef,
+  HostListener,
   inject
 } from '@angular/core';
 
@@ -9,6 +10,7 @@ import { CommonModule } from '@angular/common';
 import {
   FormBuilder,
   ReactiveFormsModule,
+  FormsModule,
   Validators
 } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -49,7 +51,8 @@ interface Usuario {
   standalone: true,
   imports: [
     CommonModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    FormsModule
   ],
   templateUrl: './registrar-comision.html',
   styleUrl: './registrar-comision.css'
@@ -61,6 +64,18 @@ export class RegistrarComision implements OnInit {
   asignaturas: Materia[] = [];
   carreras: Carrera[] = [];
   profesores: Usuario[] = [];
+  carrerasFiltradas: Carrera[] = [];
+  asignaturasFiltradas: Materia[] = [];
+  profesoresFiltrados: Usuario[] = [];
+  mostrarCarreras = false;
+  mostrarAsignaturas = false;
+  mostrarProfesores = false;
+  textoCarrera = '';
+  textoAsignatura = '';
+  textoProfesor = '';
+  carreraSeleccionada: Carrera | null = null;
+  asignaturaSeleccionada: Materia | null = null;
+  profesorSeleccionado: Usuario | null = null;
 
   guardando = false;
 
@@ -109,10 +124,27 @@ export class RegistrarComision implements OnInit {
     this.cargarDatos();
   }
 
+  @HostListener('document:click', ['$event'])
+  cerrarBuscadoresAlHacerClicFuera(event: MouseEvent): void {
+    if (event.target instanceof Element) {
+      if (!event.target.closest('.buscador-carrera')) {
+        this.mostrarCarreras = false;
+      }
+      if (!event.target.closest('.buscador-asignatura')) {
+        this.mostrarAsignaturas = false;
+      }
+      if (!event.target.closest('.buscador-profesor')) {
+        this.mostrarProfesores = false;
+      }
+      this.cdr.markForCheck();
+    }
+  }
+
   cargarDatos(): void {
     this.comisionService.getCarreras().subscribe({
         next: (data) => {
           this.carreras = data;
+          this.carrerasFiltradas = [...data];
           this.errorCargaCarreras = '';
           this.cdr.markForCheck();
         },
@@ -133,6 +165,7 @@ export class RegistrarComision implements OnInit {
             usuario.roles?.includes('profesor') &&
             usuario.activo
           );
+          this.profesoresFiltrados = [...this.profesores];
           this.cdr.markForCheck();
         },
         error: (error) => {
@@ -148,6 +181,9 @@ export class RegistrarComision implements OnInit {
     this.form.controls.asignatura_id.setValue(null);
     this.form.controls.asignatura_id.markAsDirty();
     this.asignaturas = [];
+    this.asignaturasFiltradas = [];
+    this.asignaturaSeleccionada = null;
+    this.textoAsignatura = '';
     this.errorCargaMaterias = '';
 
     if (carreraId === null) {
@@ -164,6 +200,7 @@ export class RegistrarComision implements OnInit {
         this.asignaturas = [...data].sort((a, b) =>
           a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' })
         );
+        this.asignaturasFiltradas = [...this.asignaturas];
         this.errorCargaMaterias = '';
         this.cdr.markForCheck();
       },
@@ -181,6 +218,94 @@ export class RegistrarComision implements OnInit {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  buscarCarreras(): void {
+    if (this.carreraSeleccionada &&
+        this.textoCarrera !== this.carreraSeleccionada.nombre) {
+      this.carreraSeleccionada = null;
+      this.form.controls.carrera_id.setValue(null);
+      this.onCarreraChange(null);
+    }
+
+    const texto = this.textoCarrera.trim().toLocaleLowerCase();
+    this.carrerasFiltradas = this.carreras
+      .filter(carrera => !texto || carrera.nombre.toLocaleLowerCase().includes(texto))
+      .slice(0, 8);
+    this.mostrarCarreras = this.carrerasFiltradas.length > 0;
+  }
+
+  seleccionarCarrera(carrera: Carrera): void {
+    this.carreraSeleccionada = carrera;
+    this.textoCarrera = carrera.nombre;
+    const carreraId = Number(carrera.id);
+    this.form.controls.carrera_id.setValue(carreraId);
+    this.form.controls.carrera_id.markAsDirty();
+    this.form.controls.carrera_id.markAsTouched();
+    this.mostrarCarreras = false;
+    this.onCarreraChange(carreraId);
+  }
+
+  buscarAsignaturas(): void {
+    if (!this.form.controls.carrera_id.value) {
+      this.asignaturasFiltradas = [];
+      this.mostrarAsignaturas = false;
+      return;
+    }
+    if (this.asignaturaSeleccionada &&
+        this.textoAsignatura !== this.asignaturaSeleccionada.nombre) {
+      this.asignaturaSeleccionada = null;
+      this.form.controls.asignatura_id.setValue(null);
+    }
+
+    const texto = this.textoAsignatura.trim().toLocaleLowerCase();
+    this.asignaturasFiltradas = this.asignaturas
+      .filter(asignatura => !texto || asignatura.nombre.toLocaleLowerCase().includes(texto))
+      .slice(0, 8);
+    this.mostrarAsignaturas = this.asignaturasFiltradas.length > 0;
+  }
+
+  seleccionarAsignatura(asignatura: Materia): void {
+    this.asignaturaSeleccionada = asignatura;
+    this.textoAsignatura = asignatura.nombre;
+    this.form.controls.asignatura_id.setValue(asignatura.id);
+    this.form.controls.asignatura_id.markAsDirty();
+    this.form.controls.asignatura_id.markAsTouched();
+    this.mostrarAsignaturas = false;
+  }
+
+  buscarProfesores(): void {
+    if (this.profesorSeleccionado &&
+        this.textoProfesor !== this.obtenerTextoProfesor(this.profesorSeleccionado)) {
+      this.profesorSeleccionado = null;
+      this.form.controls.usuario_profesor_id.setValue(null);
+    }
+
+    const texto = this.textoProfesor.trim().toLocaleLowerCase();
+    this.profesoresFiltrados = this.profesores
+      .filter(profesor => {
+        if (!texto) return true;
+        const nombreCompleto = `${profesor.apellido} ${profesor.nombre}`.toLocaleLowerCase();
+        return nombreCompleto.includes(texto) ||
+          profesor.nombre.toLocaleLowerCase().includes(texto) ||
+          profesor.apellido.toLocaleLowerCase().includes(texto) ||
+          profesor.email.toLocaleLowerCase().includes(texto);
+      })
+      .slice(0, 8);
+    this.mostrarProfesores = this.profesoresFiltrados.length > 0;
+  }
+
+  seleccionarProfesor(profesor: Usuario): void {
+    this.profesorSeleccionado = profesor;
+    this.textoProfesor = this.obtenerTextoProfesor(profesor);
+    this.form.controls.usuario_profesor_id.setValue(Number(profesor.id));
+    this.form.controls.usuario_profesor_id.markAsDirty();
+    this.form.controls.usuario_profesor_id.markAsTouched();
+    this.mostrarProfesores = false;
+  }
+
+  private obtenerTextoProfesor(profesor: Usuario): string {
+    return `${profesor.apellido}, ${profesor.nombre} - ${profesor.email}`;
   }
 
 
@@ -276,6 +401,18 @@ export class RegistrarComision implements OnInit {
           usuario_profesor_id: null
         });
         this.asignaturas = [];
+        this.asignaturasFiltradas = [];
+        this.carrerasFiltradas = [...this.carreras];
+        this.profesoresFiltrados = [...this.profesores];
+        this.carreraSeleccionada = null;
+        this.asignaturaSeleccionada = null;
+        this.profesorSeleccionado = null;
+        this.textoCarrera = '';
+        this.textoAsignatura = '';
+        this.textoProfesor = '';
+        this.mostrarCarreras = false;
+        this.mostrarAsignaturas = false;
+        this.mostrarProfesores = false;
         this.errorCargaMaterias = '';
 
         this.cdr.detectChanges();

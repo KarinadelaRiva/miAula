@@ -1,9 +1,10 @@
-import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, inject, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   AbstractControl,
   FormBuilder,
   FormGroup,
+  FormsModule,
   ReactiveFormsModule,
   ValidationErrors,
   ValidatorFn,
@@ -28,7 +29,7 @@ interface RecursoSeleccionable extends RecursoDisponible {
 @Component({
   selector: 'app-nueva',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule],
   templateUrl: './nueva.html',
   styleUrl: './nueva.css',
 })
@@ -48,6 +49,14 @@ export class Nueva implements OnInit, OnDestroy {
   form!: FormGroup;
   espacios: Espacio[] = [];
   comisiones: Comision[] = [];
+  comisionesFiltradas: Comision[] = [];
+  comisionSeleccionadaBuscada: Comision | null = null;
+  comisionTexto = '';
+  mostrarOpcionesComisiones = false;
+  espaciosFiltradosBusqueda: Espacio[] = [];
+  espacioSeleccionadoBuscado: Espacio | null = null;
+  espacioTexto = '';
+  mostrarOpcionesEspacios = false;
   eventos: Evento[] = [];
   reservasModificables: ReservaModificable[] = [];
   recursosDisponibles: RecursoSeleccionable[] = [];
@@ -238,13 +247,17 @@ export class Nueva implements OnInit, OnDestroy {
       this.fechaFinMinima = this.fechaFinMinimaNueva;
       this.form.patchValue({
         nuevo_espacio_id: null,
-        comision_id: this.comisiones[0]?.id ?? null,
+        comision_id: null,
         dia_semana: 'LUNES',
         fecha_inicio: '',
         fecha_fin: '',
         hora_inicio: '',
         hora_fin: '',
       });
+      this.comisionSeleccionadaBuscada = null;
+      this.comisionTexto = '';
+      this.espacioSeleccionadoBuscado = null;
+      this.espacioTexto = '';
       this.programarConsultaRecursos();
       return;
     }
@@ -274,6 +287,8 @@ export class Nueva implements OnInit, OnDestroy {
       hora_inicio: reserva.horaInicio,
       hora_fin: reserva.horaFin,
     });
+    this.sincronizarComisionSeleccionada();
+    this.sincronizarEspacioSeleccionado();
     if (tipoReserva === 'EVENTO') {
       this.onEventoChange();
     } else {
@@ -287,6 +302,23 @@ export class Nueva implements OnInit, OnDestroy {
     this.disponibilidadSubject.complete();
   }
 
+  @HostListener('document:click', ['$event'])
+  cerrarBuscadoresAlHacerClicFuera(event: MouseEvent): void {
+    if (!(event.target instanceof Element)) {
+      return;
+    }
+
+    if (!event.target.closest('.buscador-comision')) {
+      this.mostrarOpcionesComisiones = false;
+      this.comisionesFiltradas = [];
+    }
+
+    if (!event.target.closest('.buscador-espacio')) {
+      this.mostrarOpcionesEspacios = false;
+      this.espaciosFiltradosBusqueda = [];
+    }
+  }
+
   programarConsultaRecursos(): void {
     this.consultaDisponibilidadId++;
     this.cargandoRecursos = true;
@@ -298,6 +330,149 @@ export class Nueva implements OnInit, OnDestroy {
     this.cambiarTipoReserva(tipo);
   }
 
+  buscarComisiones(): void {
+    const textoEscrito = this.comisionTexto;
+    const texto = textoEscrito.trim().toLowerCase();
+
+    if (
+      this.comisionSeleccionadaBuscada &&
+      textoEscrito !== this.obtenerTextoComision(this.comisionSeleccionadaBuscada)
+    ) {
+      this.comisionSeleccionadaBuscada = null;
+      this.form.patchValue({ comision_id: null });
+    }
+
+    if (!texto) {
+      this.comisionesFiltradas = [...this.comisiones];
+      this.mostrarOpcionesComisiones = this.comisionesFiltradas.length > 0;
+      return;
+    }
+
+    this.comisionesFiltradas = this.comisiones
+      .filter((comision) => {
+        const nombre = comision.nombre?.toLowerCase() ?? '';
+        return nombre.includes(texto);
+      })
+      .slice(0, 8);
+
+    this.mostrarOpcionesComisiones = this.comisionesFiltradas.length > 0;
+  }
+
+  abrirComisiones(): void {
+    this.comisionSeleccionadaBuscada = null;
+    this.comisionTexto = '';
+    this.form.patchValue({ comision_id: null });
+    this.comisionesFiltradas = [...this.comisiones];
+    this.mostrarOpcionesComisiones = this.comisionesFiltradas.length > 0;
+  }
+
+  seleccionarComision(comision: Comision): void {
+    this.comisionSeleccionadaBuscada = comision;
+    this.comisionTexto = this.obtenerTextoComision(comision);
+    this.form.patchValue({ comision_id: comision.id });
+    this.form.get('comision_id')?.markAsDirty();
+    this.form.get('comision_id')?.markAsTouched();
+    this.comisionesFiltradas = [];
+    this.mostrarOpcionesComisiones = false;
+    this.onComisionChange();
+  }
+
+  quitarComision(marcarTocado = true): void {
+    this.comisionSeleccionadaBuscada = null;
+    this.comisionTexto = '';
+    this.comisionesFiltradas = [];
+    this.mostrarOpcionesComisiones = false;
+    this.form.patchValue({ nuevo_espacio_id: null });
+    this.sincronizarEspacioSeleccionado();
+    this.form.patchValue({ comision_id: null });
+    if (marcarTocado) {
+      this.form.get('comision_id')?.markAsDirty();
+      this.form.get('comision_id')?.markAsTouched();
+    }
+  }
+
+  buscarEspacios(): void {
+    const textoEscrito = this.espacioTexto;
+    const texto = textoEscrito.trim().toLowerCase();
+
+    if (
+      this.espacioSeleccionadoBuscado &&
+      textoEscrito !== this.obtenerTextoEspacio(this.espacioSeleccionadoBuscado)
+    ) {
+      this.espacioSeleccionadoBuscado = null;
+      this.form.patchValue({ nuevo_espacio_id: null });
+    }
+
+    if (!texto) {
+      this.espaciosFiltradosBusqueda = [...this.espaciosFiltrados];
+      this.mostrarOpcionesEspacios = this.espaciosFiltradosBusqueda.length > 0;
+      return;
+    }
+
+    this.espaciosFiltradosBusqueda = this.espaciosFiltrados
+      .filter((espacio) => {
+        const nombre = espacio.nombre?.toLowerCase() ?? '';
+        return nombre.includes(texto);
+      })
+      .slice(0, 8);
+
+    this.mostrarOpcionesEspacios = this.espaciosFiltradosBusqueda.length > 0;
+  }
+
+  abrirEspacios(): void {
+    this.espacioSeleccionadoBuscado = null;
+    this.espacioTexto = '';
+    this.form.patchValue({ nuevo_espacio_id: null });
+    this.espaciosFiltradosBusqueda = [...this.espaciosFiltrados];
+    this.mostrarOpcionesEspacios = this.espaciosFiltradosBusqueda.length > 0;
+  }
+
+  seleccionarEspacio(espacio: Espacio): void {
+    this.espacioSeleccionadoBuscado = espacio;
+    this.espacioTexto = this.obtenerTextoEspacio(espacio);
+    this.form.patchValue({ nuevo_espacio_id: espacio.id });
+    this.form.get('nuevo_espacio_id')?.markAsDirty();
+    this.form.get('nuevo_espacio_id')?.markAsTouched();
+    this.espaciosFiltradosBusqueda = [];
+    this.mostrarOpcionesEspacios = false;
+    this.programarConsultaRecursos();
+  }
+
+  quitarEspacio(marcarTocado = true): void {
+    this.espacioSeleccionadoBuscado = null;
+    this.espacioTexto = '';
+    this.espaciosFiltradosBusqueda = [];
+    this.mostrarOpcionesEspacios = false;
+    this.form.patchValue({ nuevo_espacio_id: null });
+    if (marcarTocado) {
+      this.form.get('nuevo_espacio_id')?.markAsDirty();
+      this.form.get('nuevo_espacio_id')?.markAsTouched();
+    }
+    this.programarConsultaRecursos();
+  }
+
+  private obtenerTextoComision(comision: Comision): string {
+    return comision.nombre;
+  }
+
+  private obtenerTextoEspacio(espacio: Espacio): string {
+    return espacio.nombre;
+  }
+
+  private sincronizarComisionSeleccionada(): void {
+    const id = Number(this.form.get('comision_id')?.value);
+    const comision = this.comisiones.find((item) => item.id === id) ?? null;
+    this.comisionSeleccionadaBuscada = comision;
+    this.comisionTexto = comision ? this.obtenerTextoComision(comision) : '';
+  }
+
+  private sincronizarEspacioSeleccionado(): void {
+    const id = Number(this.form.get('nuevo_espacio_id')?.value);
+    const espacio = this.espacios.find((item) => item.id === id) ?? null;
+    this.espacioSeleccionadoBuscado = espacio;
+    this.espacioTexto = espacio ? this.obtenerTextoEspacio(espacio) : '';
+  }
+
   onComisionChange(): void {
     const espacioId = Number(this.form.get('nuevo_espacio_id')?.value);
     const comision = this.comisionSeleccionada;
@@ -305,6 +480,7 @@ export class Nueva implements OnInit, OnDestroy {
 
     if (comision && espacio && espacio.capacidad < comision.cantidadEstudiantes) {
       this.form.patchValue({ nuevo_espacio_id: null });
+      this.sincronizarEspacioSeleccionado();
     }
   }
 
@@ -315,6 +491,7 @@ export class Nueva implements OnInit, OnDestroy {
 
     if (evento && espacio && espacio.capacidad < evento.participantesMaximos) {
       this.form.patchValue({ nuevo_espacio_id: null });
+      this.sincronizarEspacioSeleccionado();
     }
   }
 
@@ -451,6 +628,7 @@ export class Nueva implements OnInit, OnDestroy {
     this.espacioService.getActivos().subscribe({
       next: (espacios) => {
         this.espacios = espacios;
+        this.sincronizarEspacioSeleccionado();
       },
       error: () => {
         this.error = 'No se pudieron cargar los espacios. Intentá nuevamente más tarde.';
@@ -462,9 +640,7 @@ export class Nueva implements OnInit, OnDestroy {
     this.comisionService.getMisComisiones().subscribe({
       next: (comisiones) => {
         this.comisiones = comisiones;
-        if (this.comisiones.length > 0 && !this.form.value.comision_id) {
-          this.form.patchValue({ comision_id: this.comisiones[0].id });
-        }
+        this.sincronizarComisionSeleccionada();
       },
       error: () => {
         this.error = 'No se pudieron cargar tus comisiones. Intentá nuevamente más tarde.';
