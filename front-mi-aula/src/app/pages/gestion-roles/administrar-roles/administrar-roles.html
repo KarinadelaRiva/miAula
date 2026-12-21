@@ -27,14 +27,6 @@
           [(ngModel)]="busqueda"
           placeholder="Buscar por código o nombre...">
       </div>
-      <div class="campo-filtro">
-        <label for="filtroEstado">Estado</label>
-        <select id="filtroEstado" [(ngModel)]="filtroEstado">
-          <option value="todos">Todos</option>
-          <option value="activos">Activos</option>
-          <option value="inactivos">Inactivos</option>
-        </select>
-      </div>
     </section>
 
     @if (cargando) {
@@ -52,7 +44,7 @@
               <th>Código</th>
               <th>Rol</th>
               <th>Permisos asignados</th>
-              <th>Estado</th>
+              
               <th *ngIf="permisoService.tienePermiso('ROL_EDITAR', 'ROL_ELIMINAR')">Acciones</th>
             </tr>
           </thead>
@@ -74,11 +66,7 @@
                     Ver permisos: <span>{{ rol.permisos.length }}</span>
                   </button>
                 </td>
-                <td data-label="Estado">
-                  <span class="estado-etiqueta" [class.inactivo]="!rol.activo">
-                    {{ rol.activo ? 'Activo' : 'Inactivo' }}
-                  </span>
-                </td>
+                
                 <td
                   *ngIf="permisoService.tienePermiso('ROL_EDITAR', 'ROL_ELIMINAR')"
                   data-label="Acciones">
