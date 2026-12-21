@@ -87,7 +87,7 @@
 .mensaje { margin: 1rem 1.25rem 0; padding: 0.7rem 0.9rem; border-left: 3px solid #2563a6; color: #213547; background: #edf4fb; }
 .mensaje.error { border-left-color: #c0392b; color: #8a3329; background: #fbe3df; }
 .tabla-container { overflow-x: auto; padding: 1rem 1.25rem; }
-table { width: 100%; min-width: 980px; border-collapse: collapse; }
+table { width: 100%; min-width: 1120px; border-collapse: collapse; }
 th, td { padding: 0.8rem 0.65rem; border-bottom: 1px solid #d8e3ef; text-align: left; vertical-align: middle; }
 th { color: #fff; background: #133e87; font-size: 0.85rem; }
 td { color: #334e68; }
@@ -95,8 +95,17 @@ tbody tr:nth-child(even) { background: #f8fbff; }
 tbody tr:hover { background: #edf4fb; }
 .fecha-fin { color: #718096; font-size: 0.85rem; }
 
-.acciones { display: flex; flex-wrap: nowrap; align-items: center; gap: 0.4rem; }
-.acciones button { white-space: nowrap; }
+.col-materia { width: 18%; }
+.col-aula { width: 12%; }
+.celda-acciones { width: 220px; white-space: nowrap; }
+.acciones-reserva {
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.acciones-reserva button { flex: 0 0 auto; width: auto; white-space: nowrap; }
 .sin-resultados { padding: 2rem; color: #52677d; text-align: center; }
 
 .paginacion { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 0.75rem 1.25rem 1.25rem; }

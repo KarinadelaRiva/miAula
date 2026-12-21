@@ -52,12 +52,12 @@
         <table>
           <thead>
             <tr>
-              <th>Materia / Evento</th>
+              <th class="col-materia">Materia / Evento</th>
               <th>Comisión / Evento</th>
               <th>Día</th>
               <th>Fecha</th>
               <th>Horario</th>
-              <th>Aula</th>
+              <th class="col-aula">Aula</th>
               <th>Responsable</th>
               @if (mostrarDesactivadas()) {
                 <th>Estado</th>
@@ -66,14 +66,14 @@
                 permisoService.tienePermiso('RESERVA_BDD') ||
                 (!mostrarDesactivadas() && permisoService.tienePermiso('RESERVA_ELIMINAR'))
               ) {
-                <th>Acciones</th>
+                <th class="celda-acciones">Acciones</th>
               }
             </tr>
           </thead>
           <tbody>
             @for (reserva of reservasPaginadas(); track reserva.id) {
               <tr>
-                <td><strong>{{ reserva.asignatura }}</strong></td>
+                <td class="col-materia"><strong>{{ reserva.asignatura }}</strong></td>
                 <td>{{ reserva.comision }}</td>
                 <td>{{ reserva.dia }}</td>
                 <td>
@@ -81,7 +81,7 @@
                   <span class="fecha-fin">hasta {{ formatFecha(reserva.fecha_fin) }}</span>
                 </td>
                 <td>{{ formatHora(reserva.hora_inicio) }} – {{ formatHora(reserva.hora_fin) }}</td>
-                <td>{{ reserva.espacio }}</td>
+                <td class="col-aula">{{ reserva.espacio }}</td>
                 <td>{{ reserva.profesor }}</td>
                 @if (mostrarDesactivadas()) {
                   <td><span class="estado">{{ reserva.estado }}</span></td>
@@ -90,8 +90,8 @@
                   permisoService.tienePermiso('RESERVA_BDD') ||
                   (!mostrarDesactivadas() && permisoService.tienePermiso('RESERVA_ELIMINAR'))
                 ) {
-                  <td>
-                    <div class="acciones">
+                  <td class="celda-acciones">
+                    <div class="acciones-reserva">
                       @if (permisoService.tienePermiso('RESERVA_BDD')) {
                         <button
                           type="button"
