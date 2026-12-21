@@ -95,7 +95,8 @@ tbody tr:nth-child(even) { background: #f8fbff; }
 tbody tr:hover { background: #edf4fb; }
 .fecha-fin { color: #718096; font-size: 0.85rem; }
 
-.acciones { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.acciones { display: flex; flex-wrap: nowrap; align-items: center; gap: 0.4rem; }
+.acciones button { white-space: nowrap; }
 .sin-resultados { padding: 2rem; color: #52677d; text-align: center; }
 
 .paginacion { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 0.75rem 1.25rem 1.25rem; }

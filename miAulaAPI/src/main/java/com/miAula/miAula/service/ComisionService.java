@@ -36,13 +36,15 @@ public class ComisionService {
     private final MateriaService materiaService;
     private final CarreraMateriaRepository carreraMateriaRepository;
     private final ReservaRepository reservaRepository;
+    private final ReservaNotificacionService reservaNotificacionService;
 //    private final ReservaService reservaService;
 
     @Autowired
     public ComisionService(ComisionRepository comisionRepository, UsuarioService usuarioService,
                            CarreraService carreraService, MateriaService materiaService,
                            CarreraMateriaRepository carreraMateriaRepository,
-                           ReservaRepository reservaRepository
+                           ReservaRepository reservaRepository,
+                           ReservaNotificacionService reservaNotificacionService
                            /*, @Lazy ReservaService reservaService*/) {
         this.comisionRepository = comisionRepository;
         this.usuarioService = usuarioService;
@@ -50,6 +52,7 @@ public class ComisionService {
         this.materiaService = materiaService;
         this.carreraMateriaRepository = carreraMateriaRepository;
         this.reservaRepository = reservaRepository;
+        this.reservaNotificacionService = reservaNotificacionService;
 //        this.reservaService = reservaService;
     }
 
@@ -190,8 +193,12 @@ public class ComisionService {
                 .filter(reserva -> tieneOcurrenciaVigenteOFutura(reserva, hoy, horaActual))
                 .toList();
 
-        reservasVigentesOFuturas.forEach(reserva -> reserva.setSolicitante(profesorNuevo));
+        reservasVigentesOFuturas.forEach(reserva -> {
+            reservaNotificacionService.notificarReservaFinalizadaPorReasignacion(reserva);
+            reserva.setSolicitante(profesorNuevo);
+        });
         reservaRepository.saveAll(reservasVigentesOFuturas);
+        reservasVigentesOFuturas.forEach(reservaNotificacionService::notificarReservaReasignada);
     }
 
     private boolean tieneOcurrenciaVigenteOFutura(Reserva reserva, LocalDate hoy, LocalTime horaActual) {

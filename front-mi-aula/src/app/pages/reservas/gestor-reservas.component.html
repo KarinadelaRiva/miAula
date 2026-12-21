@@ -90,27 +90,29 @@
                   permisoService.tienePermiso('RESERVA_BDD') ||
                   (!mostrarDesactivadas() && permisoService.tienePermiso('RESERVA_ELIMINAR'))
                 ) {
-                  <td class="acciones">
-                    @if (permisoService.tienePermiso('RESERVA_BDD')) {
-                      <button
-                        type="button"
-                        class="btn-detalles"
-                        (click)="verDetalles(reserva)"
-                        [attr.aria-label]="'Ver detalles de reserva de ' + reserva.asignatura"
-                      >
-                        Ver detalles
-                      </button>
-                    }
-                    @if (!mostrarDesactivadas() && permisoService.tienePermiso('RESERVA_ELIMINAR')) {
-                      <button
-                        type="button"
-                        class="btn-eliminar"
-                        (click)="abrirConfirmacion(reserva)"
-                        [attr.aria-label]="'Finalizar reserva de ' + reserva.asignatura"
-                      >
-                        Finalizar
-                      </button>
-                    }
+                  <td>
+                    <div class="acciones">
+                      @if (permisoService.tienePermiso('RESERVA_BDD')) {
+                        <button
+                          type="button"
+                          class="btn-detalles"
+                          (click)="verDetalles(reserva)"
+                          [attr.aria-label]="'Ver detalles de reserva de ' + reserva.asignatura"
+                        >
+                          Ver detalles
+                        </button>
+                      }
+                      @if (!mostrarDesactivadas() && permisoService.tienePermiso('RESERVA_ELIMINAR')) {
+                        <button
+                          type="button"
+                          class="btn-eliminar"
+                          (click)="abrirConfirmacion(reserva)"
+                          [attr.aria-label]="'Finalizar reserva de ' + reserva.asignatura"
+                        >
+                          Finalizar
+                        </button>
+                      }
+                    </div>
                   </td>
                 }
               </tr>
